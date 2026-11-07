@@ -1,0 +1,627 @@
+{
+    "translation-revision-date": "2026-08-11 00:00+0300",
+    "generator": "WP-CLI/2.12.0",
+    "source": "assets/build/admin.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "ru_RU",
+                "plural-forms": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
+            },
+            "%1$d shipment; %2$d g; %3$s m³": [
+                "%1$d отправление; %2$d г; %3$s м³",
+                "%1$d отправления; %2$d г; %3$s м³",
+                "%1$d отправлений; %2$d г; %3$s м³",
+                "%1$d отправления; %2$d г; %3$s м³"
+            ],
+            "%d pickup point": [
+                "%d пункт выдачи",
+                "%d пункта выдачи",
+                "%d пунктов выдачи",
+                "%d пункта выдачи"
+            ],
+            "A pickup can contain no more than 50 shipments.": [
+                "Заборка может содержать не более 50 отправлений."
+            ],
+            "A selected shipment has reached a terminal state.": [
+                "Выбранное отправление перешло в конечное состояние."
+            ],
+            "A selected shipment is already included in an active pickup.": [
+                "Выбранное отправление уже включено в активную заборку."
+            ],
+            "A selected shipment is being cancelled or has been cancelled.": [
+                "Выбранное отправление отменяется или уже отменено."
+            ],
+            "A selected shipment is no longer available. Reload the page.": [
+                "Выбранное отправление больше недоступно. Обновите страницу."
+            ],
+            "A selected shipment is no longer ready for pickup.": [
+                "Выбранное отправление больше не готово к заборке."
+            ],
+            "Accepts drop-off": [
+                "Принимает отправления"
+            ],
+            "Address": [
+                "Адрес"
+            ],
+            "All shipments in one pickup must use the same warehouse.": [
+                "Все отправления одной заборки должны относиться к одному складу."
+            ],
+            "Another courier pickup is already in progress for this warehouse.": [
+                "Для этого склада уже выполняется другой вызов курьера."
+            ],
+            "Apartment / office": [
+                "Квартира / офис"
+            ],
+            "Building": [
+                "Строение"
+            ],
+            "Calculating delivery price and time…": [
+                "Рассчитываем стоимость и срок доставки…"
+            ],
+            "Change drop-off point": [
+                "Изменить пункт приёма"
+            ],
+            "Change pickup point": [
+                "Изменить пункт выдачи"
+            ],
+            "Check provider result": [
+                "Проверить результат у службы доставки"
+            ],
+            "Check the required warehouse fields and their formats.": [
+                "Проверьте обязательные поля склада и формат их значений."
+            ],
+            "Choose a drop-off point": [
+                "Выберите пункт приёма"
+            ],
+            "Choose a pickup point": [
+                "Выберите пункт выдачи"
+            ],
+            "Choose a pickup point for the exact price": [
+                "Точная стоимость после выбора ПВЗ"
+            ],
+            "Choose drop-off point": [
+                "Выбрать пункт приёма"
+            ],
+            "Choose pickup point": [
+                "Выбрать пункт выдачи"
+            ],
+            "City": [
+                "Город"
+            ],
+            "Clear drop-off point search and filters": [
+                "Сбросить поиск и фильтры пунктов приёма"
+            ],
+            "Clear pickup point search and filters": [
+                "Сбросить поиск и фильтры пунктов выдачи"
+            ],
+            "Clear search and filters": [
+                "Сбросить поиск и фильтры"
+            ],
+            "Close": [
+                "Закрыть"
+            ],
+            "Close drop-off point picker": [
+                "Закрыть окно выбора пункта приёма"
+            ],
+            "Close pickup point picker": [
+                "Закрыть окно выбора пункта выдачи"
+            ],
+            "Closed now": [
+                "Сейчас закрыто"
+            ],
+            "Closed today": [
+                "Сегодня закрыто"
+            ],
+            "Connection check failed. Existing credentials were kept.": [
+                "Не удалось проверить подключение. Сохранённые данные не изменены."
+            ],
+            "Connection verified. %d warehouse available.": [
+                "Подключение проверено. Доступен %d склад.",
+                "Подключение проверено. Доступно %d склада.",
+                "Подключение проверено. Доступно %d складов.",
+                "Подключение проверено. Доступно %d склада."
+            ],
+            "Contact": [
+                "Контактное лицо"
+            ],
+            "Contact email": [
+                "Эл. почта контактного лица"
+            ],
+            "Contact first name": [
+                "Имя контактного лица"
+            ],
+            "Contact last name": [
+                "Фамилия контактного лица"
+            ],
+            "Contact patronymic": [
+                "Отчество контактного лица"
+            ],
+            "Contact phone": [
+                "Телефон контактного лица"
+            ],
+            "Continue": [
+                "Продолжить"
+            ],
+            "Country code": [
+                "Код страны"
+            ],
+            "Courier pickup could not be updated. Refresh the order before trying again.": [
+                "Не удалось обновить вызов курьера. Обновите заказ перед повторной попыткой."
+            ],
+            "Courier pickup updated. Reload the page before taking another pickup action.": [
+                "Вызов курьера обновлён. Обновите страницу перед следующим действием с вызовом."
+            ],
+            "Create a new warehouse": [
+                "Создать новый склад"
+            ],
+            "Create warehouse": [
+                "Создать склад"
+            ],
+            "Default warehouse changed. Refresh the order to confirm the latest settings.": [
+                "Основной склад изменён. Обновите заказ, чтобы проверить актуальные настройки."
+            ],
+            "Delivery instructions": [
+                "Инструкции по доставке"
+            ],
+            "Delivery price and time could not be calculated.": [
+                "Не удалось рассчитать стоимость и срок доставки."
+            ],
+            "Delivery price and time is being updated.": [
+                "Стоимость и срок доставки обновляются."
+            ],
+            "Delivery price and time is unavailable.": [
+                "Стоимость и срок доставки недоступны."
+            ],
+            "Document generation is in progress.": [
+                "Документ создаётся."
+            ],
+            "Document is ready.": [
+                "Документ готов."
+            ],
+            "Door code": [
+                "Код домофона"
+            ],
+            "Download PDF": [
+                "Скачать PDF"
+            ],
+            "Drop-off point action failed. Please try again.": [
+                "Не удалось выполнить действие с пунктом приёма. Повторите попытку."
+            ],
+            "Drop-off point could not be reset.": [
+                "Не удалось сбросить пункт приёма."
+            ],
+            "Drop-off point filters": [
+                "Фильтры пунктов приёма"
+            ],
+            "Drop-off points": [
+                "Пункты приёма"
+            ],
+            "Drop-off points could not be loaded.": [
+                "Не удалось загрузить пункты приёма."
+            ],
+            "Enter the station ID from the Yandex Delivery account.": [
+                "Введите идентификатор станции из кабинета Яндекс Доставки."
+            ],
+            "Entrance": [
+                "Подъезд"
+            ],
+            "Estimated delivery: %d day": [
+                "Ориентировочный срок доставки: %d день",
+                "Ориентировочный срок доставки: %d дня",
+                "Ориентировочный срок доставки: %d дней",
+                "Ориентировочный срок доставки: %d дня"
+            ],
+            "Fitting available": [
+                "Доступна примерка"
+            ],
+            "Fitting: %s": [
+                "Примерка: %s"
+            ],
+            "Floor": [
+                "Этаж"
+            ],
+            "House": [
+                "Дом"
+            ],
+            "Import an existing Yandex Delivery warehouse or create a new one.": [
+                "Импортируйте существующий склад Яндекс Доставки или создайте новый."
+            ],
+            "Import an existing warehouse": [
+                "Импортировать существующий склад"
+            ],
+            "Import warehouse": [
+                "Импортировать склад"
+            ],
+            "Ivan": [
+                "Иван"
+            ],
+            "Ivanov": [
+                "Иванов"
+            ],
+            "Latitude": [
+                "Широта"
+            ],
+            "List": [
+                "Список"
+            ],
+            "Loading drop-off points…": [
+                "Загрузка пунктов приёма…"
+            ],
+            "Loading map…": [
+                "Загрузка карты…"
+            ],
+            "Loading pickup points…": [
+                "Загрузка пунктов выдачи…"
+            ],
+            "Longitude": [
+                "Долгота"
+            ],
+            "Main warehouse": [
+                "Основной склад"
+            ],
+            "Map": [
+                "Карта"
+            ],
+            "Map unavailable. Use the pickup point list.": [
+                "Карта недоступна. Используйте список пунктов выдачи."
+            ],
+            "Merchant warehouse": [
+                "Склад магазина"
+            ],
+            "Moscow": [
+                "Москва"
+            ],
+            "Next page": [
+                "Следующая страница"
+            ],
+            "No": [
+                "Нет"
+            ],
+            "No courier pickup slots are currently available for this warehouse.": [
+                "Для этого склада сейчас нет доступных интервалов забора курьером."
+            ],
+            "No drop-off points found.": [
+                "Пункты приёма не найдены."
+            ],
+            "No drop-off points match the current search or filters.": [
+                "Нет пунктов приёма, соответствующих поиску или фильтрам."
+            ],
+            "No pickup points found.": [
+                "Пункты выдачи не найдены."
+            ],
+            "No pickup points in this map area.": [
+                "В этой области карты нет ПВЗ."
+            ],
+            "No pickup points match the current search or filters.": [
+                "Нет ПВЗ, соответствующих текущему поиску или фильтрам."
+            ],
+            "Not specified": [
+                "Не указано"
+            ],
+            "Open now": [
+                "Сейчас открыто"
+            ],
+            "Open print view": [
+                "Открыть версию для печати"
+            ],
+            "Opening hours": [
+                "Часы работы"
+            ],
+            "Opening hours: %s": [
+                "Часы работы: %s"
+            ],
+            "Operator": [
+                "Оператор"
+            ],
+            "Operator: %s": [
+                "Оператор: %s"
+            ],
+            "Optional": [
+                "Необязательно"
+            ],
+            "Optional self drop-off is not configured.": [
+                "Необязательный пункт самостоятельной сдачи не настроен."
+            ],
+            "Other operator": [
+                "Другой оператор"
+            ],
+            "Package opening: %s": [
+                "Вскрытие упаковки: %s"
+            ],
+            "Partial refusal: %s": [
+                "Частичный отказ: %s"
+            ],
+            "Pickup creation is blocked because shipment dimensions or weight are incomplete.": [
+                "Создание заборки заблокировано: габариты или вес отправлений указаны не полностью."
+            ],
+            "Pickup creation is blocked because the calculated totals are outside the supported range.": [
+                "Создание заборки заблокировано: рассчитанные итоги выходят за поддерживаемый диапазон."
+            ],
+            "Pickup point": [
+                "Пункт выдачи"
+            ],
+            "Pickup point action failed. Please try again.": [
+                "Не удалось выполнить действие с пунктом выдачи. Повторите попытку."
+            ],
+            "Pickup point could not be reset.": [
+                "Не удалось сбросить пункт выдачи."
+            ],
+            "Pickup point filters": [
+                "Фильтры пунктов выдачи"
+            ],
+            "Pickup point selected.": [
+                "Пункт выдачи выбран."
+            ],
+            "Pickup point selection could not be updated. Please try again.": [
+                "Не удалось обновить выбранный пункт выдачи. Повторите попытку."
+            ],
+            "Pickup points": [
+                "Пункты выдачи"
+            ],
+            "Pickup points could not be loaded.": [
+                "Не удалось загрузить пункты выдачи."
+            ],
+            "Pickup points map": [
+                "Карта пунктов выдачи"
+            ],
+            "Pickup points map, %d location": [
+                "Карта пунктов выдачи, %d пункт",
+                "Карта пунктов выдачи, %d пункта",
+                "Карта пунктов выдачи, %d пунктов",
+                "Карта пунктов выдачи, %d пункта"
+            ],
+            "Pickup slots loaded. Confirm the totals and choose a slot before calling the courier.": [
+                "Интервалы загружены. Проверьте итоговые значения и выберите интервал перед вызовом курьера."
+            ],
+            "Postal code": [
+                "Почтовый индекс"
+            ],
+            "Previous page": [
+                "Предыдущая страница"
+            ],
+            "Refresh the order before taking another shipment action.": [
+                "Обновите заказ перед следующим действием с отправлением."
+            ],
+            "Region": [
+                "Регион"
+            ],
+            "Request could not be completed.": [
+                "Не удалось выполнить запрос."
+            ],
+            "Request in progress…": [
+                "Выполняется запрос…"
+            ],
+            "Reset drop-off point": [
+                "Сбросить пункт приёма"
+            ],
+            "Reset pickup point": [
+                "Сбросить пункт выдачи"
+            ],
+            "Resetting drop-off point…": [
+                "Сброс пункта приёма…"
+            ],
+            "Resetting pickup point…": [
+                "Сброс пункта выдачи…"
+            ],
+            "Retry": [
+                "Повторить"
+            ],
+            "Retry calculation": [
+                "Повторить расчёт"
+            ],
+            "Retry warehouse creation": [
+                "Повторить создание склада"
+            ],
+            "Saved.": [
+                "Сохранено."
+            ],
+            "Saving drop-off point…": [
+                "Сохранение пункта приёма…"
+            ],
+            "Saving pickup point…": [
+                "Сохранение пункта выдачи…"
+            ],
+            "Search and filter drop-off points": [
+                "Поиск и фильтры пунктов приёма"
+            ],
+            "Search and filter pickup points": [
+                "Поиск и фильтрация пунктов выдачи"
+            ],
+            "Search drop-off points": [
+                "Найти пункт приёма"
+            ],
+            "Search pickup points": [
+                "Найти пункт выдачи"
+            ],
+            "Select a pickup point before placing your order.": [
+                "Выберите пункт выдачи перед оформлением заказа."
+            ],
+            "Select at least one ready shipment.": [
+                "Выберите хотя бы одно готовое отправление."
+            ],
+            "Select this pickup point": [
+                "Выбрать этот пункт"
+            ],
+            "Selected drop-off point": [
+                "Выбранный пункт приёма"
+            ],
+            "Selected pickup point": [
+                "Выбранный пункт выдачи"
+            ],
+            "Selected pickup point does not match the active filters.": [
+                "Выбранный пункт выдачи не соответствует активным фильтрам."
+            ],
+            "Selected: %s": [
+                "Выбрано: %s"
+            ],
+            "Self drop-off assigned; validate before using this route.": [
+                "Пункт самостоятельной сдачи назначен; проверьте его перед использованием."
+            ],
+            "Services": [
+                "Услуги"
+            ],
+            "Shipment action accepted. Refresh the order to see the latest state.": [
+                "Действие с отправлением принято. Обновите заказ, чтобы увидеть актуальное состояние."
+            ],
+            "Shipment packages saved.": [
+                "Места отправления сохранены."
+            ],
+            "Station ID: %s": [
+                "Идентификатор станции: %s"
+            ],
+            "Status": [
+                "Статус"
+            ],
+            "Store warehouse ID": [
+                "Идентификатор склада магазина"
+            ],
+            "Street": [
+                "Улица"
+            ],
+            "The change could not be saved. The previous saved result was kept. Refresh the order before another action.": [
+                "Не удалось сохранить изменение. Предыдущий сохранённый результат не изменился. Обновите заказ перед следующим действием."
+            ],
+            "The document could not be prepared. The shipment state was kept. Try again later or contact support.": [
+                "Не удалось подготовить документ. Состояние отправления не изменилось. Повторите попытку позже или обратитесь в поддержку."
+            ],
+            "The document could not be requested. The shipment state was kept. Refresh the order and try again.": [
+                "Не удалось запросить документ. Состояние отправления не изменилось. Обновите заказ и повторите попытку."
+            ],
+            "The merchant warehouse is configured.": [
+                "Склад магазина настроен."
+            ],
+            "The order changed while this action was running. The previous saved result was kept. Refresh the order and try again.": [
+                "Заказ изменился во время выполнения действия. Предыдущий сохранённый результат не изменился. Обновите заказ и повторите попытку."
+            ],
+            "The previous creation was not found at the provider. You can retry it safely.": [
+                "Служба доставки не нашла предыдущий запрос на создание. Можно безопасно повторить попытку."
+            ],
+            "The provider result is uncertain. Check the provider before retrying.": [
+                "Результат операции у службы доставки неясен. Проверьте его перед повторной попыткой."
+            ],
+            "The requested action is unavailable or invalid. Refresh the order state.": [
+                "Запрошенное действие недоступно или некорректно. Обновите состояние заказа."
+            ],
+            "The result could not be confirmed. The last saved delivery state was kept. Do not repeat creation; refresh the order and open manual review.": [
+                "Не удалось подтвердить результат. Последнее сохранённое состояние доставки не изменилось. Не создавайте отправление повторно; обновите заказ и откройте ручную проверку."
+            ],
+            "The selected pickup slot is no longer available. Load the current slots and choose again.": [
+                "Выбранный интервал приезда курьера больше недоступен. Загрузите актуальные интервалы и выберите снова."
+            ],
+            "The selected shipment changed. Reload the page and review the current list.": [
+                "Выбранное отправление изменилось. Обновите страницу и проверьте текущий список."
+            ],
+            "The selected warehouse is inactive. Reload the pickup page.": [
+                "Выбранный склад неактивен. Обновите страницу заборок."
+            ],
+            "The selected warehouse is unavailable. Reload the pickup page.": [
+                "Выбранный склад недоступен. Обновите страницу заборок."
+            ],
+            "The shipment selection belongs to another session. Reload the pickup page.": [
+                "Выбор отправлений относится к другой сессии. Обновите страницу заборок."
+            ],
+            "The shipment selection contains a duplicate. Reload the page and select again.": [
+                "В выборе есть повторяющееся отправление. Обновите страницу и выберите снова."
+            ],
+            "The shipment selection expired. Reload the pickup page.": [
+                "Срок действия выбора отправлений истёк. Обновите страницу заборок."
+            ],
+            "The shipment selection is invalid. Reload the pickup page.": [
+                "Некорректный выбор отправлений. Обновите страницу заборок."
+            ],
+            "This courier pickup action is no longer available. Reload the current local history.": [
+                "Это действие с вызовом курьера больше недоступно. Обновите локальную историю."
+            ],
+            "Tverskaya": [
+                "Тверская"
+            ],
+            "Type": [
+                "Тип"
+            ],
+            "Type: %s": [
+                "Тип: %s"
+            ],
+            "Update submitted": [
+                "Обновление отправлено"
+            ],
+            "Updating delivery price and time…": [
+                "Обновляем стоимость и срок доставки…"
+            ],
+            "Use the pickup address to create a warehouse for the account linked to the Delivery token.": [
+                "Укажите адрес отгрузки, чтобы создать склад для аккаунта, к которому относится токен Доставки."
+            ],
+            "Warehouse": [
+                "Склад"
+            ],
+            "Warehouse deleted. Refresh the order to confirm the latest list.": [
+                "Склад удалён. Обновите заказ, чтобы проверить актуальный список."
+            ],
+            "Warehouse field": [
+                "Поле склада"
+            ],
+            "Warehouse name": [
+                "Название склада"
+            ],
+            "Warehouse saved. Refresh the order to confirm the latest details.": [
+                "Склад сохранён. Обновите заказ, чтобы проверить актуальные сведения."
+            ],
+            "Warehouse setup failed. Check the details and try again.": [
+                "Не удалось настроить склад. Проверьте данные и повторите попытку."
+            ],
+            "Warehouse setup is in progress.": [
+                "Выполняется настройка склада."
+            ],
+            "Warehouse setup needs repair before it can continue.": [
+                "Перед продолжением необходимо исправить настройку склада."
+            ],
+            "Warehouse updated. Refresh the order to confirm the latest details.": [
+                "Склад обновлён. Обновите заказ, чтобы проверить актуальные сведения."
+            ],
+            "Warehouses synchronized. Refresh the order to confirm the latest list.": [
+                "Склады синхронизированы. Обновите заказ, чтобы проверить актуальный список."
+            ],
+            "We could not determine your location, so pickup points near Moscow are shown. Try again to use your location.": [
+                "Не удалось определить ваше местоположение, поэтому показаны ПВЗ рядом с Москвой. Повторите попытку, чтобы использовать своё местоположение."
+            ],
+            "Yandex Delivery could not complete the action. The last saved delivery state was kept. Refresh the order before trying again.": [
+                "Яндекс Доставке не удалось выполнить действие. Последнее сохранённое состояние доставки не изменилось. Обновите заказ перед повторной попыткой."
+            ],
+            "Yandex Delivery is temporarily unavailable. The local pickup state was preserved.": [
+                "Яндекс Доставка временно недоступна. Локальное состояние вызова сохранено."
+            ],
+            "Yandex Delivery rejected the courier pickup request. Review the current pickup state before trying again.": [
+                "Яндекс Доставка отклонила запрос вызова курьера. Проверьте текущее состояние вызова перед повторной попыткой."
+            ],
+            "Yandex Geo ID": [
+                "Идентификатор Яндекс Гео"
+            ],
+            "Yandex Market and partners": [
+                "Яндекс Маркет и партнёры"
+            ],
+            "Yandex station ID": [
+                "Идентификатор станции Яндекса"
+            ],
+            "Yes": [
+                "Да"
+            ],
+            "checkout delivery legs\u0004%d shipment": [
+                "%d отправление",
+                "%d отправления",
+                "%d отправлений",
+                "%d отправления"
+            ],
+            "pickup point type\u0004Other": [
+                "Другое"
+            ],
+            "pickup point type\u0004Pickup point": [
+                "Пункт выдачи"
+            ],
+            "pickup point type\u0004Terminal": [
+                "Постамат"
+            ]
+        }
+    }
+}

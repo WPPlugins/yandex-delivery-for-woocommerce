@@ -1,0 +1,63 @@
+{
+  "name": "yandex/yandex-delivery-woocommerce",
+  "description": "Yandex Delivery integration for WooCommerce",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=7.4"
+  },
+  "require-dev": {
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+    "php-cs-fixer/shim": "3.95.17",
+    "phpcompatibility/php-compatibility": "^9.3",
+    "phpstan/phpstan": "^1.12",
+    "phpunit/phpunit": "^9.6",
+    "squizlabs/php_codesniffer": "3.13.6",
+    "wp-coding-standards/wpcs": "^3.4"
+  },
+  "autoload": {
+    "psr-4": {
+      "Yandex\\Delivery\\WooCommerce\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Yandex\\Delivery\\WooCommerce\\Tests\\": "tests/"
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "platform": {
+      "php": "7.4.33"
+    },
+    "sort-packages": true
+  },
+  "scripts": {
+    "scope:php": "php tools/php-source-scope.php verify",
+    "lint:php": "php tools/php-quality.php lint",
+    "format": "php-cs-fixer fix --config=.php-cs-fixer.dist.php --using-cache=no --sequential --diff",
+    "format:check": "php-cs-fixer fix --config=.php-cs-fixer.dist.php --using-cache=no --sequential --dry-run --diff",
+    "phpcs": "php tools/php-quality.php phpcs",
+    "phpcompatibility": "php tools/php-quality.php compatibility",
+    "phpstan": "php tools/php-quality.php phpstan",
+    "quality:migration": "php tools/quality-baseline.php",
+    "quality:baseline:update": "php tools/quality-baseline.php --update",
+    "test": "php scripts/ci/run-required-phpunit",
+    "test:unit": "phpunit",
+    "test:bootstrap": "php tests/Integration/bootstrap-incompatible.php",
+    "check:platform": "composer check-platform-reqs --no-dev",
+    "check": [
+      "@scope:php",
+      "@lint:php",
+      "@format:check",
+      "@phpcs",
+      "@phpcompatibility",
+      "@quality:migration",
+      "@test",
+      "@test:bootstrap",
+      "@check:platform"
+    ]
+  }
+}

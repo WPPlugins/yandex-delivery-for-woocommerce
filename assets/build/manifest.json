@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "files": [
+    {
+      "file": "admin.css",
+      "entry": null,
+      "bytes": 22249
+    },
+    {
+      "file": "admin.js",
+      "entry": "assets/src/admin/runtime/index.js",
+      "bytes": 12468
+    },
+    {
+      "file": "checkout.css",
+      "entry": null,
+      "bytes": 19624
+    },
+    {
+      "file": "checkout.js",
+      "entry": "assets/src/checkout/runtime/index.js",
+      "bytes": 71119
+    },
+    {
+      "file": "chunks/point-picker-EUX7SAQQ.js",
+      "entry": "assets/src/point-picker/index.js",
+      "bytes": 182
+    },
+    {
+      "file": "merchant-dropoff.js",
+      "entry": "assets/src/point-picker/merchant/dropoff-widget.js",
+      "bytes": 1764
+    },
+    {
+      "file": "merchant.css",
+      "entry": null,
+      "bytes": 25295
+    },
+    {
+      "file": "merchant.js",
+      "entry": "assets/src/merchant/runtime/index.js",
+      "bytes": 84314
+    },
+    {
+      "file": "point-picker.js",
+      "entry": "assets/src/index.js",
+      "bytes": 486
+    },
+    {
+      "file": "warehouse-setup.js",
+      "entry": "assets/src/admin/onboarding/warehouse/index.js",
+      "bytes": 11582
+    }
+  ]
+}

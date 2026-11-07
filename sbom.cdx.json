@@ -1,0 +1,98 @@
+{
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "serialNumber": "urn:uuid:b34f045e-bdf4-826a-72b5-2550cf2af1db",
+    "version": 1,
+    "metadata": {
+        "timestamp": "2026-11-07T21:11:38+03:00",
+        "tools": [
+            {
+                "vendor": "Yandex Logistics",
+                "name": "scripts/package/build-release",
+                "version": "2"
+            },
+            {
+                "vendor": "Composer",
+                "name": "Composer",
+                "version": "2.10.2"
+            }
+        ],
+        "component": {
+            "type": "application",
+            "bom-ref": "pkg:composer/yandex/yandex-delivery-woocommerce@1.0.0",
+            "group": "yandex",
+            "name": "yandex-delivery-woocommerce",
+            "version": "1.0.0",
+            "purl": "pkg:composer/yandex/yandex-delivery-woocommerce@1.0.0",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "GPL-2.0-or-later"
+                    }
+                }
+            ],
+            "properties": [
+                {
+                    "name": "vcs:revision",
+                    "value": "786ebae49ac8b0a6836928daf4d7aa973eae6bdc"
+                },
+                {
+                    "name": "composer:production-package-count",
+                    "value": "0"
+                },
+                {
+                    "name": "composer:lock-plugin-api",
+                    "value": "2.9.0"
+                },
+                {
+                    "name": "npm:runtime-dependency-count",
+                    "value": "0"
+                }
+            ]
+        }
+    },
+    "components": [
+        {
+            "type": "library",
+            "bom-ref": "pkg:generic/composer-generated-autoloader@2.10.2",
+            "name": "composer-generated-autoloader",
+            "version": "2.10.2",
+            "purl": "pkg:generic/composer-generated-autoloader@2.10.2",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ],
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "9f4c1abb1d3827cd1bae6cb6d74d6bf7512b184596f1d0ced6795b2972eae118"
+                }
+            ],
+            "properties": [
+                {
+                    "name": "ydwc:role",
+                    "value": "generated-runtime-autoloader"
+                },
+                {
+                    "name": "ydwc:tree-hash-format",
+                    "value": "path-nul-sha256-newline/v1"
+                }
+            ]
+        }
+    ],
+    "dependencies": [
+        {
+            "ref": "pkg:composer/yandex/yandex-delivery-woocommerce@1.0.0",
+            "dependsOn": [
+                "pkg:generic/composer-generated-autoloader@2.10.2"
+            ]
+        },
+        {
+            "ref": "pkg:generic/composer-generated-autoloader@2.10.2",
+            "dependsOn": []
+        }
+    ]
+}

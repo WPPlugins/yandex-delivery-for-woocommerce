@@ -1,0 +1,237 @@
+.ydwc-point-picker .point-picker-projection {
+  border: 1px solid var(--ydwc-border-color);
+  border-radius: var(--ydwc-radius);
+  display: grid;
+  gap: var(--ydwc-space-md);
+  grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--ydwc-space-md);
+}
+
+.ydwc-point-picker .point-picker-projection__toolbar {
+  align-content: start;
+  display: grid;
+  gap: var(--ydwc-space-sm);
+  min-inline-size: 0;
+}
+
+.ydwc-point-picker .point-picker-projection__pagination:not([hidden]) {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ydwc-space-sm);
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+
+.ydwc-point-picker .point-picker-projection__search {
+  box-sizing: border-box;
+  font: inherit;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-block-size: 2.5em;
+  min-inline-size: 0;
+}
+
+.ydwc-point-picker .point-picker-projection__filters {
+  align-items: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ydwc-space-xs);
+  min-inline-size: 0;
+}
+
+.ydwc-point-picker .point-picker-projection__filter-set {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+
+.ydwc-point-picker .point-picker-projection__filter {
+  flex: 0 1 auto;
+}
+
+.ydwc-point-picker .point-picker-projection__filter-set .point-picker-projection__filter {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.ydwc-point-picker .point-picker-projection__filter[aria-pressed='true'] {
+  border-style: double;
+  font-weight: 600;
+}
+
+.ydwc-point-picker .point-picker-projection__close {
+  justify-self: start;
+}
+
+.ydwc-point-picker .point-picker-projection__clear-filters {
+  justify-self: start;
+}
+
+.ydwc-point-picker .point-picker-projection__results,
+.ydwc-point-picker .point-picker-renderer,
+.ydwc-point-picker .point-picker-map,
+.ydwc-point-picker .point-picker-list,
+.ydwc-point-picker .point-picker-cards {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.ydwc-point-picker .point-picker-renderer {
+  display: grid;
+  gap: var(--ydwc-space-sm);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ydwc-point-picker .point-picker-map,
+.ydwc-point-picker .point-picker-list {
+  display: grid;
+  gap: var(--ydwc-space-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ydwc-point-picker .point-picker-list-entry {
+  margin: 0;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.ydwc-point-picker .point-picker-list-item,
+.ydwc-point-picker .point-picker-marker,
+.ydwc-point-picker .point-picker-cluster {
+  background: transparent;
+  border: 1px solid var(--ydwc-border-color);
+  border-radius: var(--ydwc-radius);
+  box-sizing: border-box;
+  color: inherit;
+  inline-size: 100%;
+  padding: var(--ydwc-space-sm);
+  text-align: start;
+}
+
+.ydwc-point-picker .point-picker-list-item[aria-pressed='true'],
+.ydwc-point-picker .point-picker-marker[aria-pressed='true'] {
+  border-inline-start: 4px double currentColor;
+  font-weight: 600;
+  padding-inline-start: calc(var(--ydwc-space-sm) - 3px);
+}
+
+.ydwc-point-picker .point-picker-list-item:hover,
+.ydwc-point-picker .point-picker-marker:hover,
+.ydwc-point-picker .point-picker-cluster:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.ydwc-point-picker .point-picker-list-item {
+  display: grid;
+  gap: var(--ydwc-space-xs);
+}
+
+.ydwc-point-picker .point-picker-list-item__name {
+  font-weight: 600;
+}
+
+.ydwc-point-picker .point-picker-list-item__address,
+.ydwc-point-picker .point-picker-list-item__meta {
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+
+.ydwc-point-picker .point-picker-list-item__meta {
+  opacity: 0.78;
+}
+
+.ydwc-point-picker .point-picker-cards {
+  display: grid;
+  gap: var(--ydwc-space-sm);
+}
+
+.ydwc-point-picker .point-picker-empty {
+  border-inline-start: 3px solid currentColor;
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding: var(--ydwc-space-xs) var(--ydwc-space-sm);
+}
+
+.ydwc-point-picker .point-picker-selected-filter-mismatch {
+  border-inline-start: 3px double currentColor;
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding: var(--ydwc-space-xs) var(--ydwc-space-sm);
+}
+
+.ydwc-point-picker .point-picker-card {
+  border-block-start: 1px solid var(--ydwc-border-color);
+  display: grid;
+  gap: var(--ydwc-space-xs);
+  margin: var(--ydwc-space-xs) 0 0;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  padding-block-start: var(--ydwc-space-sm);
+}
+
+.ydwc-point-picker .point-picker-card > * {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.ydwc-point-picker .point-picker-card h3 {
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+
+.ydwc-point-picker .point-picker-card-details {
+  display: grid;
+  gap: var(--ydwc-space-xs);
+  margin: 0;
+}
+
+.ydwc-point-picker .point-picker-card-detail {
+  display: grid;
+  gap: var(--ydwc-space-xs);
+  grid-template-columns: minmax(7rem, 0.35fr) minmax(0, 1fr);
+}
+
+.ydwc-point-picker .point-picker-card-detail-label {
+  font-weight: 600;
+}
+
+.ydwc-point-picker .point-picker-card-detail-value {
+  margin: 0;
+}
+
+.ydwc-point-picker .point-picker-projection[data-layout='narrow'] .point-picker-card-detail {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ydwc-point-picker .point-picker-projection[data-layout='narrow'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ydwc-point-picker .point-picker-projection[data-layout='narrow'] .point-picker-projection__close {
+  inline-size: 100%;
+  justify-self: stretch;
+}
+
+@media (max-width: 640px) {
+  .ydwc-point-picker .point-picker-projection {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--ydwc-space-sm);
+  }
+
+  .ydwc-point-picker .point-picker-projection__close,
+  .ydwc-point-picker .point-picker-projection__filter-set {
+    inline-size: 100%;
+  }
+
+  .ydwc-point-picker .point-picker-projection__filter {
+    inline-size: auto;
+  }
+}
