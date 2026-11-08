@@ -7,6 +7,15 @@
 - Raise the minimum supported WordPress version to 6.2; retain PHP 7.4+ and WooCommerce 7.3.0+.
 - Bind SQL table identifiers with WordPress 6.2 `%i` placeholders while retaining strict identifier validation.
 
+## 1.0.1 — 2026-11-08
+
+- Restore grouped Classic shipping rows through the WooCommerce shipping-template boundary.
+- Project Store API shipping groups from native server rate metadata without publishing private metadata.
+- Accept the current signed WooCommerce Cart-Token issuer while retaining owner and route checks.
+- Hide unresolved shipping totals when the public Store API rate uses the pending-price sentinel.
+- Preserve concurrent checkout session updates through the native WooCommerce shutdown save.
+- Verify WordPress 7.1.4 / WooCommerce 11.2.2 / PHP 8.3 and retain WordPress 6.2 / WooCommerce 7.3.0 / PHP 7.4 compatibility, with Classic, Blocks and HPOS off/on.
+
 ## 1.0.0 — 2026-09-23
 
 - Document delivery options, shipment management, warehouses, courier pickups and initial setup.

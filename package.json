@@ -1,6 +1,6 @@
 {
   "name": "yandex-delivery-woocommerce",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Frontend toolchain for Yandex Delivery for WooCommerce",
   "engines": {

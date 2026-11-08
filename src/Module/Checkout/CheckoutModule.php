@@ -150,12 +150,6 @@ final class CheckoutModule implements FeatureModule
             );
             add_filter('script_loader_tag', [ $this, 'moduleScriptTag' ], 10, 3);
             add_filter('rest_post_dispatch', [ $this, 'projectStoreApiShippingPackages' ], 10, 3);
-            add_filter(
-                'woocommerce_shipping_package_name',
-                [ $this, 'filterClassicShippingPackageName' ],
-                PHP_INT_MAX,
-                3,
-            );
         }
         if (function_exists('add_action')) {
             add_action('rest_api_init', [ $this, 'registerRestRoutes' ]);
@@ -167,6 +161,12 @@ final class CheckoutModule implements FeatureModule
             }
             add_action('woocommerce_after_checkout_validation', [ $this, 'validateClassicCheckout' ], 10, 2);
             add_action('woocommerce_after_shipping_rate', [ $this, 'renderClassicGroupMount' ], 10, 2);
+            add_action(
+                'woocommerce_before_template_part',
+                [ $this, 'beginClassicShippingPackageTemplate' ],
+                10,
+                4,
+            );
             add_action(
                 'woocommerce_review_order_before_shipping',
                 [ $this, 'beginClassicGroupPackageProjection' ],
@@ -661,14 +661,21 @@ final class CheckoutModule implements FeatureModule
     }
 
     /**
-     * @param mixed $packageName
-     * @param mixed $packageIndex
-     * @param mixed $package
-     * @return mixed
+     * @param mixed $templateName
+     * @param mixed $templatePath
+     * @param mixed $located
+     * @param mixed $arguments
      */
-    public function filterClassicShippingPackageName($packageName, $packageIndex, $package)
+    public function beginClassicShippingPackageTemplate($templateName, $templatePath, $located, $arguments): void
     {
-        return $this->classicGroupPackageView->filterPackageName($packageName, $packageIndex, $package);
+        unset($templatePath, $located);
+        if ('cart/cart-shipping.php' !== $templateName || ! is_array($arguments) || ! isset($arguments['index'])) {
+            return;
+        }
+
+        // Modern WooCommerce no longer calls the shipping-package-name filter.
+        // The template boundary still identifies each row on all supported versions.
+        $this->classicGroupPackageView->filterPackageName('', $arguments['index'], null);
     }
 
     public function endClassicGroupPackageProjection(): void
@@ -705,7 +712,8 @@ final class CheckoutModule implements FeatureModule
             return $response;
         }
         $originalRates = $data['shipping_rates'];
-        $data['shipping_rates'] = $this->projectPendingStoreApiRatePrices($data['shipping_rates']);
+        $projectionPackages = $this->storeApiProjectionPackages($originalRates);
+        $data['shipping_rates'] = $this->projectPendingStoreApiRatePrices($originalRates, $projectionPackages);
         $group = $this->storeResponseGroupProjection($data);
         if (null === $group) {
             if ($originalRates !== $data['shipping_rates']) {
@@ -716,7 +724,7 @@ final class CheckoutModule implements FeatureModule
         }
 
         $suppressed = $this->groupPackageProjector->suppressedPackageKeys(
-            $data['shipping_rates'],
+            $projectionPackages,
             $group['fingerprint'],
             $group['leg_count'],
         );
@@ -741,21 +749,80 @@ final class CheckoutModule implements FeatureModule
     }
 
     /**
+     * WooCommerce omits private shipping-rate metadata from current Store API
+     * responses. Use the matching native rates for projection only; never add
+     * their private metadata to the public response or mutate Woo's packages.
+     *
+     * @param array<int|string, mixed> $packages
+     * @return array<int|string, mixed>
+     */
+    private function storeApiProjectionPackages(array $packages): array
+    {
+        if (! function_exists('WC')) {
+            return $packages;
+        }
+        $wc = WC();
+        if (! is_object($wc)) {
+            return $packages;
+        }
+        $shipping = method_exists($wc, 'shipping') ? $wc->shipping() : ($wc->shipping ?? null);
+        $nativePackages = is_object($shipping) && method_exists($shipping, 'get_packages')
+            ? $shipping->get_packages()
+            : [];
+        $nativePackages = is_array($nativePackages) ? $nativePackages : [];
+        foreach ($packages as $packageKey => $package) {
+            if (! is_array($package) || ! isset($package['shipping_rates']) || ! is_array($package['shipping_rates'])) {
+                continue;
+            }
+            $packageId = $package['package_id'] ?? null;
+            $nativePackage = (is_int($packageId) || (is_string($packageId) && ctype_digit($packageId)))
+                ? ($nativePackages[$packageId] ?? [])
+                : [];
+            $nativeRates = is_array($nativePackage) && is_array($nativePackage['rates'] ?? null)
+                ? $nativePackage['rates']
+                : [];
+            foreach ($package['shipping_rates'] as $rateKey => $rate) {
+                if (! is_array($rate)) {
+                    continue;
+                }
+                $rateId = $rate['rate_id'] ?? null;
+                $nativeRate = is_string($rateId) ? ($nativeRates[$rateId] ?? null) : null;
+                $metadata = is_object($nativeRate)
+                    && method_exists($nativeRate, 'get_id')
+                    && method_exists($nativeRate, 'get_meta_data')
+                    && $rateId === $nativeRate->get_id()
+                        ? $nativeRate->get_meta_data()
+                        : [];
+                $rate['meta_data'] = [];
+                foreach (is_array($metadata) ? $metadata : [] as $key => $value) {
+                    $rate['meta_data'][] = [ 'key' => (string) $key, 'value' => $value ];
+                }
+                $package['shipping_rates'][$rateKey] = $rate;
+            }
+            $packages[$packageKey] = $package;
+        }
+
+        return $packages;
+    }
+
+    /**
      * A bootstrap rate has to remain numerically zero inside WooCommerce until
      * its exact quote exists. Store API clients must not present that internal
      * placeholder as free delivery.
      *
      * @param array<int|string, mixed> $packages
+     * @param array<int|string, mixed> $projectionPackages
      * @return array<int|string, mixed>
      */
-    private function projectPendingStoreApiRatePrices(array $packages): array
+    private function projectPendingStoreApiRatePrices(array $packages, array $projectionPackages): array
     {
         foreach ($packages as $packageKey => $package) {
             if (! is_array($package) || ! isset($package['shipping_rates']) || ! is_array($package['shipping_rates'])) {
                 continue;
             }
             foreach ($package['shipping_rates'] as $rateKey => $rate) {
-                if (! is_array($rate) || ! $this->isPendingStoreApiRate($rate)) {
+                $projectionRate = $projectionPackages[$packageKey]['shipping_rates'][$rateKey] ?? null;
+                if (! is_array($rate) || ! is_array($projectionRate) || ! $this->isPendingStoreApiRate($projectionRate)) {
                     continue;
                 }
                 $rate['price'] = '';

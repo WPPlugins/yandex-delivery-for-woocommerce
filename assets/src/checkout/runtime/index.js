@@ -103,11 +103,11 @@ const storeExtensionState = () => {
 
 const isPendingSelectedRate = (rate) => rate?.selected === true
 	&& /^yandex_delivery_(?:courier|pickup):(?:0|[1-9][0-9]*)$/.test(rate.rate_id || '')
-	&& Array.isArray(rate.meta_data)
+	&& (rate.price === '' || (Array.isArray(rate.meta_data)
 	&& rate.meta_data.some((entry) => entry?.value === 'yes' && [
 		'_ydwc_pickup_selection_required',
 		'_ydwc_courier_address_required',
-	].includes(entry?.key));
+	].includes(entry?.key))));
 
 const projectBlocksPendingShippingTotal = (documentRef, blocks) => {
 	const cart = blocks ? globalThis.wp?.data?.select?.('wc/store/cart')?.getCartData?.() : null;

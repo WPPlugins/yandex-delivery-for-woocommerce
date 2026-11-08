@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Yandex Delivery for WooCommerce 1.0.0\n"
+"Project-Id-Version: Yandex Delivery for WooCommerce 1.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/yandex-delivery-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2878,29 +2878,29 @@ msgid "Remove order item"
 msgstr ""
 
 #. translators: 1: minimum PHP version, 2: current PHP version.
-#: src/Infrastructure/WordPress/Plugin.php:174
+#: src/Infrastructure/WordPress/Plugin.php:176
 #: yandex-delivery-woocommerce.php:76
 #, php-format
 msgid "Yandex Delivery for WooCommerce requires PHP %1$s or newer. The current version is %2$s."
 msgstr ""
 
 #. translators: 1: minimum WordPress version, 2: current WordPress version.
-#: src/Infrastructure/WordPress/Plugin.php:184
+#: src/Infrastructure/WordPress/Plugin.php:186
 #, php-format
 msgid "Yandex Delivery for WooCommerce requires WordPress %1$s or newer. The current version is %2$s."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Plugin.php:193
+#: src/Infrastructure/WordPress/Plugin.php:195
 msgid "Yandex Delivery for WooCommerce requires the WooCommerce plugin to be installed and active."
 msgstr ""
 
 #. translators: 1: minimum WooCommerce version, 2: current WooCommerce version.
-#: src/Infrastructure/WordPress/Plugin.php:200
+#: src/Infrastructure/WordPress/Plugin.php:202
 #, php-format
 msgid "Yandex Delivery for WooCommerce requires WooCommerce %1$s or newer. The current version is %2$s."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Plugin.php:209
+#: src/Infrastructure/WordPress/Plugin.php:211
 msgid "Yandex Delivery for WooCommerce could not be started because the environment is incompatible."
 msgstr ""
 

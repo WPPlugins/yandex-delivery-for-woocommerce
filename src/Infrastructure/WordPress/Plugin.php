@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress;
 
 use Throwable;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Composition\Checkout\CheckoutSessionRequestLock;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\InitialSchemaInstaller;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\DeliveryProfile\WordPressDeliveryProfileMigration;
 use Yandex\Delivery\WooCommerce\Module\Bootstrap\WordPressFeatureBootstrap;
@@ -109,6 +110,7 @@ final class Plugin
             return;
         }
 
+        (new CheckoutSessionRequestLock())->register();
         self::featureBootstrap()->register();
         self::registerDeliveryProfileMigration();
         ActivationNotice::register();

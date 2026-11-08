@@ -337,6 +337,7 @@ return array(
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Composition\\Admin\\WarehouseSetupControllerFactory' => $baseDir . '/src/Infrastructure/WordPress/Composition/Admin/WarehouseSetupControllerFactory.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Composition\\Admin\\WordPressSettingsOverviewSource' => $baseDir . '/src/Infrastructure/WordPress/Composition/Admin/WordPressSettingsOverviewSource.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Composition\\Checkout\\CheckoutGroupMutationCoordinator' => $baseDir . '/src/Infrastructure/WordPress/Composition/Checkout/CheckoutGroupMutationCoordinator.php',
+    'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Composition\\Checkout\\CheckoutSessionRequestLock' => $baseDir . '/src/Infrastructure/WordPress/Composition/Checkout/CheckoutSessionRequestLock.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Composition\\Checkout\\WordPressCheckoutRuntime' => $baseDir . '/src/Infrastructure/WordPress/Composition/Checkout/WordPressCheckoutRuntime.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Composition\\Checkout\\WordPressCheckoutTrustSource' => $baseDir . '/src/Infrastructure/WordPress/Composition/Checkout/WordPressCheckoutTrustSource.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Composition\\Checkout\\WordPressDeliverySourceHint' => $baseDir . '/src/Infrastructure/WordPress/Composition/Checkout/WordPressDeliverySourceHint.php',

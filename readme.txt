@@ -1,11 +1,11 @@
 === Yandex Delivery for WooCommerce ===
 Tags: yandex delivery, woocommerce, shipping, pickup points, courier delivery
 Requires at least: 6.2
-Tested up to: 6.2
+Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 7.3.0
-WC tested up to: 7.3.0
-Stable tag: 1.0.0
+WC tested up to: 11.2.2
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Yandex Delivery shipping for WooCommerce: couriers, pickup points, parcel locker
 Connect your WooCommerce store to Yandex Delivery and manage delivery from WordPress.
 Published by Yandex Logistics.
 
-* Courier, pickup-point and parcel-locker delivery with shipping prices and estimates at checkout.
+* Courier, pickup-point and parcel-locker delivery with shipping rates and estimated delivery times at checkout.
 * Pickup-point selection on a map or in a list, with customer address search and browser geolocation.
 * Warehouse creation and synchronization, shipment creation, confirmation and cancellation, shipping documents and courier pickups.
 * Background shipment status updates and configurable order status transitions.
@@ -26,22 +26,38 @@ Published by Yandex Logistics.
 A Yandex Delivery account and API token are required. The map uses a separate Yandex Maps browser API key.
 Available services and payment on receipt depend on your Yandex Delivery account terms.
 
+= Описание на русском =
+
+Подключите Яндекс Доставку к магазину на WooCommerce: рассчитывайте стоимость и срок доставки, предлагайте покупателям курьерскую доставку, пункты выдачи и постаматы.
+Покупатели выбирают пункт выдачи на карте или в списке. Продавец управляет складами, отправлениями, документами и заявками на забор курьером из WordPress.
+
+Для работы нужны аккаунт Яндекс Доставки и токен API; для карты — отдельный браузерный ключ API Яндекс Карт. Доступность услуг и оплаты при получении зависит от условий аккаунта Яндекс Доставки.
+Поддерживаются классическое и блочное оформление заказа, HPOS, русский и английский интерфейс.
+
+= Support / Поддержка =
+
+For questions about this plugin, email [yandex-delivery-wordpress@yandex-team.ru](mailto:yandex-delivery-wordpress@yandex-team.ru).
+По вопросам работы модуля пишите на [yandex-delivery-wordpress@yandex-team.ru](mailto:yandex-delivery-wordpress@yandex-team.ru).
+Do not include API tokens, passwords or customer personal data. Не присылайте API-токены, пароли и персональные данные покупателей.
+
 == Installation ==
 
 1. Under Plugins > Add New, search for Yandex Delivery for WooCommerce, install it and activate it. Alternatively, upload the release ZIP through Plugins > Add New > Upload Plugin.
 2. Open Yandex Delivery > Quick Setup. Select the Production or Test environment, enter your Delivery token, then verify and save the connection.
-3. Enter your Yandex Maps browser API key and restrict it to your store domain.
+3. To enable the pickup-point map, enter your Yandex Maps browser API key and restrict it to your store domain.
 4. Synchronize existing warehouses or create a warehouse, then select an active default warehouse.
 5. Add the Yandex Delivery shipping method to the required zones under WooCommerce > Settings > Shipping.
 6. Configure delivery options and pickup-point filters in Delivery profile. Set product weights and dimensions, or configure fallback values.
 7. In Payment methods, map each WooCommerce gateway to Paid in advance or Postpayment on receipt. For postpayment, also enable payment on receipt in Delivery profile.
-8. Place a test order, check the shipping price and estimate, and create a shipment from the order screen.
+8. Place a test order, check the shipping price and estimated delivery time, and create a shipment from the order screen.
 
 == Frequently Asked Questions ==
 
 = Which platform versions are required? =
 
 PHP 7.4+, WordPress 6.2+ and WooCommerce 7.3.0+. Both Classic Checkout and Checkout Blocks are supported, with HPOS enabled or disabled.
+
+Compatibility tested on WordPress 6.2 / WooCommerce 7.3.0 / PHP 7.4 and WordPress 7.1.4 / WooCommerce 11.2.2 / PHP 8.3, with Classic Checkout, Checkout Blocks and HPOS enabled or disabled.
 
 = Where do I manage shipments and courier pickups? =
 
@@ -54,7 +70,7 @@ Open WooCommerce > Status > Logs and select the yandex-delivery source.
 == Screenshots ==
 
 1. Configure courier delivery, pickup points and parcel lockers in the delivery profile.
-2. Select a pickup point at checkout and view the delivery price and estimate.
+2. Select a pickup point at checkout and view the delivery price and estimated delivery time.
 3. View the delivery summary and create a shipment from the WooCommerce order screen.
 
 Screenshots use a local demonstration store with synthetic customer and order data.
@@ -103,6 +119,14 @@ This plugin is distributed under the GNU General Public License, version 2 or, a
 See LICENSE for the complete terms. Yandex Delivery and Yandex Maps services are subject to their separate terms.
 
 == Changelog ==
+
+= 1.0.1 =
+
+* Fix grouped shipping in Classic Checkout and Checkout Blocks on current WooCommerce versions.
+* Support the current WooCommerce Cart-Token issuer while preserving signature and checkout-owner validation.
+* Keep delivery awaiting calculation from appearing as free delivery when private rate metadata is omitted.
+* Preserve checkout session updates during concurrent WooCommerce requests.
+* Verify compatibility with WordPress 7.1.4 and WooCommerce 11.2.2 while retaining support for WordPress 6.2, WooCommerce 7.3.0 and PHP 7.4.
 
 = 1.0.0 =
 

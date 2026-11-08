@@ -8,8 +8,8 @@ namespace Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Checkout\Presen
  * Projects a multi-leg Yandex group onto one Classic WooCommerce shipping row.
  *
  * WooCommerce does not expose a per-package render toggle. These methods are
- * called only from its public before/after shipping actions and package-name
- * filter, leaving the calculated packages, chosen methods and order lines
+ * called only from its public before/after shipping and template actions,
+ * leaving the calculated packages, chosen methods and order lines
  * untouched.
  */
 final class ClassicGroupPackageView

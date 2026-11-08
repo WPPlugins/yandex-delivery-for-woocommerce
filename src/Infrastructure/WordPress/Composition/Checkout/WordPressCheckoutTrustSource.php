@@ -77,7 +77,7 @@ final class WordPressCheckoutTrustSource implements CheckoutTrustSource
         }
         $owner  = trim((string) $payload->user_id);
         $issuer = (string) $payload->iss;
-        if ('' === $owner || ! in_array($issuer, [ 'wc/store', 'wc/store/v1' ], true) || ! function_exists('WC')) {
+        if ('' === $owner || ! in_array($issuer, [ 'wc/store', 'wc/store/v1', 'store-api' ], true) || ! function_exists('WC')) {
             return null;
         }
         $wc = WC();
