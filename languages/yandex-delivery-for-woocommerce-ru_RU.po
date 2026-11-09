@@ -38,7 +38,7 @@ msgstr "Интеграция Яндекс Доставки с WooCommerce."
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:82
 #: src/Infrastructure/WordPress/Composition/Admin/AdminRegistrar.php:421
 #: src/Infrastructure/WordPress/Composition/Admin/AdminRegistrar.php:422
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:836
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:845
 #: src/Privacy/PrivacyRegistrar.php:137
 #: src/Privacy/PrivacyRegistrar.php:351
 msgid "Yandex Delivery"
@@ -547,124 +547,124 @@ msgstr "Токен доставки"
 msgid "Refresh Yandex Delivery and confirm your delivery option before placing the order."
 msgstr "Обновите Яндекс Доставку и подтвердите вариант доставки перед оформлением заказа."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:380
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:389
 msgid "Warehouses synchronized."
 msgstr "Склады синхронизированы."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:393
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:402
 msgid "Default warehouse updated."
 msgstr "Склад по умолчанию обновлён."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:401
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:410
 msgid "Local warehouse deleted."
 msgstr "Локальный склад удалён."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:429
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:438
 msgid "Warehouse settings saved."
 msgstr "Настройки склада сохранены."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:439
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:448
 msgid "Warehouse status loaded."
 msgstr "Состояние склада загружено."
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:194
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1162
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1175
 msgid "Shipment updated."
 msgstr "Отправление обновлено."
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:195
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1163
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1176
 msgid "Shipment was not changed."
 msgstr "Отправление не изменилось."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1184
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1197
 msgid "Document queued."
 msgstr "Документ поставлен в очередь."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1185
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1198
 msgid "Document status updated."
 msgstr "Статус документа обновлён."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1213
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1226
 msgid "No custom shipment places are saved."
 msgstr "Дополнительные грузовые места не сохранены."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1214
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1227
 msgid "Shipment places saved."
 msgstr "Грузовые места сохранены."
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:197
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1263
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1276
 msgid "You do not have permission to manage this delivery."
 msgstr "У вас нет прав на управление этой доставкой."
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:196
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1266
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1279
 msgid "This action is not available for the current shipment state."
 msgstr "Это действие недоступно в текущем состоянии отправления."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1269
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1282
 msgid "The shipment could not be created from the current order data."
 msgstr "Не удалось создать отправление из текущих данных заказа."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1272
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1285
 msgid "Another shipment operation is already in progress. Refresh the order and try again."
 msgstr "Другая операция с отправлением уже выполняется. Обновите заказ и повторите попытку."
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:204
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1274
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1287
 msgid "Yandex Delivery did not accept the cancellation."
 msgstr "Яндекс Доставка не приняла отмену."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1277
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1290
 msgid "The delivery result is uncertain and must be reviewed manually."
 msgstr "Результат операции с доставкой неясен и требует ручной проверки."
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:200
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1280
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1293
 msgid "Yandex Delivery could not complete the shipment action. Try again later."
 msgstr "Яндекс Доставке не удалось выполнить действие с отправлением. Повторите попытку позже."
 
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:85
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1282
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1295
 msgid "The warehouse could not be found."
 msgstr "Не удалось найти склад."
 
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:86
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1284
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1297
 msgid "The warehouse identifier cannot be changed."
 msgstr "Идентификатор склада нельзя изменить."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1286
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1299
 msgid "Choose another default warehouse before deleting this one."
 msgstr "Перед удалением выберите другой склад по умолчанию."
 
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:89
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1295
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1308
 msgid "This warehouse is used by an order or shipment and cannot be deleted."
 msgstr "Этот склад используется в заказе или отправлении, поэтому удалить его нельзя."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1301
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1314
 msgid "The document could not be opened. Prepare it again and retry."
 msgstr "Не удалось открыть документ. Подготовьте его заново и повторите попытку."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1304
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1317
 msgid "Shipment places could not be saved. Check the data and try again."
 msgstr "Не удалось сохранить грузовые места. Проверьте данные и повторите попытку."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1307
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1320
 msgid "The warehouse request could not be completed. Check the data and try again."
 msgstr "Не удалось выполнить запрос к складу. Проверьте данные и повторите попытку."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1309
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1322
 msgid "Drop-off points could not be loaded. Try again later."
 msgstr "Не удалось загрузить пункты приёма. Повторите попытку позже."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1316
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1329
 msgid "The request is invalid. Refresh the order and try again."
 msgstr "Некорректный запрос. Обновите заказ и повторите попытку."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1321
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1334
 msgid "The delivery request could not be completed. Try again."
 msgstr "Не удалось выполнить запрос к доставке. Повторите попытку."
 
@@ -1033,11 +1033,11 @@ msgstr "Выберите пункт выдачи перед оформление
 msgid "Pickup point selection could not be updated. Please try again."
 msgstr "Не удалось обновить выбранный пункт выдачи. Повторите попытку."
 
-#: assets/src/point-picker/browser-view.js:622
+#: assets/src/point-picker/browser-view.js:632
 msgid "Pickup point selected."
 msgstr "Пункт выдачи выбран."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1130
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1143
 msgid "Courier pickup updated."
 msgstr "Параметры забора курьером обновлены."
 
@@ -1084,10 +1084,6 @@ msgstr "Выбрать пункт приёма"
 #: assets/src/merchant/runtime/messages.js:96
 msgid "Reset drop-off point"
 msgstr "Сбросить пункт приёма"
-
-#: assets/src/merchant/runtime/messages.js:113
-msgid "Accepts drop-off"
-msgstr "Принимает отправления"
 
 #: assets/src/point-picker/browser-view.js:11
 msgid "Reset pickup point"
@@ -1161,7 +1157,7 @@ msgstr "Другое"
 msgid "Type: %s"
 msgstr "Тип: %s"
 
-#: assets/src/point-picker/browser-view.js:201
+#: assets/src/point-picker/browser-view.js:203
 #: assets/src/point-picker/render/index.js:38
 msgid "Pickup points map"
 msgstr "Карта пунктов выдачи"
@@ -1171,14 +1167,14 @@ msgstr "Карта пунктов выдачи"
 msgid "Close pickup point picker"
 msgstr "Закрыть окно выбора пункта выдачи"
 
-#: assets/src/point-picker/browser-view.js:312
-#: assets/src/point-picker/browser-view.js:345
+#: assets/src/point-picker/browser-view.js:315
+#: assets/src/point-picker/browser-view.js:348
 #: assets/src/point-picker/map/yandex-maps.js:307
 msgid "Map unavailable. Use the pickup point list."
 msgstr "Карта недоступна. Используйте список пунктов выдачи."
 
 #. translators: %s: selected pickup point name.
-#: assets/src/point-picker/browser-view.js:619
+#: assets/src/point-picker/browser-view.js:629
 #: assets/src/point-picker/projection/customer-point.js:178
 #, js-format
 msgid "Selected: %s"
@@ -1219,12 +1215,12 @@ msgstr "Найти пункт выдачи"
 msgid "Pickup point filters"
 msgstr "Фильтры пунктов выдачи"
 
-#: assets/src/point-picker/browser-view.js:226
-#: assets/src/point-picker/projection/index.js:117
+#: assets/src/point-picker/browser-view.js:228
+#: assets/src/point-picker/projection/index.js:118
 msgid "Close"
 msgstr "Закрыть"
 
-#: assets/src/point-picker/projection/index.js:386
+#: assets/src/point-picker/projection/index.js:391
 #, js-format
 msgid "Estimated delivery: %d day"
 msgid_plural "Estimated delivery: %d days"
@@ -1430,11 +1426,11 @@ msgstr "Обновите заказ перед следующим действи
 msgid "Warehouse updated. Refresh the order to confirm the latest details."
 msgstr "Склад обновлён. Обновите заказ, чтобы проверить актуальные сведения."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1298
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1311
 msgid "The document could not be prepared. Try again later."
 msgstr "Не удалось подготовить документ. Повторите попытку позже."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1311
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1324
 msgid "Courier pickup could not be updated. Refresh the order and try again."
 msgstr "Не удалось обновить вызов курьера. Обновите заказ и повторите попытку."
 
@@ -2136,7 +2132,7 @@ msgstr[3] "%d заявки"
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:418
 #: src/Admin/Warehouse/CourierPickup/CourierPickupPageRenderer.php:591
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:330
-#: assets/src/point-picker/projection/index.js:134
+#: assets/src/point-picker/projection/index.js:135
 msgid "Previous page"
 msgstr "Предыдущая страница"
 
@@ -2151,7 +2147,7 @@ msgstr "Страница %1$d из %2$d"
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:430
 #: src/Admin/Warehouse/CourierPickup/CourierPickupPageRenderer.php:600
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:337
-#: assets/src/point-picker/projection/index.js:138
+#: assets/src/point-picker/projection/index.js:139
 msgid "Next page"
 msgstr "Следующая страница"
 
@@ -2189,7 +2185,7 @@ msgstr "Результат отмены неизвестен"
 msgid "Error details unavailable"
 msgstr "Сведения об ошибке недоступны"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1292
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1305
 msgid "Choose an active replacement before changing the default warehouse."
 msgstr "Выберите активный склад на замену, прежде чем менять основной склад."
 
@@ -2843,7 +2839,7 @@ msgstr "Некорректный выбор отправлений. Обнови
 msgid "The shipment selection belongs to another session. Reload the pickup page."
 msgstr "Выбор отправлений относится к другой сессии. Обновите страницу заборок."
 
-#: assets/src/merchant/runtime/messages.js:119
+#: assets/src/merchant/runtime/messages.js:118
 #, js-format
 msgid "%1$d shipment; %2$d g; %3$s m³"
 msgid_plural "%1$d shipments; %2$d g; %3$s m³"
@@ -3510,7 +3506,6 @@ msgstr "Стоимость и срок доставки недоступны."
 msgid "We could not determine your location, so pickup points near Moscow are shown. Try again to use your location."
 msgstr "Не удалось определить ваше местоположение, поэтому показаны ПВЗ рядом с Москвой. Повторите попытку, чтобы использовать своё местоположение."
 
-#: assets/src/merchant/runtime/messages.js:109
 #: assets/src/point-picker/browser-view.js:33
 #: assets/src/point-picker/projection/index.js:11
 msgid "Clear search and filters"
@@ -3576,17 +3571,9 @@ msgstr "Выберите пункт приёма"
 msgid "Search and filter drop-off points"
 msgstr "Поиск и фильтры пунктов приёма"
 
-#: assets/src/merchant/runtime/messages.js:107
-msgid "Search drop-off points"
-msgstr "Найти пункт приёма"
-
 #: assets/src/merchant/runtime/messages.js:108
 msgid "Drop-off point filters"
 msgstr "Фильтры пунктов приёма"
-
-#: assets/src/merchant/runtime/messages.js:110
-msgid "Clear drop-off point search and filters"
-msgstr "Сбросить поиск и фильтры пунктов приёма"
 
 #: assets/src/merchant/runtime/messages.js:111
 msgid "Close drop-off point picker"
@@ -3808,3 +3795,48 @@ msgstr "Частично доставлено"
 #: yandex-delivery-woocommerce.php
 msgid "Yandex Logistics"
 msgstr "Yandex Logistics"
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:11
+msgid "Drop-off city"
+msgstr "Город пункта приёма"
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:20
+msgid "Find city"
+msgstr "Найти город"
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:24
+#: assets/src/point-picker/merchant/dropoff-city-control.js:57
+msgid "Enter and choose a city to load drop-off points."
+msgstr "Введите и выберите город, чтобы загрузить пункты приёма."
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:65
+msgid "Enter a city name."
+msgstr "Введите название города."
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:69
+msgid "Searching for cities…"
+msgstr "Поиск городов…"
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:78
+msgid "Choose a city from the results."
+msgstr "Выберите город из результатов поиска."
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:79
+msgid "No cities found. Try a more specific name."
+msgstr "Города не найдены. Уточните название."
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:100
+msgid "Cities could not be loaded. Try again."
+msgstr "Не удалось загрузить города. Повторите поиск."
+
+#: assets/src/merchant/runtime/messages.js:107
+msgid "Street or house number"
+msgstr "Улица или номер дома"
+
+#: assets/src/merchant/runtime/messages.js:109
+msgid "Clear search"
+msgstr "Сбросить поиск"
+
+#: assets/src/merchant/runtime/messages.js:110
+msgid "Clear drop-off point search"
+msgstr "Сбросить поиск пунктов приёма"

@@ -5,7 +5,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 7.3.0
 WC tested up to: 11.2.2
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,13 @@ This plugin is distributed under the GNU General Public License, version 2 or, a
 See LICENSE for the complete terms. Yandex Delivery and Yandex Maps services are subject to their separate terms.
 
 == Changelog ==
+
+= 1.0.2 =
+
+* Load warehouse drop-off points only after an explicit city selection; search streets and house numbers within that city.
+* Bound city catalog responses and isolate their cache by city, API environment and account.
+* Round drop-off picker controls, improve keyboard focus and mobile layout, and keep drop-off availability mandatory without a toggle.
+* Provide English and Russian labels, including accessible search and reset controls.
 
 = 1.0.1 =
 

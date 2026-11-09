@@ -3,6 +3,7 @@ import {
   merchantDropoffPoint,
 } from '../../point-picker/merchant/dropoff-widget.js';
 import { createMerchantDropoffStorage } from '../../point-picker/merchant/dropoff-source.js';
+import { createDropoffCityControl } from '../../point-picker/merchant/dropoff-city-control.js';
 import { createBrowserPointPickerView } from '../../point-picker/browser-view.js';
 import {
   merchantBootErrorCode,
@@ -59,7 +60,7 @@ const validateConfig = (value, locationRef = window.location) => {
     throw new TypeError('Merchant nonces are incomplete.');
   }
   const dropoffRoutes = value.dropoff_routes;
-  if (!dropoffRoutes || ['search', 'resolve', 'assign', 'reset'].some((name) => !nonBlank(dropoffRoutes[name]))) {
+  if (!dropoffRoutes || ['cities', 'search', 'resolve', 'assign', 'reset'].some((name) => !nonBlank(dropoffRoutes[name]))) {
     throw new TypeError('Merchant drop-off routes are incomplete.');
   }
   return Object.freeze({
@@ -484,10 +485,17 @@ const mountDropoff = (root, config, fetchImpl, storage) => {
     request: (route, payload) => rest(config, route, payload, fetchImpl),
     viewFactory: createBrowserPointPickerView({
       labels: { ...labels, choose: assigned ? labels.change : labels.choose },
-      filters: [{ id: 'dropoff', label: labels.filter, matches: (point) => point.available_for_dropoff }],
+      // Drop-off eligibility is mandatory and enforced by the server, not a display toggle.
+      filtersEnabled: false,
       packageLabel: root.dataset.warehouseName || '',
       dialogMode: true,
       searchScope: 'catalog',
+      catalogControls: createDropoffCityControl({
+        findCities: async (location) => (await rest(
+          config, config.dropoffRoutes.cities, { location }, fetchImpl,
+        )).variants,
+      }),
+      matchesSearch: (address, query) => query.split(/[\s,]+/u).every((part) => address.includes(part)),
       listPageSize: 50,
       resetEnabled: false,
       changeTriggerOnSelection: true,

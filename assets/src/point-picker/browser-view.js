@@ -100,6 +100,8 @@ export const createBrowserPointPickerView = ({
   filters,
   filtersEnabled = true,
   searchScope = 'viewport',
+  catalogControls = null,
+  matchesSearch,
   listPageSize = null,
   mapEnabled = false,
   mapsBrowserKey = '',
@@ -260,6 +262,7 @@ export const createBrowserPointPickerView = ({
     let searchPhase = 'idle';
     let filterSignature = '';
     let viewportLoader = null;
+    let catalog = null;
     let destroyed = false;
     let viewportRetry = null;
     let retryAction = null;
@@ -419,6 +422,7 @@ export const createBrowserPointPickerView = ({
       showResults: !mapAvailable,
       getResultStatus: () => searchPhase,
       listPageSize,
+      matchesSearch,
       onProjectionChange: (projectedState) => {
         if (!mapView || mapFailed) return;
         const filteredEmpty = projectedState.points.length === 0
@@ -472,6 +476,11 @@ export const createBrowserPointPickerView = ({
     let wasOpen = Boolean(initialState.open);
 
     const loadInitialViewport = () => {
+      if (catalog) {
+        actions.open();
+        catalog.focus();
+        return;
+      }
       const revision = ++locationRevision;
       const selectedPoint = state.selectedPoint;
       const address = getCustomerAddress();
@@ -594,6 +603,7 @@ export const createBrowserPointPickerView = ({
         selected.removeAttribute('aria-label');
       }
       panel.hidden = !state.open;
+      if (catalog) listHost.hidden = !catalog.hasSelection();
       if (overlay) overlay.hidden = !state.open;
       panel.setAttribute('aria-hidden', String(!state.open));
       if (reset) reset.hidden = !state.selectedPointId;
@@ -620,7 +630,7 @@ export const createBrowserPointPickerView = ({
       } else if (state.selectedPointId) {
         uiState = 'success';
         status.textContent = __('Pickup point selected.', 'yandex-delivery-for-woocommerce');
-      } else if (state.open && state.points.length === 0) {
+      } else if (state.open && state.points.length === 0 && (!catalog || catalog.hasSelection())) {
         uiState = 'empty';
         status.textContent = text.empty;
       } else status.textContent = '';
@@ -649,6 +659,7 @@ export const createBrowserPointPickerView = ({
       }
       const busy = state.selectionStatus === 'selecting';
       setBusy(busy);
+      catalog?.setBusy(busy);
       if (busy) {
         setRetryAction(null);
       } else if (locationFallback && ['ready', 'empty'].includes(searchPhase)) {
@@ -664,6 +675,7 @@ export const createBrowserPointPickerView = ({
           ?.matchMedia?.('(max-width: 800px), (pointer: coarse)')
           ?.matches === true;
         if (dialogMode && avoidsSoftKeyboard) panel.focus();
+        else if (catalog && !catalog.hasSelection()) catalog.focus();
         else projection.focusSearch();
       }
     };
@@ -682,10 +694,31 @@ export const createBrowserPointPickerView = ({
       update(state);
     });
 
+    if (catalogControls !== null) {
+      if (searchScope !== 'catalog' || typeof catalogControls !== 'function') {
+        throw new TypeError('Catalog controls require catalog search.');
+      }
+      const controlsHost = documentRef.createElement('div');
+      if (dialogMode) panel.querySelector('.ydwc-point-picker__feedback').prepend(controlsHost);
+      else panel.insertBefore(controlsHost, listHost);
+      catalog = catalogControls({
+        host: controlsHost,
+        searchPoints: (query) => actions.searchPoints(query),
+        clearAddressSearch: () => projection.setSearch(''),
+        setSearchState: ({ status: phase, points, retry }) => {
+          searchPhase = phase;
+          viewportRetry = retry;
+          actions.setPoints(points);
+        },
+      });
+      listHost.hidden = !catalog.hasSelection();
+    }
+
     return {
       update,
       destroy() {
         destroyed = true;
+        catalog?.destroy();
         unsubscribeViewport();
         viewportLoader.cancel();
         mapResizeObserver?.disconnect();

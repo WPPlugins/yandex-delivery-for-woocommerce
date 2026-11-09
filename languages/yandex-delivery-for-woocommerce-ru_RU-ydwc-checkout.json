@@ -40,9 +40,6 @@
             "A selected shipment is no longer ready for pickup.": [
                 "Выбранное отправление больше не готово к заборке."
             ],
-            "Accepts drop-off": [
-                "Принимает отправления"
-            ],
             "Address": [
                 "Адрес"
             ],
@@ -73,6 +70,9 @@
             "Check the required warehouse fields and their formats.": [
                 "Проверьте обязательные поля склада и формат их значений."
             ],
+            "Choose a city from the results.": [
+                "Выберите город из результатов поиска."
+            ],
             "Choose a drop-off point": [
                 "Выберите пункт приёма"
             ],
@@ -88,14 +88,20 @@
             "Choose pickup point": [
                 "Выбрать пункт выдачи"
             ],
+            "Cities could not be loaded. Try again.": [
+                "Не удалось загрузить города. Повторите поиск."
+            ],
             "City": [
                 "Город"
             ],
-            "Clear drop-off point search and filters": [
-                "Сбросить поиск и фильтры пунктов приёма"
+            "Clear drop-off point search": [
+                "Сбросить поиск пунктов приёма"
             ],
             "Clear pickup point search and filters": [
                 "Сбросить поиск и фильтры пунктов выдачи"
+            ],
+            "Clear search": [
+                "Сбросить поиск"
             ],
             "Clear search and filters": [
                 "Сбросить поиск и фильтры"
@@ -187,6 +193,9 @@
             "Download PDF": [
                 "Скачать PDF"
             ],
+            "Drop-off city": [
+                "Город пункта приёма"
+            ],
             "Drop-off point action failed. Please try again.": [
                 "Не удалось выполнить действие с пунктом приёма. Повторите попытку."
             ],
@@ -202,6 +211,12 @@
             "Drop-off points could not be loaded.": [
                 "Не удалось загрузить пункты приёма."
             ],
+            "Enter a city name.": [
+                "Введите название города."
+            ],
+            "Enter and choose a city to load drop-off points.": [
+                "Введите и выберите город, чтобы загрузить пункты приёма."
+            ],
             "Enter the station ID from the Yandex Delivery account.": [
                 "Введите идентификатор станции из кабинета Яндекс Доставки."
             ],
@@ -213,6 +228,9 @@
                 "Ориентировочный срок доставки: %d дня",
                 "Ориентировочный срок доставки: %d дней",
                 "Ориентировочный срок доставки: %d дня"
+            ],
+            "Find city": [
+                "Найти город"
             ],
             "Fitting available": [
                 "Доступна примерка"
@@ -279,6 +297,9 @@
             ],
             "No": [
                 "Нет"
+            ],
+            "No cities found. Try a more specific name.": [
+                "Города не найдены. Уточните название."
             ],
             "No courier pickup slots are currently available for this warehouse.": [
                 "Для этого склада сейчас нет доступных интервалов забора курьером."
@@ -430,11 +451,11 @@
             "Search and filter pickup points": [
                 "Поиск и фильтрация пунктов выдачи"
             ],
-            "Search drop-off points": [
-                "Найти пункт приёма"
-            ],
             "Search pickup points": [
                 "Найти пункт выдачи"
+            ],
+            "Searching for cities…": [
+                "Поиск городов…"
             ],
             "Select a pickup point before placing your order.": [
                 "Выберите пункт выдачи перед оформлением заказа."
@@ -480,6 +501,9 @@
             ],
             "Street": [
                 "Улица"
+            ],
+            "Street or house number": [
+                "Улица или номер дома"
             ],
             "The change could not be saved. The previous saved result was kept. Refresh the order before another action.": [
                 "Не удалось сохранить изменение. Предыдущий сохранённый результат не изменился. Обновите заказ перед следующим действием."

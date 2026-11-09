@@ -34,7 +34,7 @@ export const createMerchantDropoffWidget = ({
   }
   const source = createMerchantDropoffSource({ routes, request, storage });
   const pointSource = Object.freeze({
-    search: async () => (await source.search()).map(merchantDropoffPoint),
+    search: async (city) => (await source.search(city)).map(merchantDropoffPoint),
   });
   const selectionSink = Object.freeze({
     select: (point) => source.assign({ station_id: stationId, pickup_point_id: point.id, point }),

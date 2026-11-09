@@ -23,6 +23,7 @@ use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\CourierPickup\WpHt
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\Document\WpHttpShipmentDocumentApi;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\HttpTransport;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\PickupPoint\WpPickupPointApi;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\PickupPoint\WpLocationApi;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\Warehouse\CreateWarehouseRequest;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\Warehouse\WpWarehouseApi;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\WpHttpTransport;
@@ -31,6 +32,7 @@ use Yandex\Delivery\WooCommerce\Ports\CourierPickupApi;
 use Yandex\Delivery\WooCommerce\Ports\DeliveryApi;
 use Yandex\Delivery\WooCommerce\Ports\ErrorLogger;
 use Yandex\Delivery\WooCommerce\Ports\PickupPointApi;
+use Yandex\Delivery\WooCommerce\Ports\LocationApi;
 use Yandex\Delivery\WooCommerce\Ports\ShipmentDocumentApi;
 use Yandex\Delivery\WooCommerce\Ports\WarehouseApi;
 use Yandex\Delivery\WooCommerce\Security\Contour\ContourRegistry;
@@ -46,7 +48,8 @@ final class WordPressShipmentDeliveryApiProvider implements
     ShipmentDocumentApi,
     CourierPickupApi,
     WarehouseApi,
-    PickupPointApi
+    PickupPointApi,
+    LocationApi
 {
     /** @var mixed */
     private $serializationGuard;
@@ -71,6 +74,8 @@ final class WordPressShipmentDeliveryApiProvider implements
 
     /** @var PickupPointApi|null */
     private $pickupPoints;
+    /** @var LocationApi|null */
+    private $locations;
     /** @var ErrorLogger|null */
     private $logger;
 
@@ -167,6 +172,16 @@ final class WordPressShipmentDeliveryApiProvider implements
         return $this->pickupPoints()->findById($pickupPointId);
     }
 
+    /** @return \Yandex\Delivery\WooCommerce\Domain\Dto\PickupPoint\LocationVariant[] */
+    public function detectLocations(string $location): array
+    {
+        $this->initialize();
+        if (! $this->locations instanceof LocationApi) {
+            throw new RuntimeException('Shipment execution provider configuration is unavailable.');
+        }
+        return $this->locations->detectLocations($location);
+    }
+
     private function documents(): ShipmentDocumentApi
     {
         $this->initialize();
@@ -256,6 +271,7 @@ final class WordPressShipmentDeliveryApiProvider implements
         $this->courierPickups = $courierPickups;
         $this->warehouses = $warehouses;
         $this->pickupPoints = $pickupPoints;
+        $this->locations = new WpLocationApi($configuration, $transport);
     }
 
     private static function configuration(): DeliveryApiConfiguration

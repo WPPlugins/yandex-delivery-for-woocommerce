@@ -18,6 +18,7 @@ final class PickupPointSearchQuery
     /** @var float|null */ private $longitudeTo;
     /** @var string|null */ private $paymentMethod;
     /** @var bool|null */ private $availableForDropoff;
+    /** @var int|null */ private $geoId;
 
     public function __construct(
         ?float $latitudeFrom,
@@ -25,12 +26,16 @@ final class PickupPointSearchQuery
         ?float $latitudeTo,
         ?float $longitudeTo,
         ?string $paymentMethod = null,
-        ?bool $availableForDropoff = null
+        ?bool $availableForDropoff = null,
+        ?int $geoId = null
     ) {
         $unbounded = null === $latitudeFrom && null === $longitudeFrom
             && null === $latitudeTo && null === $longitudeTo;
-        if ($unbounded && true !== $availableForDropoff) {
-            throw new InvalidArgumentException('Unbounded pickup point search is only allowed for merchant dropoff.');
+        if (null !== $geoId && 0 >= $geoId) {
+            throw new InvalidArgumentException('Pickup point city is invalid.');
+        }
+        if ($unbounded && (true !== $availableForDropoff || null === $geoId)) {
+            throw new InvalidArgumentException('Merchant dropoff search requires a city.');
         }
         if (
             ! $unbounded
@@ -52,11 +57,12 @@ final class PickupPointSearchQuery
         $this->longitudeTo         = $longitudeTo;
         $this->paymentMethod       = $paymentMethod;
         $this->availableForDropoff = $availableForDropoff;
+        $this->geoId = $geoId;
     }
 
-    public static function allForDropoff(): self
+    public static function inCityForDropoff(int $geoId): self
     {
-        return new self(null, null, null, null, null, true);
+        return new self(null, null, null, null, null, true, $geoId);
     }
 
     public function withPaymentMethod(string $paymentMethod): self
@@ -68,6 +74,7 @@ final class PickupPointSearchQuery
             $this->longitudeTo,
             $paymentMethod,
             $this->availableForDropoff,
+            $this->geoId,
         );
     }
 
@@ -89,6 +96,9 @@ final class PickupPointSearchQuery
         }
         if (null !== $this->availableForDropoff) {
             $payload['available_for_dropoff'] = $this->availableForDropoff;
+        }
+        if (null !== $this->geoId) {
+            $payload['geo_id'] = $this->geoId;
         }
 
         return $payload;

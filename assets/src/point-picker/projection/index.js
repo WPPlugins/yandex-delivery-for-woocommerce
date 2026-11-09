@@ -25,6 +25,7 @@ export function createPointPickerProjection({
 	filters = [],
 	labels = {},
 	searchText = defaultSearchText,
+	matchesSearch = (text, query) => text.includes(query),
 	clusterDistance,
 	onClose = () => {},
 	returnFocusTo,
@@ -245,6 +246,7 @@ export function createPointPickerProjection({
 			query,
 			filters: supportedFilters.filter(({ id }) => activeFilters.has(id)),
 			searchText,
+			matchesSearch,
 		});
 		Object.defineProperty(projected, 'sourcePointCount', {
 			value: Array.isArray(sourcePoints) ? sourcePoints.length : 0,
@@ -345,13 +347,16 @@ export function pointPickerLayout(width) {
 }
 
 /** Return a filtered state copy while preserving every non-point field. */
-export function projectPointState(state, { query = '', filters = [], searchText = defaultSearchText } = {}) {
+export function projectPointState(state, {
+	query = '', filters = [], searchText = defaultSearchText,
+	matchesSearch = (text, query) => text.includes(query),
+} = {}) {
 	const sourcePoints = Array.isArray(state) ? state : state?.points;
 	const points = Array.isArray(sourcePoints) ? sourcePoints : [];
 	const normalizedQuery = normalize(query);
 	const groupedFilters = groupFilters(filters);
 	const projectedPoints = points.filter((point) => {
-		if (normalizedQuery && !normalize(searchText(point)).includes(normalizedQuery)) {
+		if (normalizedQuery && !matchesSearch(normalize(searchText(point)), normalizedQuery)) {
 			return false;
 		}
 		return [...groupedFilters.values()].every((group) => group.some(({ matches }) => matches(point)));

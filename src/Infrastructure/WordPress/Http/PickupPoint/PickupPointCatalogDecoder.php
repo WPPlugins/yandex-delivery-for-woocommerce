@@ -8,9 +8,10 @@ use Generator;
 use InvalidArgumentException;
 use stdClass;
 
-/** Decode points individually instead of materializing the country-wide provider JSON tree. */
+/** Decode points individually instead of materializing the complete provider JSON tree. */
 final class PickupPointCatalogDecoder
 {
+    private const MAX_RECORD_BYTES = 65536;
     /** @return array{stdClass, Generator<mixed>} */
     public function decode(string $body): array
     {
@@ -44,6 +45,9 @@ final class PickupPointCatalogDecoder
                 $pointsEnd = $end - 1;
                 $envelope .= '[]';
             } else {
+                if (strlen($envelope) + $end - $offset > self::MAX_RECORD_BYTES) {
+                    throw new InvalidArgumentException('Catalog metadata is too large.');
+                }
                 $envelope .= substr($body, $offset, $end - $offset);
             }
             $offset = $this->whitespace($body, $end);
@@ -72,6 +76,9 @@ final class PickupPointCatalogDecoder
         $offset = $this->whitespace($body, $start);
         while ($offset < $end) {
             $valueEnd = $this->valueEnd($body, $offset);
+            if ($valueEnd - $offset > self::MAX_RECORD_BYTES) {
+                throw new InvalidArgumentException('Catalog point is too large.');
+            }
             yield json_decode(
                 substr($body, $offset, $valueEnd - $offset),
                 false,

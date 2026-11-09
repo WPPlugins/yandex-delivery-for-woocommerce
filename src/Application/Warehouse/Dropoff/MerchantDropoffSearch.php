@@ -23,10 +23,10 @@ final class MerchantDropoffSearch
         $this->pickupPoints = $pickupPoints;
     }
 
-    public function search(): PickupPointPage
+    public function search(int $geoId): PickupPointPage
     {
         return new PickupPointPage(array_values(array_filter(
-            $this->pickupPoints->search(PickupPointSearchQuery::allForDropoff())->getPoints(),
+            $this->pickupPoints->search(PickupPointSearchQuery::inCityForDropoff($geoId))->getPoints(),
             static function (PickupPoint $point): bool {
                 return $point->isMerchantDropoffEligible();
             },

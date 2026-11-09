@@ -34,6 +34,7 @@ use Yandex\Delivery\WooCommerce\Application\Warehouse\Manage\ManageWarehouse;
 use Yandex\Delivery\WooCommerce\Application\Warehouse\Dropoff\MerchantDropoffAssignment;
 use Yandex\Delivery\WooCommerce\Application\Warehouse\Dropoff\MerchantDropoffReadiness;
 use Yandex\Delivery\WooCommerce\Application\Warehouse\Dropoff\MerchantDropoffSearch;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\Shipment\Execution\WordPressShipmentDeliveryApiProvider;
 use Yandex\Delivery\WooCommerce\Domain\ValueObject\ShipmentKey;
 use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Order\Status\WordPressWooCommerceOrderStatusGateway;
 use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Shipment\Handoff\ShipmentInputRuntime;
@@ -207,6 +208,7 @@ final class MerchantRuntimeBundleFactory
             new MerchantDropoffSearch($pickupPointApi),
             $dropoffAssignment,
             new MerchantDropoffReadiness($pickupPointApi, $warehouses, $dropoffAssignment),
+            new WordPressShipmentDeliveryApiProvider($logger),
         );
         $pickupSelection = new PickupSelectionService(
             new WpdbP65CourierPickupCandidateReader($wpdb, $tables),

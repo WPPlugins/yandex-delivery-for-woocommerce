@@ -288,7 +288,7 @@ final class MerchantRegistrar
         if ($this->routesRegistered || ! function_exists('register_rest_route')) {
             return;
         }
-        foreach ([ 'search', 'resolve', 'assign', 'reset' ] as $operation) {
+        foreach ([ 'cities', 'search', 'resolve', 'assign', 'reset' ] as $operation) {
             register_rest_route(
                 self::REST_NAMESPACE,
                 '/merchant/dropoff/' . $operation,
@@ -315,6 +315,15 @@ final class MerchantRegistrar
     public function dropoffSearch($request)
     {
         return $this->dropoffRequest('search', $request);
+    }
+
+    /**
+     * @param mixed $request REST request.
+     * @return mixed
+     */
+    public function dropoffCities($request)
+    {
+        return $this->dropoffRequest('cities', $request);
     }
 
     /**
@@ -910,6 +919,7 @@ final class MerchantRegistrar
                 'places'    => $this->nonce(self::PLACES_NONCE_ACTION),
             ],
             'dropoff_routes' => [
+                'cities' => $this->restRoute('/merchant/dropoff/cities'),
                 'search' => $this->restRoute('/merchant/dropoff/search'),
                 'resolve' => $this->restRoute('/merchant/dropoff/resolve'),
                 'assign' => $this->restRoute('/merchant/dropoff/assign'),
@@ -932,7 +942,10 @@ final class MerchantRegistrar
                 return $this->restError('forbidden', 403);
             }
             if ('search' === $operation) {
-                return $this->dropoff->search();
+                return $this->dropoff->search($this->requiredInteger($values, 'geo_id'));
+            }
+            if ('cities' === $operation) {
+                return $this->dropoff->cities($this->requiredString($values, 'location'));
             }
             if ('assign' === $operation) {
                 return $this->dropoff->assign(

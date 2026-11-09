@@ -18,6 +18,7 @@
   "assets/src/point-picker/index.js": "assets/build/ydwc-i18n.js",
   "assets/src/point-picker/map/yandex-maps.js": "assets/build/ydwc-i18n.js",
   "assets/src/point-picker/merchant/dropoff-source.js": "assets/build/ydwc-i18n.js",
+  "assets/src/point-picker/merchant/dropoff-city-control.js": "assets/build/ydwc-i18n.js",
   "assets/src/point-picker/merchant/dropoff-widget.js": "assets/build/ydwc-i18n.js",
   "assets/src/point-picker/projection/index.js": "assets/build/ydwc-i18n.js",
   "assets/src/point-picker/projection/customer-point.js": "assets/build/ydwc-i18n.js",

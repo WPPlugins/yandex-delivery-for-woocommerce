@@ -104,13 +104,12 @@ export const merchantDropoffLabels = () => Object.freeze({
   resetError: __('Drop-off point could not be reset.', 'yandex-delivery-for-woocommerce'),
   chooseAria: __('Choose a drop-off point', 'yandex-delivery-for-woocommerce'),
   searchRegion: __('Search and filter drop-off points', 'yandex-delivery-for-woocommerce'),
-  search: __('Search drop-off points', 'yandex-delivery-for-woocommerce'),
+  search: __('Street or house number', 'yandex-delivery-for-woocommerce'),
   filters: __('Drop-off point filters', 'yandex-delivery-for-woocommerce'),
-  clear: __('Clear search and filters', 'yandex-delivery-for-woocommerce'),
-  clearAria: __('Clear drop-off point search and filters', 'yandex-delivery-for-woocommerce'),
+  clear: __('Clear search', 'yandex-delivery-for-woocommerce'),
+  clearAria: __('Clear drop-off point search', 'yandex-delivery-for-woocommerce'),
   closeAria: __('Close drop-off point picker', 'yandex-delivery-for-woocommerce'),
   results: __('Drop-off points', 'yandex-delivery-for-woocommerce'),
-  filter: __('Accepts drop-off', 'yandex-delivery-for-woocommerce'),
 });
 
 export const merchantBootErrorCode = () => 'merchant_boot_failed';

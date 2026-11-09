@@ -15,8 +15,11 @@ export const createMerchantDropoffSource = ({ routes, request, storage }) => {
   return {
     mode: MERCHANT_DROPOFF_MODE,
 
-    async search() {
-      const response = await request(routes.search, {});
+    async search({ geo_id } = {}) {
+      if (!Number.isSafeInteger(geo_id) || geo_id <= 0) {
+        throw new TypeError('An explicitly selected city is required.');
+      }
+      const response = await request(routes.search, { geo_id });
 
       return response.points;
     },

@@ -31,7 +31,8 @@ final class WpPickupPointApi implements PickupPointApi
 {
     private const ENDPOINT = '/pickup-points/list';
     private const MAX_RESPONSE_BYTES = 16777216;
-    private const MAX_CATALOG_RESPONSE_BYTES = 67108864;
+    private const MAX_CATALOG_RESPONSE_BYTES = 8388608;
+    private const MAX_CATALOG_POINTS = 10000;
     private const DROPOFF_CACHE_TTL = 300;
 
     /** @var ContourRegistry */ private $contours;
@@ -63,11 +64,12 @@ final class WpPickupPointApi implements PickupPointApi
     public function search(PickupPointSearchQuery $query): PickupPointPage
     {
         $payload = $query->toPayload();
-        // Only the full merchant catalog is cached. Assignment lookups must stay fresh.
-        $cacheKey = [ 'available_for_dropoff' => true ] === $payload
-            ? 'ydwc_dropoff_points_v1_' . hash(
+        // City catalogs only; assignment lookups must stay fresh.
+        $cacheKey = $this->isCityCatalog($payload)
+            ? 'ydwc_dropoff_city_v1_' . hash(
                 'sha256',
-                $this->contours->get($this->contour)->getBaseUrl() . "\0" . $this->token,
+                $this->contours->get($this->contour)->getBaseUrl() . "\0" . $this->token
+                    . "\0" . $payload['geo_id'],
             )
             : null;
         if (null !== $cacheKey) {
@@ -100,12 +102,12 @@ final class WpPickupPointApi implements PickupPointApi
     /** @param mixed $cached */
     private function cachedCatalog($cached): ?PickupPointPage
     {
-        if (! is_string($cached)) {
+        if (! is_string($cached) || strlen($cached) > self::MAX_CATALOG_RESPONSE_BYTES) {
             return null;
         }
         try {
             $rows = json_decode($cached, false, 512, JSON_THROW_ON_ERROR);
-            if (! is_array($rows) || array_values($rows) !== $rows) {
+            if (! is_array($rows) || count($rows) > self::MAX_CATALOG_POINTS || array_values($rows) !== $rows) {
                 return null;
             }
             $points = [];
@@ -143,8 +145,8 @@ final class WpPickupPointApi implements PickupPointApi
     /** @param array<string, mixed> $payload */
     private function requestPage(array $payload): PickupPointPage
     {
-        // The country-wide drop-off catalog is larger than a checkout viewport response.
-        $maxResponseBytes = [ 'available_for_dropoff' => true ] === $payload
+        // Bound the body before WordPress buffers it; never retry without the city.
+        $maxResponseBytes = $this->isCityCatalog($payload)
             ? self::MAX_CATALOG_RESPONSE_BYTES
             : self::MAX_RESPONSE_BYTES;
         try {
@@ -178,7 +180,14 @@ final class WpPickupPointApi implements PickupPointApi
             throw DeliveryApiErrorMapper::transport(self::ENDPOINT, 'response_too_large');
         }
 
-        return $this->mapPage($responseBody, [ 'available_for_dropoff' => true ] === $payload);
+        return $this->mapPage($responseBody, $this->isCityCatalog($payload));
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function isCityCatalog(array $payload): bool
+    {
+        return isset($payload['geo_id']) && is_int($payload['geo_id']) && 0 < $payload['geo_id']
+            && ['available_for_dropoff' => true, 'geo_id' => $payload['geo_id']] === $payload;
     }
 
     private function mapPage(string $body, bool $catalog = false): PickupPointPage
@@ -206,6 +215,9 @@ final class WpPickupPointApi implements PickupPointApi
         $points = [];
         try {
             foreach ($wirePoints ?? $payload->points as $wirePoint) {
+                if ($catalog && count($points) >= self::MAX_CATALOG_POINTS) {
+                    throw DeliveryApiErrorMapper::transport(self::ENDPOINT, 'response_too_large');
+                }
                 $points[] = $this->mapPoint($wirePoint, $catalog);
             }
         } catch (JsonException | InvalidArgumentException $exception) {

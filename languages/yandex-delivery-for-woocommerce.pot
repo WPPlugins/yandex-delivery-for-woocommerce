@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Yandex Delivery for WooCommerce 1.0.1\n"
+"Project-Id-Version: Yandex Delivery for WooCommerce 1.0.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/yandex-delivery-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -98,7 +98,7 @@ msgstr ""
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:82
 #: src/Infrastructure/WordPress/Composition/Admin/AdminRegistrar.php:421
 #: src/Infrastructure/WordPress/Composition/Admin/AdminRegistrar.php:422
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:836
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:845
 #: src/Privacy/PrivacyRegistrar.php:137
 #: src/Privacy/PrivacyRegistrar.php:351
 msgid "Yandex Delivery"
@@ -697,22 +697,22 @@ msgid "Open merchant guide (version 0.1.0)"
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:194
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1162
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1175
 msgid "Shipment updated."
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:195
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1163
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1176
 msgid "Shipment was not changed."
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:196
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1266
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1279
 msgid "This action is not available for the current shipment state."
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:197
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1263
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1276
 msgid "You do not have permission to manage this delivery."
 msgstr ""
 
@@ -725,7 +725,7 @@ msgid "The shipment changed, but its current row could not be loaded."
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:200
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1280
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1293
 msgid "Yandex Delivery could not complete the shipment action. Try again later."
 msgstr ""
 
@@ -742,7 +742,7 @@ msgid "Another request is already updating this shipment."
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:204
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1274
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1287
 msgid "Yandex Delivery did not accept the cancellation."
 msgstr ""
 
@@ -942,7 +942,7 @@ msgstr ""
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:418
 #: src/Admin/Warehouse/CourierPickup/CourierPickupPageRenderer.php:591
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:330
-#: assets/src/point-picker/projection/index.js:134
+#: assets/src/point-picker/projection/index.js:135
 msgid "Previous page"
 msgstr ""
 
@@ -957,7 +957,7 @@ msgstr ""
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:430
 #: src/Admin/Warehouse/CourierPickup/CourierPickupPageRenderer.php:600
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:337
-#: assets/src/point-picker/projection/index.js:138
+#: assets/src/point-picker/projection/index.js:139
 msgid "Next page"
 msgstr ""
 
@@ -1412,12 +1412,12 @@ msgid "The warehouse action request is invalid."
 msgstr ""
 
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:85
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1282
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1295
 msgid "The warehouse could not be found."
 msgstr ""
 
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:86
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1284
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1297
 msgid "The warehouse identifier cannot be changed."
 msgstr ""
 
@@ -1430,7 +1430,7 @@ msgid "Choose an active replacement source for new shipments before changing thi
 msgstr ""
 
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:89
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1295
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1308
 msgid "This warehouse is used by an order or shipment and cannot be deleted."
 msgstr ""
 
@@ -2501,95 +2501,95 @@ msgid_plural "%d shipments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:380
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:389
 msgid "Warehouses synchronized."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:393
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:402
 msgid "Default warehouse updated."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:401
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:410
 msgid "Local warehouse deleted."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:429
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:438
 msgid "Warehouse settings saved."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:439
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:448
 msgid "Warehouse status loaded."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1130
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1143
 msgid "Courier pickup updated."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1184
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1197
 msgid "Document queued."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1185
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1198
 msgid "Document status updated."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1213
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1226
 msgid "No custom shipment places are saved."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1214
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1227
 msgid "Shipment places saved."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1269
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1282
 msgid "The shipment could not be created from the current order data."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1272
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1285
 msgid "Another shipment operation is already in progress. Refresh the order and try again."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1277
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1290
 msgid "The delivery result is uncertain and must be reviewed manually."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1286
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1299
 msgid "Choose another default warehouse before deleting this one."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1292
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1305
 msgid "Choose an active replacement before changing the default warehouse."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1298
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1311
 msgid "The document could not be prepared. Try again later."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1301
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1314
 msgid "The document could not be opened. Prepare it again and retry."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1304
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1317
 msgid "Shipment places could not be saved. Check the data and try again."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1307
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1320
 msgid "The warehouse request could not be completed. Check the data and try again."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1309
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1322
 msgid "Drop-off points could not be loaded. Try again later."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1311
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1324
 msgid "Courier pickup could not be updated. Refresh the order and try again."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1316
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1329
 msgid "The request is invalid. Refresh the order and try again."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1321
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1334
 msgid "The delivery request could not be completed. Try again."
 msgstr ""
 
@@ -3438,7 +3438,7 @@ msgid "Search and filter drop-off points"
 msgstr ""
 
 #: assets/src/merchant/runtime/messages.js:107
-msgid "Search drop-off points"
+msgid "Street or house number"
 msgstr ""
 
 #: assets/src/merchant/runtime/messages.js:108
@@ -3446,13 +3446,11 @@ msgid "Drop-off point filters"
 msgstr ""
 
 #: assets/src/merchant/runtime/messages.js:109
-#: assets/src/point-picker/browser-view.js:33
-#: assets/src/point-picker/projection/index.js:11
-msgid "Clear search and filters"
+msgid "Clear search"
 msgstr ""
 
 #: assets/src/merchant/runtime/messages.js:110
-msgid "Clear drop-off point search and filters"
+msgid "Clear drop-off point search"
 msgstr ""
 
 #: assets/src/merchant/runtime/messages.js:111
@@ -3463,11 +3461,7 @@ msgstr ""
 msgid "Drop-off points"
 msgstr ""
 
-#: assets/src/merchant/runtime/messages.js:113
-msgid "Accepts drop-off"
-msgstr ""
-
-#: assets/src/merchant/runtime/messages.js:119
+#: assets/src/merchant/runtime/messages.js:118
 #, js-format
 msgid "%1$d shipment; %2$d g; %3$s m³"
 msgid_plural "%1$d shipments; %2$d g; %3$s m³"
@@ -3574,6 +3568,11 @@ msgstr ""
 msgid "Pickup point filters"
 msgstr ""
 
+#: assets/src/point-picker/browser-view.js:33
+#: assets/src/point-picker/projection/index.js:11
+msgid "Clear search and filters"
+msgstr ""
+
 #: assets/src/point-picker/browser-view.js:34
 #: assets/src/point-picker/projection/index.js:12
 msgid "Clear pickup point search and filters"
@@ -3590,30 +3589,30 @@ msgstr ""
 msgid "Pickup points"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:201
+#: assets/src/point-picker/browser-view.js:203
 #: assets/src/point-picker/render/index.js:38
 msgid "Pickup points map"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:226
-#: assets/src/point-picker/projection/index.js:117
+#: assets/src/point-picker/browser-view.js:228
+#: assets/src/point-picker/projection/index.js:118
 msgid "Close"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:312
-#: assets/src/point-picker/browser-view.js:345
+#: assets/src/point-picker/browser-view.js:315
+#: assets/src/point-picker/browser-view.js:348
 #: assets/src/point-picker/map/yandex-maps.js:307
 msgid "Map unavailable. Use the pickup point list."
 msgstr ""
 
 #. translators: %s: selected pickup point name.
-#: assets/src/point-picker/browser-view.js:619
+#: assets/src/point-picker/browser-view.js:629
 #: assets/src/point-picker/projection/customer-point.js:178
 #, js-format
 msgid "Selected: %s"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:622
+#: assets/src/point-picker/browser-view.js:632
 msgid "Pickup point selected."
 msgstr ""
 
@@ -3641,6 +3640,39 @@ msgid "Pickup points map, %d location"
 msgid_plural "Pickup points map, %d locations"
 msgstr[0] ""
 msgstr[1] ""
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:11
+msgid "Drop-off city"
+msgstr ""
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:20
+msgid "Find city"
+msgstr ""
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:24
+#: assets/src/point-picker/merchant/dropoff-city-control.js:57
+msgid "Enter and choose a city to load drop-off points."
+msgstr ""
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:65
+msgid "Enter a city name."
+msgstr ""
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:69
+msgid "Searching for cities…"
+msgstr ""
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:78
+msgid "Choose a city from the results."
+msgstr ""
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:79
+msgid "No cities found. Try a more specific name."
+msgstr ""
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:100
+msgid "Cities could not be loaded. Try again."
+msgstr ""
 
 #: assets/src/point-picker/projection/customer-point.js:8
 msgid "Not specified"
@@ -3751,7 +3783,7 @@ msgstr ""
 msgid "Services"
 msgstr ""
 
-#: assets/src/point-picker/projection/index.js:386
+#: assets/src/point-picker/projection/index.js:391
 #, js-format
 msgid "Estimated delivery: %d day"
 msgid_plural "Estimated delivery: %d days"

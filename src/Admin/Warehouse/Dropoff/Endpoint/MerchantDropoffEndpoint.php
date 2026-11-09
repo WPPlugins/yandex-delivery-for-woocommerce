@@ -11,6 +11,8 @@ use Yandex\Delivery\WooCommerce\Application\Warehouse\Dropoff\MerchantDropoffSea
 use Yandex\Delivery\WooCommerce\Domain\Dto\PickupPoint\PickupPointPage;
 use Yandex\Delivery\WooCommerce\Domain\Model\PickupPoint;
 use Yandex\Delivery\WooCommerce\Domain\Model\Warehouse;
+use Yandex\Delivery\WooCommerce\Domain\Dto\PickupPoint\LocationVariant;
+use Yandex\Delivery\WooCommerce\Ports\LocationApi;
 
 /**
  * Typed admin boundary for merchant drop-off management.
@@ -26,15 +28,19 @@ final class MerchantDropoffEndpoint
     private $assignment;
     /** @var MerchantDropoffReadiness|null */
     private $readiness;
+    /** @var LocationApi|null */
+    private $locations;
 
     public function __construct(
         MerchantDropoffSearch $search,
         MerchantDropoffAssignment $assignment,
-        ?MerchantDropoffReadiness $readiness = null
+        ?MerchantDropoffReadiness $readiness = null,
+        ?LocationApi $locations = null
     ) {
         $this->search     = $search;
         $this->assignment = $assignment;
         $this->readiness = $readiness;
+        $this->locations = $locations;
     }
 
     /**
@@ -49,9 +55,20 @@ final class MerchantDropoffEndpoint
      *     }>
      * }
      */
-    public function search(): array
+    public function search(int $geoId): array
     {
-        return [ 'points' => $this->points($this->search->search()) ];
+        return [ 'points' => $this->points($this->search->search($geoId)) ];
+    }
+
+    /** @return array{variants: array<int, array{geo_id: int, address: string}>} */
+    public function cities(string $location): array
+    {
+        if (null === $this->locations) {
+            throw new \LogicException('City search is unavailable.');
+        }
+        return ['variants' => array_map(static function (LocationVariant $variant): array {
+            return ['geo_id' => $variant->getGeoId(), 'address' => $variant->getAddress()];
+        }, $this->locations->detectLocations($location))];
     }
 
     /**
