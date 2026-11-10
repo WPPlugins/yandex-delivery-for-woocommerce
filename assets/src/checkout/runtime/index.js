@@ -10,7 +10,7 @@ import {
   validateCheckoutGroup,
 } from '../blocks/public-slot.js';
 import { __ } from '../../i18n.js';
-import { createLatestMutationRunner } from './mutation-revision.js';
+import { createLatestMutationRunner, createMutationRevisionTracker } from './mutation-revision.js';
 import { browserEstimateLocation, estimateNearbyPickup } from './initial-pickup-estimate.js';
 import '../../point-picker/browser-view.css';
 import './checkout.css';
@@ -63,8 +63,11 @@ const json = async (response) => {
   return payload;
 };
 
+// Fragment remounts share revision allocation, but keep response freshness local to each endpoint.
+const mutationRevisions = createMutationRevisionTracker();
+
 const classicEndpoint = (url, nonce, checkoutPackage, groupRevision, fetchImpl) => {
-	const mutations = createLatestMutationRunner();
+	const mutations = createLatestMutationRunner(mutationRevisions);
   const send = async (operation, pickupPointId, previewReference) => {
 		const { revision: requestRevision, value: response } = await mutations.run(
 			(revision) => fetchImpl(url, {
@@ -123,7 +126,7 @@ const projectBlocksPendingShippingTotal = (documentRef, blocks) => {
 };
 
 const storeEndpoint = (checkoutPackage, groupRevision, extensionCartUpdate) => {
-	const mutations = createLatestMutationRunner();
+	const mutations = createLatestMutationRunner(mutationRevisions);
   const send = async (operation, pickupPointId, previewReference) => {
 		const { revision: requestRevision, value: response } = await mutations.run(
 			(revision) => extensionCartUpdate({
@@ -402,6 +405,7 @@ export function mountCheckout(rawConfig = globalThis.ydwcCheckout, { documentRef
 				renderGroup: (nextGroup) => renderGroup(nextGroup, { authoritative: true }),
 				eventTarget,
 				form: documentRef.querySelector('form.checkout'),
+				isConnected: () => root.isConnected,
 				requiresPickup: () => true,
 				onError: announceSelectionError,
 				onPaymentMethodChanged: () => {

@@ -386,8 +386,8 @@ export function formatQuoteSnapshot(quote) {
 	const minor = String(minorUnits % 100).padStart(2, '0');
 	const model = { priceText: `${major}.${minor} ${currency}` };
 	if (days !== null && days !== undefined) {
-		/* translators: %d: estimated number of delivery days. */
 		model.estimateText = sprintf(
+			/* translators: %d: estimated number of delivery days. */
 			_n('Estimated delivery: %d day', 'Estimated delivery: %d days', days, 'yandex-delivery-for-woocommerce'),
 			days,
 		);

@@ -11,9 +11,14 @@ final class WarehouseRegistryQueryParser
     /** @param array<string,mixed> $query */
     public function parse(array $query): WarehouseRegistryFilters
     {
+        $status = $query['warehouse_status'] ?? 'active';
+        if (! in_array($status, [ 'active', 'inactive' ], true)) {
+            throw new InvalidArgumentException('Warehouse registry status query is invalid.');
+        }
         return new WarehouseRegistryFilters(
             $this->integer($query, 'paged', 1),
             $this->integer($query, 'per_page', WarehouseRegistryFilters::DEFAULT_PAGE_SIZE),
+            'active' === $status,
         );
     }
 

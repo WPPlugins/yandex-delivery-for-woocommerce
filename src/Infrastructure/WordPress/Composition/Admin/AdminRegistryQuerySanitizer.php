@@ -37,7 +37,7 @@ final class AdminRegistryQuerySanitizer
      */
     public static function warehouses(array $query): array
     {
-        return self::sanitize($query, ['paged', 'per_page', 'ydwc_result']);
+        return self::sanitize($query, ['paged', 'per_page', 'warehouse_status', 'ydwc_result']);
     }
 
     /**

@@ -368,8 +368,8 @@ export const createYandexMapView = ({
 				objectManager?.removeAll?.();
 				pointsById.clear();
 				previewsById.clear();
-				/* translators: %d: number of pickup point locations on the map. */
 				container.setAttribute?.('aria-label', sprintf(
+					/* translators: %d: number of pickup point locations on the map. */
 					_n('Pickup points map, %d location', 'Pickup points map, %d locations', 0, 'yandex-delivery-for-woocommerce'),
 					0,
 				));
@@ -397,8 +397,8 @@ export const createYandexMapView = ({
 				}
 				objectManager.add({ type: 'FeatureCollection', features });
 				container.hidden = false;
-				/* translators: %d: number of pickup point locations on the map. */
 				container.setAttribute?.('aria-label', sprintf(
+					/* translators: %d: number of pickup point locations on the map. */
 					_n('Pickup points map, %d location', 'Pickup points map, %d locations', points.length, 'yandex-delivery-for-woocommerce'),
 					points.length,
 				));

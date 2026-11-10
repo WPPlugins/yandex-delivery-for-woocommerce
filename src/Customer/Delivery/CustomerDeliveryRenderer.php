@@ -29,7 +29,7 @@ final class CustomerDeliveryRenderer
         $html .= '</p><ol class="ydwc-customer-delivery__legs">';
         foreach ($view->legs() as $leg) {
             $html .= '<li><strong>' . esc_html(sprintf(
-                /* translators: 1: shipment position, 2: total number of shipments. */
+                /* translators: 1: shipment number, 2: total shipment count. */
                 __('Shipment %1$d of %2$d', 'yandex-delivery-for-woocommerce'),
                 $leg->position(),
                 $leg->count(),

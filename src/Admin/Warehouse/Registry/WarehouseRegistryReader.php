@@ -21,9 +21,12 @@ final class WarehouseRegistryReader
     public function read(WarehouseRegistryFilters $filters): WarehouseRegistryPage
     {
         $warehouses = $this->orderedWarehouses();
+        $matching = array_values(array_filter($warehouses, static function (Warehouse $warehouse) use ($filters): bool {
+            return $warehouse->isActive() === $filters->active();
+        }));
         $offset = ($filters->page() - 1) * $filters->pageSize();
         $rows = [];
-        foreach (array_slice($warehouses, $offset, $filters->pageSize()) as $warehouse) {
+        foreach (array_slice($matching, $offset, $filters->pageSize()) as $warehouse) {
             $rows[] = $this->row($warehouse, $warehouses);
         }
 
@@ -31,7 +34,7 @@ final class WarehouseRegistryReader
             $rows,
             $filters->page(),
             $filters->pageSize(),
-            count($warehouses),
+            count($matching),
         );
     }
 
@@ -79,6 +82,9 @@ final class WarehouseRegistryReader
             throw new RuntimeException('A disabled warehouse catalog cannot have a default.');
         }
         uasort($indexed, static function (Warehouse $left, Warehouse $right): int {
+            if ($left->isDefault() !== $right->isDefault()) {
+                return $right->isDefault() <=> $left->isDefault();
+            }
             if ($left->getSort() !== $right->getSort()) {
                 return $left->getSort() <=> $right->getSort();
             }

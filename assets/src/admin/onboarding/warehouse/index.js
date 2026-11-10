@@ -295,10 +295,34 @@ const render = (root, state, run, localError) => {
   append(root, feedback);
   root.__ydwcWarehouseFeedback = feedback;
 
+  const forms = new Map();
+  const choices = new Map();
+  const switchable = state.allowedActions.includes('create') && state.allowedActions.includes('import');
+  if (switchable) {
+    const modes = append(root, document.createElement('div'));
+    modes.className = 'ydwc-warehouse-setup-modes';
+    ['import', 'create'].forEach((mode) => {
+      const button = append(modes, document.createElement('button'));
+      button.type = 'button';
+      button.className = 'button button-secondary';
+      button.dataset.warehouseMode = mode;
+      button.textContent = ACTION_LABELS[mode]();
+      button.ariaPressed = String(mode === 'import');
+      button.addEventListener('click', () => {
+        forms.forEach((form, action) => { form.hidden = action !== mode; });
+        choices.forEach((choice, action) => { choice.ariaPressed = String(action === mode); });
+      });
+      choices.set(mode, button);
+    });
+  }
   state.allowedActions.forEach((action) => {
-    if (action === 'create' || action === 'retry') append(root, createForm(action, run));
-    else if (action === 'import') append(root, importForm(run));
-    else append(root, plainAction(action, run));
+    let form;
+    if (action === 'create' || action === 'retry') form = createForm(action, run);
+    else if (action === 'import') form = importForm(run);
+    else { append(root, plainAction(action, run)); return; }
+    form.hidden = switchable && action === 'create';
+    forms.set(action, form);
+    append(root, form);
   });
 
   if (state.configuredStationId) {

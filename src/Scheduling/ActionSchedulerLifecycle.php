@@ -32,6 +32,22 @@ final class ActionSchedulerLifecycle
         $this->oneOffs->activate();
         $now = (int) call_user_func($this->timestamp);
         foreach ($this->registry->getActions() as $action) {
+            if (! $action->isEnabled()) {
+                if (
+                    $this->client->hasScheduledAction(
+                        $action->getHook(),
+                        $action->getArguments(),
+                        $this->registry->getGroup(),
+                    )
+                ) {
+                    $this->client->cancelActions(
+                        $action->getHook(),
+                        $action->getArguments(),
+                        $this->registry->getGroup(),
+                    );
+                }
+                continue;
+            }
             if (
                 ! $this->client->hasScheduledAction(
                     $action->getHook(),
@@ -72,8 +88,12 @@ final class ActionSchedulerLifecycle
     public function health(): ScheduleHealth
     {
         $missing = [];
-        $expected = count($this->registry->getActions());
+        $expected = 0;
         foreach ($this->registry->getActions() as $action) {
+            if (! $action->isEnabled()) {
+                continue;
+            }
+            ++$expected;
             if (
                 ! $this->client->hasScheduledAction(
                     $action->getHook(),

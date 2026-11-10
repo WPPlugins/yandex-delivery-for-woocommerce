@@ -28,6 +28,7 @@ final class WarehouseRegistryPageUrl
                 'page' => WarehouseRegistryPageRenderer::PAGE_SLUG,
                 'paged' => $page,
                 'per_page' => $filters->pageSize(),
+                'warehouse_status' => $filters->active() ? 'active' : 'inactive',
             ],
             '',
             '&',

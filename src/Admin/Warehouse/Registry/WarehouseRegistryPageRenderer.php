@@ -21,6 +21,7 @@ final class WarehouseRegistryPageRenderer
     /** @var callable(string):string */ private $nonce;
     /** @var callable(WarehouseRegistryFilters,int):string */ private $pageUrl;
     /** @var string|null */ private $merchantGuideUrl;
+    /** @var bool */ private $autoSyncEnabled;
 
     /**
      * @param callable(string):string                       $nonce
@@ -30,7 +31,8 @@ final class WarehouseRegistryPageRenderer
         string $actionUrl,
         callable $nonce,
         callable $pageUrl,
-        ?string $merchantGuideUrl = null
+        ?string $merchantGuideUrl = null,
+        bool $autoSyncEnabled = false
     ) {
         if (
             ! SafeWebUrl::isSafe($actionUrl)
@@ -42,6 +44,7 @@ final class WarehouseRegistryPageRenderer
         $this->nonce = $nonce;
         $this->pageUrl = $pageUrl;
         $this->merchantGuideUrl = $merchantGuideUrl;
+        $this->autoSyncEnabled = $autoSyncEnabled;
     }
 
     public function render(
@@ -52,15 +55,17 @@ final class WarehouseRegistryPageRenderer
         echo '<div class="wrap ydwc-admin ydwc-warehouse-registry" data-ydwc-warehouse-registry>';
         echo '<h1 class="wp-heading-inline">' . esc_html(__('Warehouses', 'yandex-delivery-for-woocommerce')) . '</h1>';
         echo '<p class="ydwc-page-description">';
-        echo esc_html(__('Choose which Yandex Delivery warehouse is used for new shipments. These logistics warehouses never change WooCommerce product stock.', 'yandex-delivery-for-woocommerce'));
+        echo esc_html__('Manage warehouses for Yandex Delivery shipments.', 'yandex-delivery-for-woocommerce');
         echo '</p>';
-        $this->guideLink();
         $this->notice($noticeCode);
-        $this->setup([] === $page->rows());
+        $this->setup();
         $this->workflowHelp();
         $this->toolbar();
+        echo '<div class="ydwc-warehouse-list-toolbar">';
+        $this->statusTabs($filters);
         $this->pageSize($filters);
-        $this->table($page);
+        echo '</div>';
+        $this->table($page, $filters);
         $this->pagination($page, $filters);
         echo '</div>';
     }
@@ -106,41 +111,75 @@ final class WarehouseRegistryPageRenderer
 
     private function toolbar(): void
     {
-        echo '<div class="ydwc-registry-toolbar">';
+        echo '<div class="ydwc-registry-toolbar"><div class="ydwc-warehouse-sync-actions">';
         echo '<form method="post" action="' . esc_url($this->actionUrl) . '">';
         $this->hiddenAction('sync');
-        echo '<button class="button button-secondary" type="submit">';
-        echo esc_html(__('Synchronize warehouses', 'yandex-delivery-for-woocommerce')) . '</button></form>';
+        echo '<button class="button button-primary" type="submit">';
+        echo esc_html__('Sync warehouses', 'yandex-delivery-for-woocommerce') . '</button></form>';
+        echo '<form class="ydwc-warehouse-auto-sync" method="post" action="' . esc_url($this->actionUrl) . '">';
+        $this->hiddenAction('save_auto_sync');
+        echo '<label><input type="checkbox" name="auto_sync" value="1"';
+        echo $this->autoSyncEnabled ? ' checked' : '';
+        echo ' /> ' . esc_html__('Auto-sync every hour', 'yandex-delivery-for-woocommerce');
+        echo '</label> <button class="button button-secondary" type="submit">';
+        echo esc_html__('Save', 'yandex-delivery-for-woocommerce') . '</button></form></div>';
+        echo '<details class="ydwc-warehouse-sync-help"><summary>';
+        echo esc_html__('What synchronization does', 'yandex-delivery-for-woocommerce') . '</summary>';
         echo '<p class="description">';
-        echo esc_html(__('Synchronization imports and refreshes Yandex source stations; it never deletes a remote warehouse.', 'yandex-delivery-for-woocommerce'));
-        echo '</p></div>';
+        echo esc_html(__('Synchronization imports and refreshes warehouses and removes local warehouses missing from Yandex Delivery. Warehouses used by orders or shipments are kept inactive for history. Nothing is deleted in Yandex Delivery.', 'yandex-delivery-for-woocommerce'));
+        echo '</p><p class="description">';
+        echo esc_html(__('Automatic synchronization is off by default. A warehouse deleted only in WordPress will be imported again if Yandex Delivery returns it during the next synchronization.', 'yandex-delivery-for-woocommerce'));
+        echo '</p></details></div>';
     }
 
-    private function setup(bool $open): void
+    private function setup(): void
     {
-        echo '<details class="card ydwc-card ydwc-warehouse-setup-card" id="ydwc-warehouse-add"';
-        echo $open ? ' open' : '';
-        echo '><summary>' . esc_html(__('Add or import a warehouse', 'yandex-delivery-for-woocommerce')) . '</summary>';
+        echo '<section class="card ydwc-card ydwc-warehouse-setup-card" id="ydwc-warehouse-add">';
+        echo '<h2>' . esc_html(__('Add or import a warehouse', 'yandex-delivery-for-woocommerce')) . '</h2>';
         echo '<div class="ydwc-warehouse-setup-card__body">';
-        echo '<p>' . esc_html(__('Create a local source warehouse or import one from Yandex Delivery. The guarded flow keeps a stable operation identity.', 'yandex-delivery-for-woocommerce')) . '</p>';
-        echo '<div data-ydwc-warehouse-setup aria-live="polite" aria-atomic="false"></div></div></details>';
+        echo '<div data-ydwc-warehouse-setup aria-live="polite" aria-atomic="false"></div></div></section>';
     }
 
     private function workflowHelp(): void
     {
-        echo '<div class="notice notice-info inline ydwc-registry-help" id="ydwc-warehouse-roles-help">';
+        echo '<section class="ydwc-registry-help" id="ydwc-warehouse-roles-help"><h2>';
+        echo esc_html__('About warehouses', 'yandex-delivery-for-woocommerce') . '</h2>';
+        echo '<p>' . esc_html__('These logistics warehouses never change WooCommerce product stock.', 'yandex-delivery-for-woocommerce') . '</p>';
+        echo '<details><summary>' . esc_html__('Learn more', 'yandex-delivery-for-woocommerce') . '</summary>';
         echo '<p><strong>' . esc_html__('How warehouse selection works.', 'yandex-delivery-for-woocommerce');
-        echo '</strong> ' . esc_html__('The warehouse marked “Selected for new shipments” is used automatically. To switch warehouses, open another row and choose “Select for new shipments”.', 'yandex-delivery-for-woocommerce');
+        echo '</strong> ' . esc_html__('The checked warehouse is used for new shipments and shown first. To switch warehouses, choose “Select for new shipments” in another warehouse’s settings.', 'yandex-delivery-for-woocommerce');
         echo '</p><p><strong>' . esc_html__('Self drop-off is optional.', 'yandex-delivery-for-woocommerce') . '</strong> ';
         echo esc_html__('Courier pickup does not require a self drop-off point and is managed separately.', 'yandex-delivery-for-woocommerce');
         echo ' <a data-ydwc-courier-pickups-link href="' . esc_url(self::PICKUPS_PAGE_URL) . '">';
-        echo esc_html__('Open courier pickups', 'yandex-delivery-for-woocommerce') . '</a>.</p></div>';
+        echo esc_html__('Open courier pickups', 'yandex-delivery-for-woocommerce') . '</a>.</p>';
+        $this->guideLink();
+        echo '</details></section>';
+    }
+
+    private function statusTabs(WarehouseRegistryFilters $filters): void
+    {
+        echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__('Warehouses', 'yandex-delivery-for-woocommerce') . '">';
+        foreach ([ true, false ] as $active) {
+            $tab = new WarehouseRegistryFilters(1, $filters->pageSize(), $active);
+            $url = call_user_func($this->pageUrl, $tab, 1);
+            if (! is_string($url) || ! SafeWebUrl::isSafe($url)) {
+                continue;
+            }
+            $selected = $active === $filters->active();
+            echo '<a class="nav-tab' . ($selected ? ' nav-tab-active' : '') . '" href="' . esc_url($url) . '"';
+            echo $selected ? ' aria-current="page"' : '';
+            echo '>' . esc_html($active
+                ? _x('Active', 'warehouse list tab', 'yandex-delivery-for-woocommerce')
+                : _x('Inactive', 'warehouse list tab', 'yandex-delivery-for-woocommerce')) . '</a>';
+        }
+        echo '</nav>';
     }
 
     private function pageSize(WarehouseRegistryFilters $filters): void
     {
         echo '<form method="get" action="" class="ydwc-registry-page-size">';
         echo '<input type="hidden" name="page" value="' . esc_attr(self::PAGE_SLUG) . '" />';
+        echo '<input type="hidden" name="warehouse_status" value="' . esc_attr($filters->active() ? 'active' : 'inactive') . '" />';
         echo '<label for="ydwc-warehouse-page-size">' . esc_html(__('Rows per page', 'yandex-delivery-for-woocommerce')) . '</label>';
         echo '<select id="ydwc-warehouse-page-size" name="per_page">';
         foreach ([ 10, 25, 50 ] as $size) {
@@ -152,17 +191,21 @@ final class WarehouseRegistryPageRenderer
         echo esc_html(__('Apply', 'yandex-delivery-for-woocommerce')) . '</button></form>';
     }
 
-    private function table(WarehouseRegistryPage $page): void
+    private function table(WarehouseRegistryPage $page, WarehouseRegistryFilters $filters): void
     {
         echo '<div class="ydwc-table-scroll"><table class="widefat fixed striped" data-ydwc-warehouse-table ';
         echo 'aria-describedby="ydwc-warehouse-roles-help">';
         echo '<caption class="screen-reader-text">' . esc_html(__('Yandex Delivery logistics warehouses', 'yandex-delivery-for-woocommerce')) . '</caption>';
-        echo '<thead><tr><th scope="col">' . esc_html(__('Warehouse / dispatch station', 'yandex-delivery-for-woocommerce')) . '</th>';
+        echo '<thead><tr><th scope="col" class="ydwc-warehouse-default-column">';
+        echo esc_html__('For new shipments', 'yandex-delivery-for-woocommerce') . '</th>';
+        echo '<th scope="col">' . esc_html(__('Warehouse / dispatch station', 'yandex-delivery-for-woocommerce')) . '</th>';
         echo '<th scope="col">' . esc_html(__('How this warehouse is used', 'yandex-delivery-for-woocommerce')) . '</th>';
         echo '<th scope="col">' . esc_html(__('Optional self drop-off', 'yandex-delivery-for-woocommerce')) . '</th>';
         echo '<th scope="col">' . esc_html(__('Warehouse settings', 'yandex-delivery-for-woocommerce')) . '</th></tr></thead><tbody>';
         if ([] === $page->rows()) {
-            echo '<tr><td colspan="4">' . esc_html(__('No logistics warehouse is configured.', 'yandex-delivery-for-woocommerce')) . '</td></tr>';
+            echo '<tr><td colspan="5">' . esc_html($filters->active()
+                ? __('No active warehouses.', 'yandex-delivery-for-woocommerce')
+                : __('No inactive warehouses.', 'yandex-delivery-for-woocommerce')) . '</td></tr>';
         }
         foreach ($page->rows() as $row) {
             $this->row($row);
@@ -172,8 +215,21 @@ final class WarehouseRegistryPageRenderer
 
     private function row(WarehouseRegistryRow $row): void
     {
-        echo '<tr data-station-id="' . esc_attr($row->stationId()) . '"><th scope="row" data-label="';
-        echo esc_attr(__('Warehouse / dispatch station', 'yandex-delivery-for-woocommerce')) . '">';
+        echo '<tr data-station-id="' . esc_attr($row->stationId()) . '"';
+        echo $row->isDefault() ? ' data-ydwc-default-warehouse' : '';
+        echo ! $row->isActive() ? ' data-ydwc-inactive-warehouse' : '';
+        echo '><td class="ydwc-warehouse-default-column" data-label="';
+        echo esc_attr__('For new shipments', 'yandex-delivery-for-woocommerce') . '">';
+        if ($row->isDefault()) {
+            echo '<span class="ydwc-warehouse-default-check" aria-hidden="true">✓</span>';
+            echo '<span class="screen-reader-text">';
+            echo esc_html__('Selected for new shipments', 'yandex-delivery-for-woocommerce') . '</span>';
+        } else {
+            echo '<span aria-hidden="true">—</span><span class="screen-reader-text">';
+            echo esc_html__('Not selected for new shipments', 'yandex-delivery-for-woocommerce') . '</span>';
+        }
+        echo '</td><th scope="row" data-label="';
+        echo esc_attr__('Warehouse / dispatch station', 'yandex-delivery-for-woocommerce') . '">';
         echo esc_html($row->name()) . '<br /><code>' . esc_html($row->stationId()) . '</code></th><td data-label="';
         echo esc_attr(__('How this warehouse is used', 'yandex-delivery-for-woocommerce')) . '">';
         $this->status($row);
@@ -194,19 +250,12 @@ final class WarehouseRegistryPageRenderer
                 ? __('Yandex Delivery; imported automatically', 'yandex-delivery-for-woocommerce')
                 : __('this WooCommerce store', 'yandex-delivery-for-woocommerce'),
         );
-        echo '</li><li>';
-        echo esc_html(
-            $row->isActive()
-                ? __('Available for shipments', 'yandex-delivery-for-woocommerce')
-                : __('Disabled and not used for shipments', 'yandex-delivery-for-woocommerce'),
-        );
-        echo '</li><li>';
-        echo esc_html(
-            $row->isDefault()
-                ? __('Selected for new shipments', 'yandex-delivery-for-woocommerce')
-                : __('Not selected for new shipments', 'yandex-delivery-for-woocommerce'),
-        );
-        echo '</li><li><span>' . esc_html(__('List order (ascending)', 'yandex-delivery-for-woocommerce')) . ':</span> ';
+        echo '</li>';
+        if (! $row->isActive()) {
+            echo '<li class="ydwc-warehouse-unavailable">';
+            echo esc_html__('Unavailable for shipments', 'yandex-delivery-for-woocommerce') . '</li>';
+        }
+        echo '<li><span>' . esc_html(__('List order (ascending)', 'yandex-delivery-for-woocommerce')) . ':</span> ';
         echo esc_html((string) $row->sort()) . '</li></ul>';
     }
 
@@ -218,7 +267,7 @@ final class WarehouseRegistryPageRenderer
         echo esc_html(
             $assigned
                 ? __('Self drop-off assigned; validate before using this route.', 'yandex-delivery-for-woocommerce')
-                : __('Optional self drop-off is not configured.', 'yandex-delivery-for-woocommerce'),
+                : __('Drop-off point not selected.', 'yandex-delivery-for-woocommerce'),
         );
         echo '</div>';
         if ($assigned) {
@@ -253,6 +302,9 @@ final class WarehouseRegistryPageRenderer
                 $this->actionForm($row, 'deactivate', __('Deactivate', 'yandex-delivery-for-woocommerce'));
             }
         }
+        echo '<p class="description">';
+        echo esc_html__('Deactivation only affects this store.', 'yandex-delivery-for-woocommerce');
+        echo '</p>';
         echo '</div></details>';
     }
 
@@ -262,8 +314,8 @@ final class WarehouseRegistryPageRenderer
         echo esc_url($this->actionUrl) . '">';
         $this->hiddenRequest($row->stationId());
         echo '<p class="description">';
-        echo esc_html__('This warehouse is selected for new shipments. Before disabling it, choose the warehouse that will be used instead.', 'yandex-delivery-for-woocommerce');
-        echo '</p><label><span>' . esc_html(__('Warehouse for new shipments after disabling this one', 'yandex-delivery-for-woocommerce')) . '</span>';
+        echo esc_html__('Choose a replacement before deactivating this warehouse.', 'yandex-delivery-for-woocommerce');
+        echo '</p><label><span>' . esc_html(__('Replacement warehouse', 'yandex-delivery-for-woocommerce')) . '</span>';
         echo '<select name="replacement_station_id" required>';
         foreach ($row->replacementWarehouses() as $replacement) {
             echo '<option value="' . esc_attr($replacement['station_id']) . '">';
@@ -297,8 +349,7 @@ final class WarehouseRegistryPageRenderer
     {
         echo '<form class="ydwc-row-action" method="post" action="' . esc_url($this->actionUrl) . '">';
         $this->hiddenAction($operation, $row->stationId());
-        $class = 'delete' === $operation ? 'button-link-delete ydwc-button-destructive' : 'button button-small';
-        echo '<button class="' . esc_attr($class) . '" type="submit">' . esc_html($label) . '</button></form>';
+        echo '<button class="button button-small" type="submit">' . esc_html($label) . '</button></form>';
     }
 
     private function hiddenAction(string $operation, ?string $stationId = null): void

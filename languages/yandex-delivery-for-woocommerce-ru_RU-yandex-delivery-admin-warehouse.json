@@ -205,6 +205,9 @@
             "Drop-off point filters": [
                 "Фильтры пунктов приёма"
             ],
+            "Drop-off point not selected.": [
+                "Пункт сдачи не выбран."
+            ],
             "Drop-off points": [
                 "Пункты приёма"
             ],
@@ -342,9 +345,6 @@
             ],
             "Optional": [
                 "Необязательно"
-            ],
-            "Optional self drop-off is not configured.": [
-                "Необязательный пункт самостоятельной сдачи не настроен."
             ],
             "Other operator": [
                 "Другой оператор"
@@ -585,6 +585,9 @@
             ],
             "Warehouse field": [
                 "Поле склада"
+            ],
+            "Warehouse form could not be loaded. Reload the page and try again.": [
+                "Не удалось загрузить форму склада. Обновите страницу и попробуйте снова."
             ],
             "Warehouse name": [
                 "Название склада"

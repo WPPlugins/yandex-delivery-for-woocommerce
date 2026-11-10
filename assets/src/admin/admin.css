@@ -234,15 +234,36 @@
   padding: 0;
 }
 
-[data-ydwc-warehouse-registry] .ydwc-warehouse-setup-card > summary {
-  cursor: pointer;
+[data-ydwc-warehouse-registry] .ydwc-warehouse-setup-card > h2 {
   font-size: 16px;
   font-weight: 600;
+  margin: 0;
   padding: 14px 20px;
 }
 
-[data-ydwc-warehouse-registry] .ydwc-warehouse-setup-card[open] > summary {
-  border-bottom: 1px solid var(--ydwc-border);
+[data-ydwc-warehouse-registry] [data-ydwc-warehouse-setup] > h2 {
+  display: none;
+}
+
+[data-ydwc-warehouse-registry] #ydwc-warehouse-roles-help {
+  padding: 0 20px;
+}
+
+.ydwc-warehouse-setup-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ydwc-warehouse-setup-modes [aria-pressed="true"] {
+  background: #eaf2f8;
+  border-color: #2271b1;
+  color: #135e96;
+}
+
+[data-ydwc-warehouse-setup] form[hidden],
+[data-ydwc-warehouse-registry] [data-ydwc-warehouse-setup] form[hidden] {
+  display: none;
 }
 
 [data-ydwc-warehouse-registry] .ydwc-warehouse-setup-card__body {
@@ -665,7 +686,12 @@
   margin-bottom: 8px;
 }
 
+[data-ydwc-warehouse-registry] {
+  --ydwc-border: #dcdcde;
+}
+
 [data-ydwc-warehouse-registry] .ydwc-page-description {
+  color: var(--ydwc-muted);
   max-width: 76ch;
 }
 
@@ -675,22 +701,118 @@
   white-space: normal;
 }
 
-[data-ydwc-warehouse-registry] .ydwc-registry-toolbar,
+[data-ydwc-warehouse-registry] .ydwc-warehouse-sync-actions,
+[data-ydwc-warehouse-registry] .ydwc-warehouse-auto-sync,
+[data-ydwc-warehouse-registry] .ydwc-warehouse-list-toolbar,
 [data-ydwc-warehouse-registry] .ydwc-registry-page-size {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 8px 12px;
-  margin: 18px 0;
+  margin: 0;
 }
 
-[data-ydwc-warehouse-registry] .ydwc-registry-toolbar .description {
+[data-ydwc-warehouse-registry] .ydwc-registry-toolbar {
+  background: #fff;
+  border: 1px solid var(--ydwc-border);
+  border-radius: 12px;
+  margin: 16px 0 20px;
+  padding: 16px 20px;
+}
+
+[data-ydwc-warehouse-registry] .ydwc-warehouse-sync-actions,
+[data-ydwc-warehouse-registry] .ydwc-warehouse-list-toolbar {
+  justify-content: space-between;
+}
+
+[data-ydwc-warehouse-registry] .ydwc-warehouse-auto-sync label {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+}
+
+[data-ydwc-warehouse-registry] .ydwc-warehouse-auto-sync input {
   margin: 0;
+}
+
+[data-ydwc-warehouse-registry] .ydwc-warehouse-sync-help {
+  border-top: 1px solid #f0f0f1;
+  color: var(--ydwc-muted);
+  margin-top: 12px;
+  padding-top: 10px;
+}
+
+[data-ydwc-warehouse-registry] .ydwc-warehouse-sync-help p,
+[data-ydwc-warehouse-registry] #ydwc-warehouse-roles-help p {
+  line-height: 1.6;
+  margin: 8px 0 0;
+  max-width: 100ch;
+}
+
+[data-ydwc-warehouse-registry] summary {
+  cursor: pointer;
+}
+
+[data-ydwc-warehouse-registry] #ydwc-warehouse-roles-help {
+  color: var(--ydwc-muted);
+  margin: 12px 0;
+}
+
+[data-ydwc-warehouse-registry] .ydwc-warehouse-list-toolbar {
+  margin-bottom: 14px;
+}
+
+[data-ydwc-warehouse-registry] .nav-tab-wrapper {
+  background: #e2e4e7;
+  border: 0;
+  border-radius: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+}
+
+[data-ydwc-warehouse-registry] .nav-tab {
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  color: #50575e;
+  float: none;
+  margin: 0;
+  padding: 6px 14px;
+}
+
+[data-ydwc-warehouse-registry] .nav-tab:hover {
+  background: #f6f7f7;
+  color: #1d2327;
+}
+
+[data-ydwc-warehouse-registry] .nav-tab-active {
+  background: #fff;
+  box-shadow: 0 1px 3px #00000012;
+  color: #1d2327;
+}
+
+[data-ydwc-warehouse-registry] .button,
+[data-ydwc-warehouse-registry] .ydwc-button-destructive,
+[data-ydwc-warehouse-registry] input:not([type="checkbox"]):not([type="hidden"]),
+[data-ydwc-warehouse-registry] select {
+  border-radius: 8px;
+}
+
+[data-ydwc-warehouse-registry] .button {
+  line-height: 2.2;
+  min-height: 34px;
+  padding-inline: 12px;
+  white-space: normal;
 }
 
 [data-ydwc-warehouse-registry] .ydwc-warehouse-setup-card {
   box-sizing: border-box;
-  max-width: 1280px;
+  border-radius: 12px;
+  box-shadow: none;
+  margin-bottom: 0;
+  max-width: none;
   min-width: 0;
   width: 100%;
 }
@@ -710,8 +832,23 @@
 }
 
 [data-ydwc-warehouse-registry] [data-ydwc-warehouse-table] {
+  border-radius: 12px;
+  border-spacing: 0;
+  box-shadow: none;
   min-width: 860px;
-  table-layout: auto;
+  overflow: hidden;
+  table-layout: fixed;
+  width: 100%;
+}
+
+[data-ydwc-warehouse-registry] [data-ydwc-warehouse-table] thead th:last-child {
+  width: 40%;
+}
+
+[data-ydwc-warehouse-registry] [data-ydwc-warehouse-table] .ydwc-warehouse-default-column {
+  overflow-wrap: normal;
+  text-align: center;
+  width: 92px;
 }
 
 [data-ydwc-warehouse-registry] th,
@@ -723,6 +860,33 @@
 [data-ydwc-warehouse-registry] code {
   overflow-wrap: anywhere;
   white-space: normal;
+}
+
+[data-ydwc-warehouse-registry] [data-ydwc-warehouse-table] tr[data-ydwc-default-warehouse] > * {
+  background: #f0f6fc;
+}
+
+[data-ydwc-warehouse-registry] [data-ydwc-warehouse-table] tr[data-ydwc-default-warehouse] > th {
+  box-shadow: inset 3px 0 #2271b1;
+}
+
+[data-ydwc-warehouse-registry] [data-ydwc-warehouse-table] tr[data-ydwc-inactive-warehouse] > * {
+  background: #fcf0f1;
+}
+
+[data-ydwc-warehouse-registry] [data-ydwc-warehouse-table] tr[data-ydwc-inactive-warehouse] > th {
+  box-shadow: inset 3px 0 #b32d2e;
+}
+
+[data-ydwc-warehouse-registry] .ydwc-warehouse-unavailable {
+  color: #b32d2e;
+  font-weight: 600;
+}
+
+[data-ydwc-warehouse-registry] .ydwc-warehouse-default-check {
+  color: #135e96;
+  font-size: 22px;
+  font-weight: 600;
 }
 
 [data-ydwc-warehouse-registry] .ydwc-warehouse-status {
@@ -1092,6 +1256,11 @@
     border-top: 0;
   }
 
+  [data-ydwc-warehouse-registry] [data-ydwc-warehouse-table] .ydwc-warehouse-default-column {
+    text-align: left;
+    width: 100%;
+  }
+
   [data-ydwc-warehouse-registry] [data-ydwc-warehouse-table] [data-label]::before {
     color: var(--ydwc-muted);
     content: attr(data-label);
@@ -1130,6 +1299,26 @@
     box-sizing: border-box;
     min-height: 44px;
     padding: 11px 4px;
+  }
+
+  [data-ydwc-warehouse-registry] .ydwc-registry-toolbar {
+    padding: 14px;
+  }
+
+  [data-ydwc-warehouse-registry] .ydwc-warehouse-auto-sync {
+    gap: 10px;
+  }
+
+  [data-ydwc-warehouse-registry] .ydwc-warehouse-auto-sync input[type="checkbox"] {
+    min-height: 24px;
+  }
+
+  [data-ydwc-warehouse-registry] .ydwc-warehouse-auto-sync label,
+  [data-ydwc-warehouse-registry] summary,
+  [data-ydwc-warehouse-registry] .nav-tab {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding-block: 10px;
   }
 
   [data-ydwc-warehouse-registry] button,

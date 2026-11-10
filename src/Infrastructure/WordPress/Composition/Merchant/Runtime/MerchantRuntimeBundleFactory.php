@@ -79,6 +79,7 @@ use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\ShipmentRuntim
     WordPressShipmentRuntimeConfigurationAdapter
 };
 use Yandex\Delivery\WooCommerce\Module\Runtime\ActionSchedulerRuntime;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\WarehouseSyncSettings;
 use Yandex\Delivery\WooCommerce\Scheduling\ActionSchedulerLifecycle;
 use Yandex\Delivery\WooCommerce\Scheduling\ActionSchedulerRegistry;
 use Yandex\Delivery\WooCommerce\Scheduling\RecurringAction;
@@ -117,7 +118,12 @@ final class MerchantRuntimeBundleFactory
         $registry = new ActionSchedulerRegistry(
             'yandex-delivery-woocommerce',
             [
-                new RecurringAction('yandex_delivery_woocommerce_warehouse_sync', 3600),
+                new RecurringAction(
+                    'yandex_delivery_woocommerce_warehouse_sync',
+                    3600,
+                    [],
+                    (new WarehouseSyncSettings())->enabled(),
+                ),
                 new RecurringAction('yandex_delivery_woocommerce_document_cleanup', $day),
                 new RecurringAction('yandex_delivery_woocommerce_merchant_recovery', 300),
             ],

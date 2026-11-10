@@ -56,6 +56,7 @@ use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\TableNames;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\CourierPickup\WpdbCourierPickupDetailReader;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\Warehouse\WordPressWarehouseSiteId;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\ShipmentRuntime\ShipmentRuntimeSettingsCodec;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\WarehouseSyncSettings;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\ShipmentRuntime\{
     WordPressShipmentRuntimeSettingsWriter,
 };
@@ -202,6 +203,7 @@ final class AdminRegistrar
         $pickupHistoryReader = new CourierPickupHistoryReader($merchant->courierPickupHistory());
         $pickupHistoryPageUrl = new CourierPickupHistoryPageUrl($adminPageUrl);
         $warehouseReader = new WarehouseRegistryReader($merchant->warehouses());
+        $warehouseSyncSettings = new WarehouseSyncSettings();
         $warehouseRegistry = new WarehouseRegistryScreen(
             $warehouseReader,
             new WarehouseRegistryActionController(
@@ -211,6 +213,7 @@ final class AdminRegistrar
                 $merchant->warehouseSync(),
                 $warehouseReader,
                 $merchant->dropoff(),
+                [ $warehouseSyncSettings, 'save' ],
             ),
             new WarehouseRegistryPageRenderer(
                 $adminPostUrl,
@@ -219,6 +222,7 @@ final class AdminRegistrar
                 },
                 new WarehouseRegistryPageUrl($adminPageUrl),
                 $merchantGuideUrl,
+                $warehouseSyncSettings->enabled(),
             ),
         );
         $pickupSelection = $merchant->pickupSelection();

@@ -24,6 +24,16 @@ const exactOriginUrl = (value, label, location = window.location) => {
 
 const routeUrl = (restRoot, route, location = window.location) => {
   const root = exactOriginUrl(restRoot, 'restRoot', location);
+  if (root.searchParams.has('rest_route')) {
+    const path = root.searchParams.get('rest_route');
+    const base = new URL(path.endsWith('/') ? path : `${path}/`, root.origin);
+    const resolved = new URL(route, base);
+    if (resolved.origin !== root.origin || !resolved.href.startsWith(base.href)) {
+      throw new TypeError('Warehouse route must remain below restRoot.');
+    }
+    root.searchParams.set('rest_route', resolved.pathname);
+    return root;
+  }
   const base = new URL(root.href.endsWith('/') ? root.href : `${root.href}/`);
   const resolved = new URL(route, base);
   if (resolved.origin !== location.origin || !resolved.href.startsWith(base.href)) {
@@ -366,8 +376,8 @@ export const bindAdminActions = (config, { documentRef = document, fetchImpl = w
     try {
       const result = await connectionCheck(config, payload, { fetchImpl, location });
       showWarehouseChoices(documentRef, result);
-      // translators: %d is the number of warehouses returned by Yandex Delivery.
       setText(documentRef, '[data-ydwc-connection-result]', sprintf(
+        /* translators: %d: number of warehouses returned by Yandex Delivery. */
         _n(
           'Connection verified. %d warehouse available.',
           'Connection verified. %d warehouses available.',
@@ -427,7 +437,9 @@ export const bindAdminActions = (config, { documentRef = document, fetchImpl = w
     }
   }, removers);
   const root = documentRef.querySelector && documentRef.querySelector('[data-ydwc-warehouse-setup]');
-  if (root) mountWarehouseSetup(config, { root, fetchImpl, location, importImpl }).catch(() => undefined);
+  if (root) mountWarehouseSetup(config, { root, fetchImpl, location, importImpl }).catch(() => {
+    root.textContent = __('Warehouse form could not be loaded. Reload the page and try again.', 'yandex-delivery-for-woocommerce');
+  });
   const binding = Object.freeze({ unmount: () => {
     removers.splice(0).forEach((remove) => remove());
     if (boundDocuments.get(documentRef) === binding) boundDocuments.delete(documentRef);

@@ -275,10 +275,12 @@ final class DatabaseWarehouseRepository implements WarehouseDropoffAssignmentRep
     public function synchronize(array $warehouses): void
     {
         $this->mutate(function (array $local) use ($warehouses): array {
+            $remoteIds = [];
             foreach ($warehouses as $remote) {
                 if (! $remote instanceof Warehouse) {
                     throw new DomainException('Warehouse sync input is invalid.');
                 }
+                $remoteIds[$remote->getPlatformStationId()] = true;
                 if ($this->hasMatchingConsumingReservation($remote)) {
                     continue;
                 }
@@ -297,7 +299,21 @@ final class DatabaseWarehouseRepository implements WarehouseDropoffAssignmentRep
                     ),
                 );
             }
-            return $this->normalise($local);
+            $reconciled = [];
+            foreach ($local as $warehouse) {
+                if (isset($remoteIds[$warehouse->getPlatformStationId()])) {
+                    $reconciled[] = $warehouse;
+                } elseif ($this->references->isReferenced($warehouse->getPlatformStationId())) {
+                    // Keep frozen order sources resolvable, but never offer a missing source for new shipments.
+                    $reconciled[] = $warehouse->withLocalConfiguration(
+                        false,
+                        false,
+                        $warehouse->getSort(),
+                        $warehouse->getDropoffPointId(),
+                    );
+                }
+            }
+            return $this->normalise($reconciled);
         });
     }
 

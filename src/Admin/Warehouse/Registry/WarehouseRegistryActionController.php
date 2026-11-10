@@ -30,6 +30,7 @@ final class WarehouseRegistryActionController
     /** @var SyncWarehouses */ private $sync;
     /** @var WarehouseRegistryReader */ private $reader;
     /** @var MerchantDropoffEndpoint|null */ private $dropoff;
+    /** @var callable(bool):void|null */ private $saveAutoSync;
 
     public function __construct(
         AdminMutationGuard $guard,
@@ -37,7 +38,8 @@ final class WarehouseRegistryActionController
         ManageWarehouse $manager,
         SyncWarehouses $sync,
         WarehouseRegistryReader $reader,
-        ?MerchantDropoffEndpoint $dropoff = null
+        ?MerchantDropoffEndpoint $dropoff = null,
+        ?callable $saveAutoSync = null
     ) {
         $this->guard = $guard;
         $this->warehouses = $warehouses;
@@ -45,6 +47,7 @@ final class WarehouseRegistryActionController
         $this->sync = $sync;
         $this->reader = $reader;
         $this->dropoff = $dropoff;
+        $this->saveAutoSync = $saveAutoSync;
     }
 
     /** @param array<string,mixed> $request */
@@ -57,8 +60,16 @@ final class WarehouseRegistryActionController
 
         try {
             $operation = $this->requiredString($request, 'operation', 32);
+            if ('save_auto_sync' === $operation) {
+                $enabled = $request['auto_sync'] ?? '0';
+                if (null === $this->saveAutoSync || ! in_array($enabled, [ '0', '1' ], true)) {
+                    throw new InvalidArgumentException('Warehouse automatic synchronization setting is invalid.');
+                }
+                ($this->saveAutoSync)('1' === $enabled);
+                return new WarehouseRegistryActionResult(true, true, null, null);
+            }
             if ('sync' === $operation) {
-                $this->sync->sync($this->optionalString($request, 'merchant_id', 191));
+                $this->sync->sync();
 
                 return new WarehouseRegistryActionResult(true, true, null, null);
             }

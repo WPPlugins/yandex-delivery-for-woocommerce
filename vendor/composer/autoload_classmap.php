@@ -423,6 +423,7 @@ return array(
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Settings\\ShipmentRuntime\\ShipmentRuntimeSettingsCodec' => $baseDir . '/src/Infrastructure/WordPress/Settings/ShipmentRuntime/ShipmentRuntimeSettingsCodec.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Settings\\ShipmentRuntime\\WordPressShipmentRuntimeConfigurationAdapter' => $baseDir . '/src/Infrastructure/WordPress/Settings/ShipmentRuntime/WordPressShipmentRuntimeConfigurationAdapter.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Settings\\ShipmentRuntime\\WordPressShipmentRuntimeSettingsWriter' => $baseDir . '/src/Infrastructure/WordPress/Settings/ShipmentRuntime/WordPressShipmentRuntimeSettingsWriter.php',
+    'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Settings\\WarehouseSyncSettings' => $baseDir . '/src/Infrastructure/WordPress/Settings/WarehouseSyncSettings.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\UninstallOwnedData' => $baseDir . '/src/Infrastructure/WordPress/UninstallOwnedData.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Uninstaller' => $baseDir . '/src/Infrastructure/WordPress/Uninstaller.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Warehouse\\Provision\\WordPressWarehouseProvisioningBindingStore' => $baseDir . '/src/Infrastructure/WordPress/Warehouse/Provision/WordPressWarehouseProvisioningBindingStore.php',

@@ -444,7 +444,7 @@ final class MerchantOrderPanel
         }
 
         return sprintf(
-            /* translators: %d: estimated delivery days. */
+            /* translators: %d: estimated number of delivery days. */
             _n('%d day', '%d days', $days, 'yandex-delivery-for-woocommerce'),
             $days,
         );

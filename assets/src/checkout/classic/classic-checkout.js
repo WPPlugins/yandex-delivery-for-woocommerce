@@ -5,7 +5,7 @@ import { __ } from '../../i18n.js';
  * update events. Endpoint responses, rather than browser request values, are
  * the sole source of the rendered selection snapshot.
  */
-export function createClassicCheckoutAdapter({ selectionEndpoint, renderFragment, renderGroup = () => {}, requiresPickup = () => true, eventTarget = null, form = null, onError = () => {}, onQuoteRevalidated = () => {}, onPaymentMethodChanged = () => {} }) {
+export function createClassicCheckoutAdapter({ selectionEndpoint, renderFragment, renderGroup = () => {}, requiresPickup = () => true, isConnected = () => true, eventTarget = null, form = null, onError = () => {}, onQuoteRevalidated = () => {}, onPaymentMethodChanged = () => {} }) {
   if (!selectionEndpoint || typeof renderFragment !== 'function' || typeof renderGroup !== 'function') {
     throw new TypeError('A selection endpoint and fragment/group renderers are required.');
   }
@@ -27,6 +27,7 @@ export function createClassicCheckoutAdapter({ selectionEndpoint, renderFragment
   };
 
   const refresh = () => {
+    if (!isConnected()) return Promise.resolve(null);
     if (!refreshPromise) {
       const revision = lifecycleRevision;
       const pending = Promise.resolve(selectionEndpoint.read())
@@ -46,6 +47,7 @@ export function createClassicCheckoutAdapter({ selectionEndpoint, renderFragment
 
   const onCheckoutChanged = () => { void refresh(); };
   const onPaymentChanged = () => {
+    if (!isConnected()) return;
     // Woo 7.3 does not recalculate delivery when only payment changes. Do not
     // let the old pickup evidence remain submittable during that refresh.
     lifecycleRevision += 1;

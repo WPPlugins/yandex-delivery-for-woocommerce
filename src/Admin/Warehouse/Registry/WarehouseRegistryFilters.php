@@ -14,14 +14,16 @@ final class WarehouseRegistryFilters
 
     /** @var int */ private $page;
     /** @var int */ private $pageSize;
+    /** @var bool */ private $active;
 
-    public function __construct(int $page = 1, int $pageSize = self::DEFAULT_PAGE_SIZE)
+    public function __construct(int $page = 1, int $pageSize = self::DEFAULT_PAGE_SIZE, bool $active = true)
     {
         if (1 > $page || 1 > $pageSize || self::MAX_PAGE_SIZE < $pageSize) {
             throw new InvalidArgumentException('Warehouse registry pagination is invalid.');
         }
         $this->page = $page;
         $this->pageSize = $pageSize;
+        $this->active = $active;
     }
 
     public function page(): int
@@ -32,5 +34,10 @@ final class WarehouseRegistryFilters
     public function pageSize(): int
     {
         return $this->pageSize;
+    }
+
+    public function active(): bool
+    {
+        return $this->active;
     }
 }

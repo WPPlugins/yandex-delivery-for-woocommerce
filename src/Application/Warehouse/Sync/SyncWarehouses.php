@@ -9,12 +9,8 @@ use Yandex\Delivery\WooCommerce\Ports\WarehouseApi;
 use Yandex\Delivery\WooCommerce\Ports\WarehouseRepository;
 
 /**
- * Fetches remote warehouses and safely reconciles the locally selected one.
- *
- * A locally selected default is never overwritten by synchronization.  If it
- * has a remote counterpart, that counterpart is exposed as an update for the
- * caller to apply to API-owned fields.  If it disappeared remotely, it is
- * exposed as a conflict.  This keeps deletion and local-field policy explicit.
+ * Reconciles the complete remote catalog, reporting changes to the previous default.
+ * Filtering by merchant is deliberately unavailable: a partial list cannot prove deletion.
  */
 final class SyncWarehouses
 {
@@ -37,9 +33,9 @@ final class SyncWarehouses
         };
     }
 
-    public function sync(?string $merchantId = null): WarehouseSyncResult
+    public function sync(): WarehouseSyncResult
     {
-        $remoteWarehouses = $this->api->listWarehouses($merchantId);
+        $remoteWarehouses = $this->api->listWarehouses();
         $localDefault     = $this->repository->findDefault();
         $matchingRemote   = null;
 

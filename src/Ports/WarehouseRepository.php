@@ -51,8 +51,8 @@ interface WarehouseRepository
     public function disable(): void;
 
     /**
-     * Reconciles API records in one catalog mutation. Local configuration wins;
-     * remote omissions are intentionally not deletes.
+     * Reconciles a complete, unfiltered API catalog in one mutation. Local configuration wins.
+     * Missing records are deleted unless referenced by an order/shipment; referenced records are deactivated.
      *
      * @param Warehouse[] $warehouses
      */

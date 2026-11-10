@@ -7,6 +7,15 @@
 - Raise the minimum supported WordPress version to 6.2; retain PHP 7.4+ and WooCommerce 7.3.0+.
 - Bind SQL table identifiers with WordPress 6.2 `%i` placeholders while retaining strict identifier validation.
 
+## 1.0.3 — 2026-11-10
+
+- Simplify warehouse setup and separate active and inactive warehouses into server-filtered tabs with pagination.
+- Clearly mark the warehouse selected for new shipments; activation and deactivation change only WordPress configuration.
+- Reconcile the complete warehouse catalog: remove missing unused local warehouses and retain referenced sources inactive for order history.
+- Preserve local activation, sort order, default warehouse and drop-off assignments across synchronization; require an active replacement before deactivating the default.
+- Disable automatic warehouse synchronization by default and cancel legacy hourly jobs unless explicitly opted in.
+- Refresh English and Russian interface labels and translation metadata.
+
 ## 1.0.2 — 2026-11-09
 
 - Load warehouse drop-off points only after an explicit city selection; filter streets and house numbers inside that city.

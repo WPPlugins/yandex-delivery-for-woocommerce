@@ -5,7 +5,7 @@
  * Plugin URI:        https://yandex.ru/support/delivery-profile/
  * Description:       Yandex Delivery integration for WooCommerce.
  * Author:            Yandex Logistics
- * Version:           1.0.2
+ * Version:           1.0.3
  * Requires at least: 6.2
  * Requires Plugins:  woocommerce
  * Requires PHP:      7.4
@@ -38,7 +38,7 @@ defined('ABSPATH') || exit;
 
 const YDWC_MINIMUM_PHP_VERSION = '7.4';
 const YDWC_PLUGIN_FILE         = __FILE__;
-const YDWC_VERSION             = '1.0.2';
+const YDWC_VERSION             = '1.0.3';
 
 /**
  * Shows a dependency error without loading the Composer autoloader.

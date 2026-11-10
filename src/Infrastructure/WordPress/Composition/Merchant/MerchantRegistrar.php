@@ -56,6 +56,7 @@ use Yandex\Delivery\WooCommerce\Ports\ShipmentRepository;
 use Yandex\Delivery\WooCommerce\Ports\WarehouseRepository;
 use Yandex\Delivery\WooCommerce\Ports\CourierPickupLocalIdentityReader;
 use Yandex\Delivery\WooCommerce\Scheduling\ActionSchedulerRegistry;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\WarehouseSyncSettings;
 use Yandex\Delivery\WooCommerce\Security\Input\PlainTextIdentifier;
 use Yandex\Delivery\WooCommerce\Security\Input\PositiveInteger;
 
@@ -383,7 +384,7 @@ final class MerchantRegistrar
         try {
             $operation = $this->optionalString($request, 'operation') ?? 'status';
             if ('sync' === $operation) {
-                $result = $this->warehouseSync->sync($this->optionalString($request, 'merchant_id'));
+                $result = $this->warehouseSync->sync();
                 $this->success(
                     [
                         'message'      => __('Warehouses synchronized.', 'yandex-delivery-for-woocommerce'),
@@ -808,6 +809,10 @@ final class MerchantRegistrar
 
     public function syncWarehouses(): void
     {
+        // Re-read opt-in even for an already queued action or an older runtime bundle.
+        if (! (new WarehouseSyncSettings())->enabled()) {
+            return;
+        }
         $this->warehouseSync->sync();
     }
 

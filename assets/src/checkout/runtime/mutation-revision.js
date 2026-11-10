@@ -24,18 +24,19 @@ export const supersededMutation = () => {
 };
 
 /** Runs concurrent mutations while exposing a result only for the latest request. */
-export const createLatestMutationRunner = (now = () => Date.now()) => {
-	const revisions = createMutationRevisionTracker(now);
+export const createLatestMutationRunner = (revisions = createMutationRevisionTracker()) => {
+	let latest = 0;
 	return Object.freeze({
 		async run(operation) {
 			if (typeof operation !== 'function') throw new TypeError('A mutation operation is required.');
 			const revision = revisions.begin();
+			latest = revision;
 			try {
 				const value = await operation(revision);
-				if (!revisions.isCurrent(revision)) throw supersededMutation();
+				if (revision !== latest) throw supersededMutation();
 				return Object.freeze({ revision, value });
 			} catch (error) {
-				if (!revisions.isCurrent(revision)) throw supersededMutation();
+				if (revision !== latest) throw supersededMutation();
 				throw error;
 			}
 		},

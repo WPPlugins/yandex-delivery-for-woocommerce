@@ -5,7 +5,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 7.3.0
 WC tested up to: 11.2.2
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,15 @@ This plugin is distributed under the GNU General Public License, version 2 or, a
 See LICENSE for the complete terms. Yandex Delivery and Yandex Maps services are subject to their separate terms.
 
 == Changelog ==
+
+= 1.0.3 =
+
+* Simplify warehouse setup and separate active and inactive warehouses with server-side pagination.
+* Clearly mark the warehouse selected for new shipments and keep activation controls local to WordPress.
+* Reconcile the complete warehouse list; remove missing unused warehouses and retain referenced sources inactive for order history.
+* Keep local warehouse settings across synchronization and require an active replacement before deactivating the default warehouse.
+* Disable automatic warehouse synchronization by default and require explicit opt-in.
+* Refresh English and Russian interface labels and improve translation metadata.
 
 = 1.0.2 =
 

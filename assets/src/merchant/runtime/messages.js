@@ -92,7 +92,7 @@ export const merchantDropoffLabels = () => Object.freeze({
   change: __('Change drop-off point', 'yandex-delivery-for-woocommerce'),
   selected: __('Selected drop-off point', 'yandex-delivery-for-woocommerce'),
   assigned: __('Self drop-off assigned; validate before using this route.', 'yandex-delivery-for-woocommerce'),
-  unassigned: __('Optional self drop-off is not configured.', 'yandex-delivery-for-woocommerce'),
+  unassigned: __('Drop-off point not selected.', 'yandex-delivery-for-woocommerce'),
   reset: __('Reset drop-off point', 'yandex-delivery-for-woocommerce'),
   loading: __('Loading drop-off points…', 'yandex-delivery-for-woocommerce'),
   empty: __('No drop-off points found.', 'yandex-delivery-for-woocommerce'),
@@ -115,6 +115,7 @@ export const merchantDropoffLabels = () => Object.freeze({
 export const merchantBootErrorCode = () => 'merchant_boot_failed';
 
 export const merchantPickupTotals = (shipmentCount, weightGrams, volumeM3) => sprintf(
+  /* translators: 1: number of shipments, 2: total weight in grams, 3: total volume in cubic metres. */
   _n(
     '%1$d shipment; %2$d g; %3$s m³',
     '%1$d shipments; %2$d g; %3$s m³',

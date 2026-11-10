@@ -57,8 +57,8 @@ export function createPointPickerRenderer({
 			if (cluster.points.length === 1) {
 				map.append(marker(cluster.points[0], selectedId));
 			} else {
-				/* translators: %d: number of pickup points in a map cluster. */
 				const clusterLabel = sprintf(
+					/* translators: %d: number of pickup points in a map cluster. */
 					_n('%d pickup point', '%d pickup points', cluster.points.length, 'yandex-delivery-for-woocommerce'),
 					cluster.points.length,
 				);
