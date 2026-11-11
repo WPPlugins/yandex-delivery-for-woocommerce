@@ -5,7 +5,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 7.3.0
 WC tested up to: 11.2.2
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,11 @@ This plugin is distributed under the GNU General Public License, version 2 or, a
 See LICENSE for the complete terms. Yandex Delivery and Yandex Maps services are subject to their separate terms.
 
 == Changelog ==
+
+= 1.0.4 =
+
+* Fix courier rate calculation when the street and house are entered in the second address line, including checkout forms without the first line.
+* Combine both address lines for new courier quotes while preserving saved addresses and delivery quotes for existing orders.
 
 = 1.0.3 =
 

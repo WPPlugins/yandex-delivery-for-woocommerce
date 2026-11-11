@@ -7,6 +7,11 @@
 - Raise the minimum supported WordPress version to 6.2; retain PHP 7.4+ and WooCommerce 7.3.0+.
 - Bind SQL table identifiers with WordPress 6.2 `%i` placeholders while retaining strict identifier validation.
 
+## 1.0.4 — 2026-11-11
+
+- Fix courier rate calculation when the street and house are entered in the second address line, including checkout forms without the first line.
+- Combine both address lines for new courier quotes while preserving saved addresses and frozen delivery evidence for existing orders.
+
 ## 1.0.3 — 2026-11-10
 
 - Simplify warehouse setup and separate active and inactive warehouses into server-filtered tabs with pagination.

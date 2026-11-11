@@ -22,10 +22,11 @@ final class QuoteRequestFactory
         ResolvedPackageSnapshot $snapshot,
         array $address,
         PaymentDecision $paymentDecision,
-        ?MoneyRUB $clientPrice = null
+        ?MoneyRUB $clientPrice = null,
+        bool $includeAddressDetails = true
     ): QuoteRequest {
         $normalizedAddress = NormalizedAddress::fromWooDestination($address);
-        if (! $normalizedAddress->hasStreetAddress()) {
+        if (! $normalizedAddress->hasStreetAddress($includeAddressDetails)) {
             throw new \InvalidArgumentException('A street address is required for a courier quote.');
         }
 
@@ -35,7 +36,7 @@ final class QuoteRequestFactory
             DeliveryDestination::courierAddress($normalizedAddress->fingerprint()),
             $paymentDecision,
             $clientPrice,
-            $normalizedAddress->toProviderLine(),
+            $normalizedAddress->toProviderLine($includeAddressDetails),
         );
     }
 

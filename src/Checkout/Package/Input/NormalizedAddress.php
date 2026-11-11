@@ -48,13 +48,17 @@ final class NormalizedAddress
     }
 
     /**
-     * The calculator contract accepts one address string and explicitly does
-     * not require apartment, entrance, or floor details.
+     * Checkout editors may keep the entire street address in the second line.
+     * The legacy form is retained only to validate existing order evidence.
      */
-    public function toProviderLine(): string
+    public function toProviderLine(bool $includeAddressDetails = true): string
     {
         $parts = [];
-        foreach ([ 'postcode', 'state', 'city', 'address_1' ] as $key) {
+        $keys = [ 'postcode', 'state', 'city', 'address_1' ];
+        if ($includeAddressDetails) {
+            $keys[] = 'address_2';
+        }
+        foreach ($keys as $key) {
             $value = $this->fields[ $key ];
             if ('' !== $value && ! in_array($value, $parts, true)) {
                 $parts[] = $value;
@@ -64,9 +68,9 @@ final class NormalizedAddress
         return implode(', ', $parts);
     }
 
-    public function hasStreetAddress(): bool
+    public function hasStreetAddress(bool $includeAddressDetails = true): bool
     {
-        return '' !== $this->fields['address_1'];
+        return '' !== $this->fields['address_1'] || ($includeAddressDetails && '' !== $this->fields['address_2']);
     }
 
     public function assertDomesticRu(): void

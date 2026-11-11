@@ -1047,6 +1047,8 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
         }
         $warehouse = new WarehouseContext((string) $payload['source'], 'manual');
         $factory = new QuoteRequestFactory();
+        $includeAddressDetails = $pickup
+            || $normalizedAddress->toProviderLine() === $payload['destination']['location'];
         $request = 'PICKUP' === $payload['destination']['type']
             ? $factory->forPickup(
                 $warehouse,
@@ -1065,10 +1067,11 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
                 PaymentDecision::CARD_ON_RECEIPT === $payment->getValue()
                     ? $currentResolved->getDeclaredValue()
                     : null,
+                $includeAddressDetails,
             );
         $expectedLocation = $pickup
             ? (string) $payload['selection']['pickup_point_id']
-            : $normalizedAddress->toProviderLine();
+            : $normalizedAddress->toProviderLine($includeAddressDetails);
         if (
             ! hash_equals((string) $payload['destination']['location'], $expectedLocation)
             || ! hash_equals(

@@ -34,13 +34,14 @@ final class PreparedDestination
 
     public static function courier(
         NormalizedAddress $address,
-        string $requestDestinationFingerprint
+        string $requestDestinationFingerprint,
+        bool $includeAddressDetails = true
     ): self {
         self::assertRequestFingerprint($requestDestinationFingerprint);
-        if (! $address->hasStreetAddress()) {
+        if (! $address->hasStreetAddress($includeAddressDetails)) {
             throw new InvalidArgumentException('Courier evidence requires a street address.');
         }
-        $providerLine = $address->toProviderLine();
+        $providerLine = $address->toProviderLine($includeAddressDetails);
 
         return new self(
             [
@@ -152,6 +153,10 @@ final class PreparedDestination
 
         $address = NormalizedAddress::fromWooDestination($destination['address']);
         $restored = self::courier($address, $destination['request_destination_fingerprint']);
+        if (! self::sameEvidence($restored->destinationEvidence(), $destination)) {
+            // Orders accepted before address-line merging keep their exact frozen quote.
+            $restored = self::courier($address, $destination['request_destination_fingerprint'], false);
+        }
         if (! self::sameEvidence($restored->destinationEvidence(), $destination)) {
             throw new InvalidArgumentException('Prepared courier destination has a noncanonical shape.');
         }
