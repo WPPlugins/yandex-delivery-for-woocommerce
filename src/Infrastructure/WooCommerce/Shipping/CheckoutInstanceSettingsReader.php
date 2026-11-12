@@ -55,7 +55,11 @@ final class CheckoutInstanceSettingsReader
                     );
                     if (
                         is_array($state)
-                        && 1 === ($state['schema_version'] ?? null)
+                        && in_array(
+                            $state['schema_version'] ?? null,
+                            [ 1, WordPressDeliveryProfileMigration::STATE_VERSION ],
+                            true,
+                        )
                         && 'complete' === ($state['status'] ?? null)
                     ) {
                         return ShippingProfileInstanceDocumentCodec::inheriting();

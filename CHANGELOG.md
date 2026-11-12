@@ -7,6 +7,12 @@
 - Raise the minimum supported WordPress version to 6.2; retain PHP 7.4+ and WooCommerce 7.3.0+.
 - Bind SQL table identifiers with WordPress 6.2 `%i` placeholders while retaining strict identifier validation.
 
+## 1.0.5 — 2026-11-12
+
+- Make delivery zones inherit the global delivery profile by default so checkout labels match the global settings.
+- Reset existing zone overrides once on upgrade, including pricing overrides, while preserving global settings and retaining previous zone profiles as dormant backups.
+- Preserve full zone overrides explicitly enabled after this upgrade and leave existing orders unchanged.
+
 ## 1.0.4 — 2026-11-11
 
 - Fix courier rate calculation when the street and house are entered in the second address line, including checkout forms without the first line.

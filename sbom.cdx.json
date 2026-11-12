@@ -1,10 +1,10 @@
 {
     "bomFormat": "CycloneDX",
     "specVersion": "1.5",
-    "serialNumber": "urn:uuid:78733a6a-8c9b-f4e1-70d7-0f8e86ba27f7",
+    "serialNumber": "urn:uuid:40142150-5d98-324f-077b-8440575986c3",
     "version": 1,
     "metadata": {
-        "timestamp": "2026-11-11T12:22:21+03:00",
+        "timestamp": "2026-11-12T13:04:34+03:00",
         "tools": [
             {
                 "vendor": "Yandex Logistics",
@@ -19,11 +19,11 @@
         ],
         "component": {
             "type": "application",
-            "bom-ref": "pkg:composer/yandex/yandex-delivery-woocommerce@1.0.4",
+            "bom-ref": "pkg:composer/yandex/yandex-delivery-woocommerce@1.0.5",
             "group": "yandex",
             "name": "yandex-delivery-woocommerce",
-            "version": "1.0.4",
-            "purl": "pkg:composer/yandex/yandex-delivery-woocommerce@1.0.4",
+            "version": "1.0.5",
+            "purl": "pkg:composer/yandex/yandex-delivery-woocommerce@1.0.5",
             "licenses": [
                 {
                     "license": {
@@ -34,7 +34,7 @@
             "properties": [
                 {
                     "name": "vcs:revision",
-                    "value": "7f4956b4fe6d9d19d883aee73a947681dbc62101"
+                    "value": "62108fe0cc74d11feb9391f01aa0408e42534ea5"
                 },
                 {
                     "name": "composer:production-package-count",
@@ -68,7 +68,7 @@
             "hashes": [
                 {
                     "alg": "SHA-256",
-                    "content": "7f38127dd5102c19f510a3b9b611d3af03d1ab00ded777ab334f1758b51f0e98"
+                    "content": "8451f046699108711ba95d60dd6b569d680bd70afbf8a286f0bad01858302e64"
                 }
             ],
             "properties": [
@@ -85,7 +85,7 @@
     ],
     "dependencies": [
         {
-            "ref": "pkg:composer/yandex/yandex-delivery-woocommerce@1.0.4",
+            "ref": "pkg:composer/yandex/yandex-delivery-woocommerce@1.0.5",
             "dependsOn": [
                 "pkg:generic/composer-generated-autoloader@2.10.2"
             ]

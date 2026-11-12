@@ -16,12 +16,12 @@ use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Concurrency\WpLock;
 use Yandex\Delivery\WooCommerce\Ports\Lock;
 use Yandex\Delivery\WooCommerce\Security\Contour\ContourRegistry;
 
-/** Resumable cutover from legacy flat instance settings to P64 profiles. */
+/** Resumable cutover to inherited profiles, retaining old zone values as dormant overrides. */
 final class WordPressDeliveryProfileMigration
 {
     public const STATE_OPTION = 'ydwc_delivery_profile_instance_migration_v1';
 
-    private const STATE_VERSION = 1;
+    public const STATE_VERSION = 2;
     private const STATUS_IN_PROGRESS = 'in_progress';
     private const STATUS_COMPLETE = 'complete';
     private const LOCK_KEY = 'delivery-profile-instance-migration-v1';
@@ -87,7 +87,9 @@ final class WordPressDeliveryProfileMigration
         try {
             $globalProfile = $this->migrateGlobalSettings();
             $state = $this->state();
-            if (null === $state) {
+            // Version 1 enabled overrides implicitly. Reset existing zones once;
+            // later, explicitly selected overrides must survive ordinary requests.
+            if (null === $state || 1 === $state['schema_version']) {
                 $state = [
                     'schema_version' => self::STATE_VERSION,
                     'status' => self::STATUS_IN_PROGRESS,
@@ -102,7 +104,7 @@ final class WordPressDeliveryProfileMigration
             }
 
             foreach ($state['legacy_instance_ids'] as $instanceId) {
-                $this->migrateLegacyInstance($instanceId, $globalProfile);
+                $this->migrateInstanceToInheritance($instanceId, $globalProfile);
             }
             foreach ($state['legacy_instance_ids'] as $instanceId) {
                 $this->strictInstanceDocument($instanceId);
@@ -228,7 +230,7 @@ final class WordPressDeliveryProfileMigration
         ) {
             throw new RuntimeException('Delivery profile migration state is malformed.');
         }
-        if (self::STATE_VERSION !== $state['schema_version'] || ! is_string($state['status'])) {
+        if (! in_array($state['schema_version'], [ 1, self::STATE_VERSION ], true) || ! is_string($state['status'])) {
             throw new RuntimeException('Delivery profile migration state version is unsupported.');
         }
         if (! in_array($state['status'], [ self::STATUS_IN_PROGRESS, self::STATUS_COMPLETE ], true)) {
@@ -264,12 +266,19 @@ final class WordPressDeliveryProfileMigration
     }
 
     /** @param array<string,mixed> $globalProfile */
-    private function migrateLegacyInstance(int $instanceId, array $globalProfile): void
+    private function migrateInstanceToInheritance(int $instanceId, array $globalProfile): void
     {
         $optionName = self::instanceOptionName($instanceId);
         $absent = new \stdClass();
         $stored = $this->option($optionName, $absent);
         if (is_array($stored) && $this->isStrictDocument($stored)) {
+            if (ShippingProfileInstanceDocumentCodec::MODE_OVERRIDE === $stored['profile_mode']) {
+                $this->persistExact(
+                    $optionName,
+                    ShippingProfileInstanceDocumentCodec::inheriting($stored['profile_override']),
+                    true,
+                );
+            }
             return;
         }
         if ($absent !== $stored && ! is_array($stored)) {
@@ -292,7 +301,7 @@ final class WordPressDeliveryProfileMigration
         ]);
         $this->persistExact(
             $optionName,
-            ShippingProfileInstanceDocumentCodec::overriding($override),
+            ShippingProfileInstanceDocumentCodec::inheriting($override),
             true,
         );
     }
