@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Yandex Delivery for WooCommerce 1.0.5\n"
+"Project-Id-Version: Yandex Delivery for WooCommerce 1.0.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/yandex-delivery-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -914,7 +914,7 @@ msgid "Internal state"
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:369
-#: assets/src/point-picker/browser-view.js:23
+#: assets/src/point-picker/browser-view.js:22
 msgid "Retry"
 msgstr ""
 
@@ -2299,7 +2299,7 @@ msgid "Pickup presentation"
 msgstr ""
 
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:665
-#: assets/src/point-picker/browser-view.js:28
+#: assets/src/point-picker/browser-view.js:27
 msgid "Map"
 msgstr ""
 
@@ -3570,92 +3570,88 @@ msgstr ""
 msgid "Pickup points could not be loaded."
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:22
-msgid "We could not determine your location, so pickup points near Moscow are shown. Try again to use your location."
-msgstr ""
-
-#: assets/src/point-picker/browser-view.js:24
+#: assets/src/point-picker/browser-view.js:23
 msgid "Pickup point action failed. Please try again."
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:25
+#: assets/src/point-picker/browser-view.js:24
 msgid "Pickup point could not be reset."
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:26
+#: assets/src/point-picker/browser-view.js:25
 #: assets/src/point-picker/map/yandex-maps.js:185
 msgid "Select this pickup point"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:27
+#: assets/src/point-picker/browser-view.js:26
 msgid "List"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:29
+#: assets/src/point-picker/browser-view.js:28
 #: assets/src/point-picker/projection/index.js:7
 msgid "Choose a pickup point"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:30
+#: assets/src/point-picker/browser-view.js:29
 #: assets/src/point-picker/projection/index.js:8
 msgid "Search and filter pickup points"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:31
+#: assets/src/point-picker/browser-view.js:30
 #: assets/src/point-picker/projection/index.js:9
 msgid "Search pickup points"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:32
+#: assets/src/point-picker/browser-view.js:31
 #: assets/src/point-picker/projection/index.js:10
 msgid "Pickup point filters"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:33
+#: assets/src/point-picker/browser-view.js:32
 #: assets/src/point-picker/projection/index.js:11
 msgid "Clear search and filters"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:34
+#: assets/src/point-picker/browser-view.js:33
 #: assets/src/point-picker/projection/index.js:12
 msgid "Clear pickup point search and filters"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:35
+#: assets/src/point-picker/browser-view.js:34
 #: assets/src/point-picker/projection/index.js:13
 msgid "Close pickup point picker"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:36
+#: assets/src/point-picker/browser-view.js:35
 #: assets/src/point-picker/projection/index.js:14
 #: assets/src/point-picker/render/index.js:39
 msgid "Pickup points"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:203
+#: assets/src/point-picker/browser-view.js:201
 #: assets/src/point-picker/render/index.js:38
 msgid "Pickup points map"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:228
+#: assets/src/point-picker/browser-view.js:226
 #: assets/src/point-picker/projection/index.js:118
 msgid "Close"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:315
-#: assets/src/point-picker/browser-view.js:348
+#: assets/src/point-picker/browser-view.js:313
+#: assets/src/point-picker/browser-view.js:346
 #: assets/src/point-picker/map/yandex-maps.js:307
 msgid "Map unavailable. Use the pickup point list."
 msgstr ""
 
 #. translators: %s: selected pickup point name.
-#: assets/src/point-picker/browser-view.js:629
+#: assets/src/point-picker/browser-view.js:630
 #: assets/src/point-picker/projection/customer-point.js:178
 #, js-format
 msgid "Selected: %s"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:632
+#: assets/src/point-picker/browser-view.js:633
 msgid "Pickup point selected."
 msgstr ""
 

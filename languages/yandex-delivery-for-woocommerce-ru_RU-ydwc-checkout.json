@@ -610,9 +610,6 @@
             "Warehouses synchronized. Refresh the order to confirm the latest list.": [
                 "Склады синхронизированы. Обновите заказ, чтобы проверить актуальный список."
             ],
-            "We could not determine your location, so pickup points near Moscow are shown. Try again to use your location.": [
-                "Не удалось определить ваше местоположение, поэтому показаны ПВЗ рядом с Москвой. Повторите попытку, чтобы использовать своё местоположение."
-            ],
             "Yandex Delivery could not complete the action. The last saved delivery state was kept. Refresh the order before trying again.": [
                 "Яндекс Доставке не удалось выполнить действие. Последнее сохранённое состояние доставки не изменилось. Обновите заказ перед повторной попыткой."
             ],

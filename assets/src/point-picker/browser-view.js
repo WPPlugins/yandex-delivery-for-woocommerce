@@ -19,7 +19,6 @@ const defaultLabels = () => Object.freeze({
   quoteUnavailable: __('Delivery price and time is unavailable.', 'yandex-delivery-for-woocommerce'),
   resetting: __('Resetting pickup point…', 'yandex-delivery-for-woocommerce'),
   loadError: __('Pickup points could not be loaded.', 'yandex-delivery-for-woocommerce'),
-  locationFallback: __('We could not determine your location, so pickup points near Moscow are shown. Try again to use your location.', 'yandex-delivery-for-woocommerce'),
   retry: __('Retry', 'yandex-delivery-for-woocommerce'),
   actionError: __('Pickup point action failed. Please try again.', 'yandex-delivery-for-woocommerce'),
   resetError: __('Pickup point could not be reset.', 'yandex-delivery-for-woocommerce'),
@@ -51,8 +50,7 @@ const validCoordinates = ({ latitude, longitude } = {}) => (
   && typeof longitude === 'number' && Number.isFinite(longitude) && longitude >= -180 && longitude <= 180
 );
 
-// Show a useful viewport while browser geolocation is pending. Never use it
-// to replace a viewport the customer has already chosen.
+// Use Moscow only after both the delivery address and browser location fail.
 const DEFAULT_BOUNDS = Object.freeze(nearbyBounds({ latitude: 55.75, longitude: 37.625 }));
 
 const locationWithin = (operation, timeoutMs) => new Promise((resolve, reject) => {
@@ -266,7 +264,7 @@ export const createBrowserPointPickerView = ({
     let destroyed = false;
     let viewportRetry = null;
     let retryAction = null;
-    let locationFallback = false;
+    let locationPending = false;
     let locationRevision = 0;
     const filterStateKey = packageFilterKey(host);
     const mapRequested = mapEnabled === true && searchScope === 'viewport';
@@ -355,11 +353,12 @@ export const createBrowserPointPickerView = ({
         },
         onBoundsChange: (bounds, { userAction = true } = {}) => {
           if (!destroyed && state.open) {
+            if (locationPending && !userAction) return;
             if (userAction) {
-              locationRevision += 1;
               // Layout changes only load points; a customer gesture also
               // supersedes pending geolocation and address lookup results.
-              locationFallback = false;
+              locationRevision += 1;
+              locationPending = false;
             }
             viewportLoader?.load(bounds);
           }
@@ -369,7 +368,7 @@ export const createBrowserPointPickerView = ({
     const windowRef = documentRef.defaultView;
     let mapRefreshFrame = null;
     const refreshVisibleMap = () => {
-      if (!mapView || mapFailed || destroyed || !state.open) return;
+      if (!mapView || mapFailed || destroyed || !state.open || locationPending) return;
       const refresh = () => {
         mapRefreshFrame = null;
         if (!destroyed && state.open) {
@@ -424,7 +423,7 @@ export const createBrowserPointPickerView = ({
       listPageSize,
       matchesSearch,
       onProjectionChange: (projectedState) => {
-        if (!mapView || mapFailed) return;
+        if (!mapView || mapFailed || locationPending) return;
         const filteredEmpty = projectedState.points.length === 0
           && projectedState.sourcePointCount > 0;
         if (filteredEmpty && (!mapMessage || mapMessage === text.mapEmpty)) {
@@ -485,50 +484,54 @@ export const createBrowserPointPickerView = ({
       const selectedPoint = state.selectedPoint;
       const address = getCustomerAddress();
       const bounds = resolveInitialBounds({ selectedPoint });
-      locationFallback = false;
+      locationPending = true;
+      viewportLoader.cancel();
       searchPhase = 'loading';
       shell.dataset.state = 'loading';
       setRetryAction(null);
+      mapHost.hidden = true;
+      actions.setPoints([]);
       actions.open();
-      viewportLoader.cancel();
-      viewportLoader.load(bounds);
-      if (searchScope === 'catalog') return;
-      const mapReady = Promise.resolve(mapView?.setViewport?.(bounds)).catch(() => {});
-      if (validCoordinates({ latitude: selectedPoint?.lat, longitude: selectedPoint?.long })) return;
+      const showViewport = (nextBounds) => {
+        locationPending = false;
+        viewportLoader.load(nextBounds);
+        void mapView?.setViewport?.(nextBounds).catch(() => {});
+      };
+      if (searchScope === 'catalog'
+        || validCoordinates({ latitude: selectedPoint?.lat, longitude: selectedPoint?.long })) {
+        showViewport(bounds);
+        return;
+      }
 
       const isCurrent = () => !destroyed && state.open && revision === locationRevision
         && getCustomerAddress() === address;
-      void mapReady.then(async () => {
-        if (!isCurrent()) return;
+      void (async () => {
         let coords;
-        try {
-          ({ coords } = await currentPosition(navigatorRef));
-          if (!validCoordinates(coords)) throw new TypeError('Browser geolocation coordinates are invalid.');
-        } catch (_error) {
-          if (!isCurrent()) return;
+        if (typeof address === 'string' && address.trim() !== '' && mapView?.locateAddress) {
           try {
-            if (typeof address !== 'string' || address.trim() === '' || !mapView?.locateAddress) {
-              throw new Error('customer_address_unavailable');
-            }
             coords = await locationWithin(() => mapView.locateAddress(address), 6000);
             if (!validCoordinates(coords)) throw new TypeError('Customer address coordinates are invalid.');
           } catch (_addressError) {
-            if (!isCurrent()) return;
-            locationFallback = true;
-            update(state);
-            return;
+            coords = null;
           }
         }
         if (!isCurrent()) return;
-        locationFallback = false;
-        const locatedBounds = nearbyBounds(coords);
-        viewportLoader.load(locatedBounds);
-        void mapView?.setViewport?.(locatedBounds).catch(() => {});
-      });
+        if (!coords) {
+          try {
+            ({ coords } = await currentPosition(navigatorRef));
+            if (!validCoordinates(coords)) throw new TypeError('Browser geolocation coordinates are invalid.');
+          } catch (_error) {
+            if (!isCurrent()) return;
+            coords = null;
+          }
+        }
+        if (!isCurrent()) return;
+        showViewport(coords ? nearbyBounds(coords) : bounds);
+      })();
     };
     // A pending location belongs to this opening only and must not override
     // map gestures, point selection or work in the search/filter controls.
-    const keepCustomerViewport = () => { locationRevision += 1; };
+    const keepCustomerViewport = () => { if (!locationPending) locationRevision += 1; };
     ['pointerdown', 'wheel', 'keydown'].forEach((event) => {
       panel.addEventListener(event, keepCustomerViewport, { capture: true, passive: true });
     });
@@ -603,7 +606,8 @@ export const createBrowserPointPickerView = ({
         selected.removeAttribute('aria-label');
       }
       panel.hidden = !state.open;
-      if (catalog) listHost.hidden = !catalog.hasSelection();
+      listHost.hidden = locationPending || (catalog !== null && !catalog.hasSelection());
+      if (locationPending) mapHost.hidden = true;
       if (overlay) overlay.hidden = !state.open;
       panel.setAttribute('aria-hidden', String(!state.open));
       if (reset) reset.hidden = !state.selectedPointId;
@@ -621,9 +625,6 @@ export const createBrowserPointPickerView = ({
       } else if (searchPhase === 'loading') {
         uiState = 'loading';
         status.textContent = text.loading;
-      } else if (locationFallback && state.open) {
-        uiState = 'warning';
-        status.textContent = text.locationFallback;
       } else if (state.selectedPoint) {
         uiState = 'success';
         status.textContent = selectedCardEnabled ? '' : sprintf(__('Selected: %s', 'yandex-delivery-for-woocommerce'), state.selectedPoint.name);
@@ -662,8 +663,6 @@ export const createBrowserPointPickerView = ({
       catalog?.setBusy(busy);
       if (busy) {
         setRetryAction(null);
-      } else if (locationFallback && ['ready', 'empty'].includes(searchPhase)) {
-        setRetryAction(loadInitialViewport);
       } else if (viewportRetry) {
         setRetryAction(viewportRetry);
       } else {

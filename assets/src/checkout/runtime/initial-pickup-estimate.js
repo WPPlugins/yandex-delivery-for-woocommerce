@@ -11,16 +11,16 @@ const bounded = (operation, timeoutMs) => new Promise((resolve, reject) => {
 
 /** No location failure blocks checkout; neither an estimate nor a point is a selection. */
 export const estimateLocation = async ({ geolocate, geocode, address }) => {
-  try {
-    const point = await bounded(geolocate, 4000);
-    if (valid(point)) return point;
-  } catch (_error) { /* Continue with the saved customer address. */ }
-  if (address) {
+  if (typeof address === 'string' && address.trim() !== '') {
     try {
       const point = await bounded(() => geocode(address), 6000);
       if (valid(point)) return point;
-    } catch (_error) { /* Moscow is the final fallback. */ }
+    } catch (_error) { /* Continue with browser geolocation. */ }
   }
+  try {
+    const point = await bounded(geolocate, 4000);
+    if (valid(point)) return point;
+  } catch (_error) { /* Moscow is the final fallback. */ }
   return MOSCOW;
 };
 

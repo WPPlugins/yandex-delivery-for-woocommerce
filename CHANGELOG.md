@@ -7,6 +7,11 @@
 - Raise the minimum supported WordPress version to 6.2; retain PHP 7.4+ and WooCommerce 7.3.0+.
 - Bind SQL table identifiers with WordPress 6.2 `%i` placeholders while retaining strict identifier validation.
 
+## 1.0.6 — 2026-11-13
+
+- Prefer the delivery address from checkout over browser geolocation for the pickup-point map and initial delivery estimate.
+- Wait for the initial location before showing the map; use Moscow only as the final fallback and preserve saved pickup-point selections.
+
 ## 1.0.5 — 2026-11-12
 
 - Make delivery zones inherit the global delivery profile by default so checkout labels match the global settings.

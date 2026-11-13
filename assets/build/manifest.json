@@ -19,7 +19,7 @@
     {
       "file": "checkout.js",
       "entry": "assets/src/checkout/runtime/index.js",
-      "bytes": 71976
+      "bytes": 71634
     },
     {
       "file": "chunks/point-picker-EUX7SAQQ.js",
@@ -39,7 +39,7 @@
     {
       "file": "merchant.js",
       "entry": "assets/src/merchant/runtime/index.js",
-      "bytes": 87766
+      "bytes": 87398
     },
     {
       "file": "point-picker.js",

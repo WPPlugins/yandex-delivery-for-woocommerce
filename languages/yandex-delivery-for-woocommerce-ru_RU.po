@@ -1029,7 +1029,7 @@ msgstr "Выберите пункт выдачи перед оформление
 msgid "Pickup point selection could not be updated. Please try again."
 msgstr "Не удалось обновить выбранный пункт выдачи. Повторите попытку."
 
-#: assets/src/point-picker/browser-view.js:632
+#: assets/src/point-picker/browser-view.js:633
 msgid "Pickup point selected."
 msgstr "Пункт выдачи выбран."
 
@@ -1107,25 +1107,25 @@ msgstr "Сброс пункта выдачи…"
 msgid "Pickup points could not be loaded."
 msgstr "Не удалось загрузить пункты выдачи."
 
-#: assets/src/point-picker/browser-view.js:24
+#: assets/src/point-picker/browser-view.js:23
 msgid "Pickup point action failed. Please try again."
 msgstr "Не удалось выполнить действие с пунктом выдачи. Повторите попытку."
 
-#: assets/src/point-picker/browser-view.js:25
+#: assets/src/point-picker/browser-view.js:24
 msgid "Pickup point could not be reset."
 msgstr "Не удалось сбросить пункт выдачи."
 
-#: assets/src/point-picker/browser-view.js:26
+#: assets/src/point-picker/browser-view.js:25
 #: assets/src/point-picker/map/yandex-maps.js:185
 msgid "Select this pickup point"
 msgstr "Выбрать этот пункт"
 
-#: assets/src/point-picker/browser-view.js:27
+#: assets/src/point-picker/browser-view.js:26
 msgid "List"
 msgstr "Список"
 
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:665
-#: assets/src/point-picker/browser-view.js:28
+#: assets/src/point-picker/browser-view.js:27
 msgid "Map"
 msgstr "Карта"
 
@@ -1153,24 +1153,24 @@ msgstr "Другое"
 msgid "Type: %s"
 msgstr "Тип: %s"
 
-#: assets/src/point-picker/browser-view.js:203
+#: assets/src/point-picker/browser-view.js:201
 #: assets/src/point-picker/render/index.js:38
 msgid "Pickup points map"
 msgstr "Карта пунктов выдачи"
 
-#: assets/src/point-picker/browser-view.js:35
+#: assets/src/point-picker/browser-view.js:34
 #: assets/src/point-picker/projection/index.js:13
 msgid "Close pickup point picker"
 msgstr "Закрыть окно выбора пункта выдачи"
 
-#: assets/src/point-picker/browser-view.js:315
-#: assets/src/point-picker/browser-view.js:348
+#: assets/src/point-picker/browser-view.js:313
+#: assets/src/point-picker/browser-view.js:346
 #: assets/src/point-picker/map/yandex-maps.js:307
 msgid "Map unavailable. Use the pickup point list."
 msgstr "Карта недоступна. Используйте список пунктов выдачи."
 
 #. translators: %s: selected pickup point name.
-#: assets/src/point-picker/browser-view.js:629
+#: assets/src/point-picker/browser-view.js:630
 #: assets/src/point-picker/projection/customer-point.js:178
 #, js-format
 msgid "Selected: %s"
@@ -1192,27 +1192,27 @@ msgstr[1] "Карта пунктов выдачи, %d пункта"
 msgstr[2] "Карта пунктов выдачи, %d пунктов"
 msgstr[3] "Карта пунктов выдачи, %d пункта"
 
-#: assets/src/point-picker/browser-view.js:29
+#: assets/src/point-picker/browser-view.js:28
 #: assets/src/point-picker/projection/index.js:7
 msgid "Choose a pickup point"
 msgstr "Выберите пункт выдачи"
 
-#: assets/src/point-picker/browser-view.js:30
+#: assets/src/point-picker/browser-view.js:29
 #: assets/src/point-picker/projection/index.js:8
 msgid "Search and filter pickup points"
 msgstr "Поиск и фильтрация пунктов выдачи"
 
-#: assets/src/point-picker/browser-view.js:31
+#: assets/src/point-picker/browser-view.js:30
 #: assets/src/point-picker/projection/index.js:9
 msgid "Search pickup points"
 msgstr "Найти пункт выдачи"
 
-#: assets/src/point-picker/browser-view.js:32
+#: assets/src/point-picker/browser-view.js:31
 #: assets/src/point-picker/projection/index.js:10
 msgid "Pickup point filters"
 msgstr "Фильтры пунктов выдачи"
 
-#: assets/src/point-picker/browser-view.js:228
+#: assets/src/point-picker/browser-view.js:226
 #: assets/src/point-picker/projection/index.js:118
 msgid "Close"
 msgstr "Закрыть"
@@ -1227,7 +1227,7 @@ msgstr[1] "Ориентировочный срок доставки: %d дня"
 msgstr[2] "Ориентировочный срок доставки: %d дней"
 msgstr[3] "Ориентировочный срок доставки: %d дня"
 
-#: assets/src/point-picker/browser-view.js:36
+#: assets/src/point-picker/browser-view.js:35
 #: assets/src/point-picker/projection/index.js:14
 #: assets/src/point-picker/render/index.js:39
 msgid "Pickup points"
@@ -2091,7 +2091,7 @@ msgid "Shipping item"
 msgstr "Позиция доставки"
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:369
-#: assets/src/point-picker/browser-view.js:23
+#: assets/src/point-picker/browser-view.js:22
 msgid "Retry"
 msgstr "Повторить"
 
@@ -3490,16 +3490,12 @@ msgstr "Стоимость и срок доставки обновляются."
 msgid "Delivery price and time is unavailable."
 msgstr "Стоимость и срок доставки недоступны."
 
-#: assets/src/point-picker/browser-view.js:22
-msgid "We could not determine your location, so pickup points near Moscow are shown. Try again to use your location."
-msgstr "Не удалось определить ваше местоположение, поэтому показаны ПВЗ рядом с Москвой. Повторите попытку, чтобы использовать своё местоположение."
-
-#: assets/src/point-picker/browser-view.js:33
+#: assets/src/point-picker/browser-view.js:32
 #: assets/src/point-picker/projection/index.js:11
 msgid "Clear search and filters"
 msgstr "Сбросить поиск и фильтры"
 
-#: assets/src/point-picker/browser-view.js:34
+#: assets/src/point-picker/browser-view.js:33
 #: assets/src/point-picker/projection/index.js:12
 msgid "Clear pickup point search and filters"
 msgstr "Сбросить поиск и фильтры пунктов выдачи"
