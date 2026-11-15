@@ -9,6 +9,7 @@ use LogicException;
 use Throwable;
 use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
 use Yandex\Delivery\WooCommerce\Checkout\Package\Identity\PackageIdentityFactory;
+use Yandex\Delivery\WooCommerce\Checkout\Package\Input\IncompleteCheckoutAddress;
 use Yandex\Delivery\WooCommerce\Checkout\Point\Endpoint\PickupGroupSearchIdentity;
 use Yandex\Delivery\WooCommerce\Checkout\Point\Endpoint\PickupPointPublicView;
 use Yandex\Delivery\WooCommerce\Checkout\Security\CheckoutSessionGuard;
@@ -1299,7 +1300,7 @@ final class CheckoutModule implements FeatureModule
 
     private function report(string $code, string $operation, Throwable $failure): void
     {
-        if (null === $this->logger) {
+        if (null === $this->logger || $failure instanceof IncompleteCheckoutAddress) {
             return;
         }
         try {

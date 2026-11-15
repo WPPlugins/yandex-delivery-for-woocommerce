@@ -5,7 +5,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 7.3.0
 WC tested up to: 11.2.2
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,13 @@ This plugin is distributed under the GNU General Public License, version 2 or, a
 See LICENSE for the complete terms. Yandex Delivery and Yandex Maps services are subject to their separate terms.
 
 == Changelog ==
+
+= 1.0.7 =
+
+* Fix preparation and opening of shipping labels and waybills from the order screen.
+* Show the carrier tracking number and tracking link in order administration, including tracking details received later.
+* Add a configurable WooCommerce tracking email with Russian and English templates, order details and duplicate-send protection, without creating customer notes.
+* Treat an incomplete checkout address as an expected state and avoid duplicate error logs while preserving diagnostics for real failures.
 
 = 1.0.6 =
 

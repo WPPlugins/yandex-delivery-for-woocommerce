@@ -20,6 +20,7 @@ import {
   merchantShipmentUpdatedMessage,
 } from './messages.js';
 import { bindPlaceEditor, placePlanPayload } from './place-editor.js';
+import { bindTrackingCopy } from './tracking-copy.js';
 import '../../point-picker/browser-view.css';
 import './merchant.css';
 
@@ -89,7 +90,7 @@ const safeJson = async (response) => {
   return body;
 };
 
-const ajax = (config, operation, payload, fetchImpl) => {
+const ajax = (config, operation, payload, fetchImpl, signal) => {
   const action = ACTIONS[operation];
   if (!action) throw new TypeError('Unknown merchant action.');
   const body = new URLSearchParams();
@@ -100,6 +101,7 @@ const ajax = (config, operation, payload, fetchImpl) => {
   });
   return fetchImpl(config.ajaxUrl.href, {
     method: 'POST',
+    signal,
     credentials: 'same-origin',
     headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'X-WP-Nonce': config.restNonce },
     body: body.toString(),
@@ -318,7 +320,7 @@ const renderFailure = (root, error) => {
     renderResult(root, 'manual-action', merchantFailureMessage(code));
     return;
   }
-  if (['claim_conflict', 'persistence_failure', 'provider_failure', 'document_request_failed'].includes(code)) {
+  if (['claim_conflict', 'persistence_failure', 'provider_failure', 'document_request_failed', 'document_wait_timeout'].includes(code)) {
     renderResult(root, 'recoverable', merchantFailureMessage(code));
     return;
   }
@@ -357,6 +359,51 @@ const renderDocumentActions = (container, response, config) => {
   container.insertAdjacentElement('afterend', actions);
 };
 
+const prepareDocument = async (root, config, payload, fetchImpl, lifetimeSignal) => {
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  lifetimeSignal.addEventListener('abort', cancel, { once: true });
+  const timeout = setTimeout(cancel, 60000);
+  const assertActive = () => {
+    if (controller.signal.aborted || !root.isConnected) throw new MerchantRequestError('document_wait_timeout');
+  };
+  try {
+    let response = await ajax(config, 'document', payload, fetchImpl, controller.signal);
+    assertActive();
+    while (response.status === 'queued') {
+      renderResult(root, 'pending', merchantOperationMessage('document', 'queued'));
+      await new Promise((resolve, reject) => {
+        const abort = () => {
+          clearTimeout(timer);
+          reject(new MerchantRequestError('document_wait_timeout'));
+        };
+        const timer = setTimeout(() => {
+          controller.signal.removeEventListener('abort', abort);
+          resolve();
+        }, 1000);
+        controller.signal.addEventListener('abort', abort, { once: true });
+      });
+      assertActive();
+      response = await ajax(config, 'document', {
+        operation: 'status',
+        document_operation: payload.operation,
+        shipment_key: payload.shipment_key,
+      }, fetchImpl, controller.signal);
+      assertActive();
+    }
+    if (response.status !== 'completed' || !nonBlank(response.job_id)) {
+      throw new MerchantRequestError('document_failed');
+    }
+    return response;
+  } catch (error) {
+    if (controller.signal.aborted) throw new MerchantRequestError('document_wait_timeout');
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+    lifetimeSignal.removeEventListener('abort', cancel);
+  }
+};
+
 const bindShipmentActions = (root, config, fetchImpl, confirmImpl) => {
   root.querySelectorAll('[data-ydwc-shipment-action]').forEach((button) => {
     button.addEventListener('click', async () => {
@@ -385,10 +432,11 @@ const bindShipmentActions = (root, config, fetchImpl, confirmImpl) => {
   });
 };
 
-const bindOperations = (root, config, fetchImpl, confirmImpl) => {
+const bindOperations = (root, config, fetchImpl, confirmImpl, lifetimeSignal) => {
   root.querySelectorAll('[data-ydwc-merchant-operation]').forEach((container) => {
     const execute = async (event) => {
       event.preventDefault();
+      if (lifetimeSignal.aborted || root.getAttribute('aria-busy') === 'true') return;
       const operation = container.dataset.ydwcMerchantOperation;
       if (!['warehouse', 'courier', 'document', 'places'].includes(operation)) return;
       const submit = container.querySelector('[data-ydwc-submit], [type="submit"]');
@@ -410,7 +458,11 @@ const bindOperations = (root, config, fetchImpl, confirmImpl) => {
       renderResult(root, 'pending', merchantPendingMessage());
       let accepted = false;
       try {
-        const response = await ajax(config, operation, payload, fetchImpl);
+        if (operation === 'document') container.parentElement?.querySelector('[data-ydwc-document-actions]')?.remove();
+        const response = operation === 'document'
+          ? await prepareDocument(root, config, payload, fetchImpl, lifetimeSignal)
+          : await ajax(config, operation, payload, fetchImpl);
+        if (lifetimeSignal.aborted || !root.isConnected) return;
         if (operation === 'courier' && response.status === 'options') {
           applyCourierOptions(container, response);
         }
@@ -443,11 +495,13 @@ const bindOperations = (root, config, fetchImpl, confirmImpl) => {
         }
         accepted = true;
       } catch (error) {
-        renderFailure(root, error);
+        if (!lifetimeSignal.aborted && root.isConnected) renderFailure(root, error);
       } finally {
         setBusy(root, false);
-        if (accepted && operation === 'warehouse') focusResult(root);
-        else if (submit?.isConnected) submit.focus();
+        if (!lifetimeSignal.aborted && root.isConnected) {
+          if (accepted && ['warehouse', 'document'].includes(operation)) focusResult(root);
+          else if (submit?.isConnected) submit.focus();
+        }
       }
     };
     if (container.tagName === 'FORM') container.addEventListener('submit', execute);
@@ -559,13 +613,15 @@ export const mountMerchant = (rawConfig = window.YandexDeliveryMerchant, {
   if (mounted.has(documentRef)) return mounted.get(documentRef);
   const pickers = [];
   const placeEditors = [];
+  const documentLifetime = new AbortController();
+  bindTrackingCopy(documentRef, documentLifetime.signal);
   documentRef.querySelectorAll('[data-ydwc-place-editor]').forEach((editor) => {
     placeEditors.push(bindPlaceEditor(editor));
   });
   documentRef.querySelectorAll('[data-ydwc-merchant-panel]').forEach((root) => {
     bindPickupWarehouseSelection(root);
     bindShipmentActions(root, config, fetchImpl, confirmImpl);
-    bindOperations(root, config, fetchImpl, confirmImpl);
+    bindOperations(root, config, fetchImpl, confirmImpl, documentLifetime.signal);
   });
   documentRef.querySelectorAll('[data-ydwc-merchant-dropoff]').forEach((root) => {
     const picker = mountDropoff(root, config, fetchImpl, storage);
@@ -573,6 +629,7 @@ export const mountMerchant = (rawConfig = window.YandexDeliveryMerchant, {
   });
   const api = Object.freeze({
     unmount: () => {
+      documentLifetime.abort();
       placeEditors.splice(0).forEach((editor) => editor.destroy());
       pickers.splice(0).forEach((picker) => picker.destroy());
     },

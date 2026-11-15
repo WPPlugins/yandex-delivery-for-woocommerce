@@ -25,6 +25,8 @@ final class ShipmentStatusPollingAttempt
     /** @var string|null */
     private $trackingNumber;
 
+    private ?string $trackingUrl;
+
     /** @var string|null */
     private $terminalOutcome;
 
@@ -61,12 +63,19 @@ final class ShipmentStatusPollingAttempt
         ?DateTimeImmutable $retryAt = null,
         ?DateTimeImmutable $nextPollAt = null,
         int $rowVersion = 1,
-        array $providerStatusHistory = []
+        array $providerStatusHistory = [],
+        ?string $trackingUrl = null
     ) {
         if ($maxRetries < 0 || $retryCount < 0 || $rowVersion < 1) {
             throw new InvalidArgumentException('Retry counts cannot be negative.');
         }
 
+        // Before tracking details were separated, this field contained sharing_url.
+        if (null !== $trackingNumber && 1 === preg_match('~^https?://~i', $trackingNumber)) {
+            $trackingUrl = $trackingUrl ?? $trackingNumber;
+            $trackingNumber = null;
+        }
+        $this->trackingUrl = $trackingUrl;
         $this->shipmentKey          = $shipmentKey;
         $this->orderId              = $orderId;
         $this->maxRetries           = $maxRetries;
@@ -93,6 +102,11 @@ final class ShipmentStatusPollingAttempt
     public function getTrackingNumber(): ?string
     {
         return $this->trackingNumber;
+    }
+
+    public function getTrackingUrl(): ?string
+    {
+        return $this->trackingUrl;
     }
 
     public function getTerminalOutcome(): ?string
@@ -170,6 +184,7 @@ final class ShipmentStatusPollingAttempt
     public function apply(ShipmentStatusData $data): self
     {
         $tracking = $data->getTrackingNumber();
+        $url = $data->getTrackingUrl();
         $outcome  = $data->getTerminalOutcome();
 
         return new self(
@@ -184,6 +199,7 @@ final class ShipmentStatusPollingAttempt
             $this->nextPollAt,
             $this->rowVersion,
             ProviderStatus::mergeLists($this->providerStatusHistory, $data->getTypedProviderStatusHistory()),
+            null === $url || '' === $url ? $this->trackingUrl : $url,
         );
     }
 
@@ -212,6 +228,7 @@ final class ShipmentStatusPollingAttempt
             null,
             $this->rowVersion,
             $this->providerStatusHistory,
+            $this->trackingUrl,
         );
     }
 
@@ -229,6 +246,7 @@ final class ShipmentStatusPollingAttempt
             $at,
             $this->rowVersion,
             $this->providerStatusHistory,
+            $this->trackingUrl,
         );
     }
 
@@ -247,6 +265,7 @@ final class ShipmentStatusPollingAttempt
             $at,
             $this->rowVersion,
             $this->providerStatusHistory,
+            $this->trackingUrl,
         );
     }
 
@@ -264,6 +283,7 @@ final class ShipmentStatusPollingAttempt
             null,
             $this->rowVersion,
             $this->providerStatusHistory,
+            $this->trackingUrl,
         );
     }
 }

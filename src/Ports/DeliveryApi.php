@@ -13,6 +13,7 @@ use Yandex\Delivery\WooCommerce\Domain\Dto\Offer;
 use Yandex\Delivery\WooCommerce\Domain\Dto\QuoteRequest;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ReconciliationResult;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ShipmentStatus;
+use Yandex\Delivery\WooCommerce\Domain\Dto\ShipmentTrackingInfo;
 
 /**
  * Core contract implemented by the Yandex Delivery transport adapter.
@@ -27,7 +28,7 @@ interface DeliveryApi
 
     public function getRequestHistory(string $requestId): ShipmentStatus;
 
-    public function getRequestInfo(string $requestId): ?string;
+    public function getRequestInfo(string $requestId): ShipmentTrackingInfo;
 
     public function cancelRequest(string $requestId): CancellationAccepted;
 

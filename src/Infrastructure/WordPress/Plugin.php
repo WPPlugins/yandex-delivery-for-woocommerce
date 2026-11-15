@@ -7,6 +7,7 @@ namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress;
 use Throwable;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Composition\Checkout\CheckoutSessionRequestLock;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\InitialSchemaInstaller;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\SchemaVersion;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\DeliveryProfile\WordPressDeliveryProfileMigration;
 use Yandex\Delivery\WooCommerce\Module\Bootstrap\WordPressFeatureBootstrap;
 
@@ -108,6 +109,19 @@ final class Plugin
             AdminNotice::register(self::buildErrorMessage($result));
 
             return;
+        }
+
+        // WordPress updates do not run the activation hook.
+        if (1 === (int) get_option(SchemaVersion::OPTION_NAME, 0)) {
+            try {
+                self::installSchema();
+            } catch (Throwable $exception) {
+                AdminNotice::register(__(
+                    'Yandex Delivery database update failed. Retry the update before using delivery operations.',
+                    'yandex-delivery-for-woocommerce',
+                ));
+                return;
+            }
         }
 
         (new CheckoutSessionRequestLock())->register();

@@ -46,6 +46,7 @@ use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\ActionScheduler\Shipmen
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Composition\Merchant\Runtime\MerchantRuntimeBundle;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Composition\Merchant\Runtime\MerchantOrderPanel;
 use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Shipment\Handoff\ShipmentInputRuntime;
+use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Email\ShipmentTrackingNotifications;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\Shipment\Execution\ShipmentExecutionRuntime;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\Shipment\Execution\ShipmentExecutionRuntimeResult;
 use Yandex\Delivery\WooCommerce\Ports\DeliveryApiErrorException;
@@ -132,6 +133,7 @@ final class MerchantRegistrar
         if (null !== $this->orderPaymentSave) {
             $this->orderPaymentSave->register();
         }
+        $this->shipmentStatuses->registerNotifications();
 
         add_action('woocommerce_order_status_changed', [ $this, 'onOrderStatusChanged' ], 10, 4);
         add_action('woocommerce_payment_complete', [ $this, 'onPaymentComplete' ], 10, 1);
@@ -628,7 +630,10 @@ final class MerchantRegistrar
         }
         try {
             $operation = $this->requiredString($request, 'operation');
-            if (! in_array($operation, [ 'request_labels', 'request_handover_act' ], true)) {
+            $documentOperation = 'status' === $operation
+                ? $this->requiredString($request, 'document_operation')
+                : $operation;
+            if (! in_array($documentOperation, [ 'request_labels', 'request_handover_act' ], true)) {
                 $this->failure('invalid_request', 400);
                 return;
             }
@@ -643,8 +648,8 @@ final class MerchantRegistrar
                 return;
             }
             $requestId = $shipment->getRequestId();
-            $jobId = $this->documentJobId($key, $operation, $requestId);
-            $document = 'request_labels' === $operation
+            $jobId = $this->documentJobId($key, $documentOperation, $requestId);
+            $document = 'request_labels' === $documentOperation
                 ? DocumentRequestV1::labels(
                     $key->getSiteId(),
                     $jobId,
@@ -655,7 +660,9 @@ final class MerchantRegistrar
                     $jobId,
                     new HandoverActRequest([ $requestId ]),
                 );
-            $result = $this->documents->request($document);
+            $result = 'status' === $operation
+                ? $this->documents->status($jobId)
+                : $this->documents->request($document);
             $data = $this->documentResult($result);
             if ('failed' === $result->getStatus()) {
                 $this->failure('document_failed', 409, $data);
@@ -754,6 +761,10 @@ final class MerchantRegistrar
 
     public function runOneOffWorker(string $taskName, string $entityKey, string $correlationId): void
     {
+        if (ShipmentTrackingNotifications::TASK_NAME === $taskName) {
+            $this->shipmentStatuses->runTrackingNotification($entityKey, $correlationId);
+            return;
+        }
         if (ActionSchedulerShipmentCreateEnqueuer::CREATE_TASK === $taskName) {
             $result = $this->shipmentExecution->create($entityKey, $correlationId);
             if (ShipmentExecutionRuntimeResult::COMPLETED === $result->getStatus()) {

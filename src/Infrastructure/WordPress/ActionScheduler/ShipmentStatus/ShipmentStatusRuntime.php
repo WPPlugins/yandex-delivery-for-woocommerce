@@ -6,6 +6,7 @@ namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress\ActionScheduler\S
 
 use DateTimeImmutable;
 use Throwable;
+use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Email\ShipmentTrackingNotifications;
 use Yandex\Delivery\WooCommerce\Application\Shipment\Runtime\ShipmentRuntimeConfiguration;
 use Yandex\Delivery\WooCommerce\Application\Shipment\Status\OrderStatusApplier;
 use Yandex\Delivery\WooCommerce\Application\Shipment\Status\PollShipmentStatus;
@@ -48,6 +49,8 @@ final class ShipmentStatusRuntime
     /** @var ErrorLogger|null */
     private $logger;
 
+    private ?ShipmentTrackingNotifications $trackingNotifications;
+
     public function __construct(
         ShipmentStatusPollingStore $store,
         ShipmentHistoryGateway $history,
@@ -56,13 +59,15 @@ final class ShipmentStatusRuntime
         ShipmentRuntimeConfiguration $configuration,
         Scheduler $scheduler,
         ?string $recoverySiteId = null,
-        ?ErrorLogger $logger = null
+        ?ErrorLogger $logger = null,
+        ?ShipmentTrackingNotifications $trackingNotifications = null
     ) {
         $this->store      = $store;
         $this->scheduler  = $scheduler;
         $this->maxRetries = $configuration->maxRetries();
         $this->recoverySiteId = null === $recoverySiteId || '' === trim($recoverySiteId) ? null : $recoverySiteId;
         $this->logger = $logger;
+        $this->trackingNotifications = $trackingNotifications;
         $this->poller     = new PollShipmentStatus(
             $store,
             $history,
@@ -71,7 +76,22 @@ final class ShipmentStatusRuntime
             $this->orderApplier($orders, $configuration),
             $configuration->regularPollingIntervalSeconds(),
             $configuration->retryBaseDelaySeconds(),
+            null === $trackingNotifications ? null : [ $trackingNotifications, 'queue' ],
         );
+    }
+
+    public function registerNotifications(): void
+    {
+        if (null !== $this->trackingNotifications) {
+            $this->trackingNotifications->register();
+        }
+    }
+
+    public function runTrackingNotification(string $shipmentKey, string $siteId): void
+    {
+        if (null !== $this->trackingNotifications) {
+            $this->trackingNotifications->run(ShipmentTrackingNotifications::TASK_NAME, $shipmentKey, $siteId);
+        }
     }
 
     /** Creates the durable polling cursor before scheduling the first poll. */

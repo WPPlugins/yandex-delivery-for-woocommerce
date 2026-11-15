@@ -7,6 +7,7 @@ const FAILURE_MESSAGES = Object.freeze({
   persistence_failure: () => __('The change could not be saved. The previous saved result was kept. Refresh the order before another action.', 'yandex-delivery-for-woocommerce'),
   provider_failure: () => __('Yandex Delivery could not complete the action. The last saved delivery state was kept. Refresh the order before trying again.', 'yandex-delivery-for-woocommerce'),
   document_request_failed: () => __('The document could not be requested. The shipment state was kept. Refresh the order and try again.', 'yandex-delivery-for-woocommerce'),
+  document_wait_timeout: () => __('The document is still being prepared. Wait a moment and request it again.', 'yandex-delivery-for-woocommerce'),
   courier_no_options: () => __('No courier pickup slots are currently available for this warehouse.', 'yandex-delivery-for-woocommerce'),
   courier_request_failed: () => __('Courier pickup could not be updated. Refresh the order before trying again.', 'yandex-delivery-for-woocommerce'),
   courier_slot_unavailable: () => __('The selected pickup slot is no longer available. Load the current slots and choose again.', 'yandex-delivery-for-woocommerce'),

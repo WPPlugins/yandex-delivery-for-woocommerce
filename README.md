@@ -1,6 +1,6 @@
 # Yandex Delivery for WooCommerce
 
-Яндекс Доставка для интернет-магазинов на WooCommerce. Версия **1.0.6**.
+Яндекс Доставка для интернет-магазинов на WooCommerce. Версия **1.0.7**.
 Издатель: **Yandex Logistics**.
 
 ## Возможности

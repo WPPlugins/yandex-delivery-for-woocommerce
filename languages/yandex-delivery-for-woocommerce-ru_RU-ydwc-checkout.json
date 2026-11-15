@@ -151,6 +151,9 @@
             "Continue": [
                 "Продолжить"
             ],
+            "Copy the selected tracking number manually.": [
+                "Скопируйте выделенный трек-номер вручную."
+            ],
             "Country code": [
                 "Код страны"
             ],
@@ -514,6 +517,9 @@
             "The document could not be requested. The shipment state was kept. Refresh the order and try again.": [
                 "Не удалось запросить документ. Состояние отправления не изменилось. Обновите заказ и повторите попытку."
             ],
+            "The document is still being prepared. Wait a moment and request it again.": [
+                "Документ ещё готовится. Подождите немного и запросите его снова."
+            ],
             "The merchant warehouse is configured.": [
                 "Склад магазина настроен."
             ],
@@ -558,6 +564,9 @@
             ],
             "This courier pickup action is no longer available. Reload the current local history.": [
                 "Это действие с вызовом курьера больше недоступно. Обновите локальную историю."
+            ],
+            "Tracking number copied.": [
+                "Трек-номер скопирован."
             ],
             "Tverskaya": [
                 "Тверская"

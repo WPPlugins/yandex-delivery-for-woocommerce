@@ -14,6 +14,7 @@ use Yandex\Delivery\WooCommerce\Domain\Dto\Offer;
 use Yandex\Delivery\WooCommerce\Domain\Dto\QuoteRequest;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ReconciliationResult;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ShipmentStatus;
+use Yandex\Delivery\WooCommerce\Domain\Dto\ShipmentTrackingInfo;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Logging\WooCommerceErrorLogger;
 use Yandex\Delivery\WooCommerce\Ports\Clock;
 use Yandex\Delivery\WooCommerce\Ports\DeliveryApi;
@@ -129,13 +130,13 @@ final class WpHttpYandexClient implements DeliveryApi
         );
     }
 
-    public function getRequestInfo(string $requestId): ?string
+    public function getRequestInfo(string $requestId): ShipmentTrackingInfo
     {
         $wireEndpoint = self::queryEndpoint(
             self::ENDPOINT_INFO,
             'request_id',
             self::requiredId($requestId, self::ENDPOINT_INFO, 'info'),
-        ) . '&slim=true';
+        );
         $requestId    = '';
 
         return $this->mapper->requestInfo(

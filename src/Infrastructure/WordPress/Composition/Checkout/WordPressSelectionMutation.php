@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use Yandex\Delivery\WooCommerce\Application\Selection\PickupGroupPaymentPolicy;
 use Yandex\Delivery\WooCommerce\Application\Selection\PickupGroupSelectionUseCase;
 use Yandex\Delivery\WooCommerce\Application\Selection\SelectionException;
+use Yandex\Delivery\WooCommerce\Checkout\Package\Input\IncompleteCheckoutAddress;
 use Yandex\Delivery\WooCommerce\Checkout\Point\Endpoint\PickupPointController;
 use Yandex\Delivery\WooCommerce\Checkout\Point\Endpoint\PickupPointRestRoute;
 use Yandex\Delivery\WooCommerce\Checkout\Point\Endpoint\PickupPointPublicView;
@@ -309,12 +310,8 @@ final class WordPressSelectionMutation implements CheckoutRuntimeContext
      */
     public function prepareShippingPackage(array $package, int $instanceId): array
     {
-        try {
-            return $this->runtime()->prepareShippingPackage($package, $instanceId);
-        } catch (\Throwable $exception) {
-            $this->report('checkout.quote_preparation_failed', 'quote_preparation', $exception);
-            throw $exception;
-        }
+        // CheckoutModule owns the fallback and records a preparation failure once.
+        return $this->runtime()->prepareShippingPackage($package, $instanceId);
     }
 
     /** Changes Woo's shipping cache key when customer payment context changes. */
@@ -910,7 +907,7 @@ final class WordPressSelectionMutation implements CheckoutRuntimeContext
     /** @param array<string, bool|int|string> $context */
     private function report(string $code, string $operation, \Throwable $failure, array $context = []): void
     {
-        if (null === $this->logger) {
+        if (null === $this->logger || $failure instanceof IncompleteCheckoutAddress) {
             return;
         }
         try {

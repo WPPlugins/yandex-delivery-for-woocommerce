@@ -89,8 +89,8 @@ abstract class AbstractWpHttpShipmentStatusGateway
     protected function fetchInfo(string $requestId): ShipmentStatusData
     {
         try {
-            $tracking = trim((string) $this->client->getRequestInfo($requestId));
-            return new ShipmentStatusData('' === $tracking ? null : $tracking, null);
+            $tracking = $this->client->getRequestInfo($requestId);
+            return new ShipmentStatusData($tracking->getNumber(), null, null, [], $tracking->getUrl());
         } catch (Throwable $exception) {
             $this->report('shipment_status.info_unavailable', 'info', $exception);
             throw new RuntimeException('Shipment status feed is unavailable.');

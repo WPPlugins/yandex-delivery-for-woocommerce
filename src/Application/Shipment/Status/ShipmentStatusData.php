@@ -17,6 +17,8 @@ final class ShipmentStatusData
     /** @var string|null */
     private $trackingNumber;
 
+    private ?string $trackingUrl;
+
     /** @var string|null */
     private $terminalOutcome;
 
@@ -31,9 +33,11 @@ final class ShipmentStatusData
         ?string $trackingNumber,
         ?string $terminalOutcome,
         ?bool $terminal = null,
-        array $providerStatusHistory = []
+        array $providerStatusHistory = [],
+        ?string $trackingUrl = null
     ) {
         $this->trackingNumber        = $trackingNumber;
+        $this->trackingUrl           = $trackingUrl;
         $this->terminalOutcome       = $terminalOutcome;
         $this->terminal              = $terminal ?? (null !== $terminalOutcome && '' !== $terminalOutcome);
         $this->providerStatusHistory = ProviderStatus::normalizeList($providerStatusHistory);
@@ -42,6 +46,11 @@ final class ShipmentStatusData
     public function getTrackingNumber(): ?string
     {
         return $this->trackingNumber;
+    }
+
+    public function getTrackingUrl(): ?string
+    {
+        return $this->trackingUrl;
     }
 
     public function getTerminalOutcome(): ?string

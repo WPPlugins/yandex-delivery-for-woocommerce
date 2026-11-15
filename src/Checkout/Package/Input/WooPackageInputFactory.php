@@ -37,6 +37,9 @@ final class WooPackageInputFactory
     public function create(array $package, PackageScope $scope): CheckoutPackageInput
     {
         $destination = $package['destination'] ?? null;
+        if (null === $destination) {
+            throw new IncompleteCheckoutAddress('The checkout destination address is unavailable.');
+        }
         if (! is_array($destination)) {
             throw new InvalidArgumentException('The checkout destination address is unavailable.');
         }

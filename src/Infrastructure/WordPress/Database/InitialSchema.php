@@ -175,6 +175,7 @@ final class InitialSchema
 				order_id bigint(20) unsigned NOT NULL,
 				shipping_item_id bigint(20) unsigned NOT NULL,
 				tracking varchar(191) NULL,
+				tracking_url text NULL,
 				status_history_json longtext NOT NULL,
 				terminal_outcome varchar(32) NULL,
 				terminal tinyint(1) NOT NULL DEFAULT 0,

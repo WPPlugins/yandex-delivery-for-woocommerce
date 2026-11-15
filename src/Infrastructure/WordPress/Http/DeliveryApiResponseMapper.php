@@ -13,6 +13,7 @@ use Yandex\Delivery\WooCommerce\Domain\Dto\DeliveryQuote;
 use Yandex\Delivery\WooCommerce\Domain\Dto\Offer;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ReconciliationResult;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ShipmentStatus;
+use Yandex\Delivery\WooCommerce\Domain\Dto\ShipmentTrackingInfo;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\Quote\QuoteResponseMapper;
 use Yandex\Delivery\WooCommerce\Ports\ErrorLogger;
 
@@ -235,24 +236,23 @@ final class DeliveryApiResponseMapper
     }
 
     /** @param array<string, mixed> $payload */
-    public function requestInfo(array $payload, string $endpoint): ?string
+    public function requestInfo(array $payload, string $endpoint): ShipmentTrackingInfo
     {
-        $url = $payload['sharing_url'] ?? null;
-        if (null === $url && isset($payload['request']) && is_array($payload['request'])) {
-            $url = $payload['request']['sharing_url'] ?? null;
+        $nested = isset($payload['request']) && is_array($payload['request']) ? $payload['request'] : [];
+        $number = $payload['courier_order_id'] ?? $nested['courier_order_id'] ?? null;
+        $url = $payload['sharing_url'] ?? $nested['sharing_url'] ?? null;
+        foreach ([$number, $url] as $value) {
+            if (null !== $value && (! is_string($value) || '' === trim($value))) {
+                $payload = [];
+                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The mapper returns a typed API exception, not an HTML response.
+                throw DeliveryApiErrorMapper::transport($endpoint, 'invalid_request_info');
+            }
         }
 
-        if (null === $url) {
-            return null;
-        }
-
-        if (! is_string($url) || '' === trim($url)) {
-            $payload = [];
-            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The mapper returns a typed API exception, not an HTML response.
-            throw DeliveryApiErrorMapper::transport($endpoint, 'invalid_request_info');
-        }
-
-        return $url;
+        return new ShipmentTrackingInfo(
+            null === $number ? null : trim($number),
+            null === $url ? null : trim($url),
+        );
     }
 
     /** @param array<string, mixed> $payload */

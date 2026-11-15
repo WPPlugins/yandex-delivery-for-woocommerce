@@ -6,7 +6,7 @@ namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database;
 
 use RuntimeException;
 
-/** Installs the only supported pre-1.0 storage shape on a clean site. */
+/** Installs storage and applies supported additive schema updates. */
 final class InitialSchemaInstaller
 {
     /** @var InitialSchema */
@@ -45,6 +45,12 @@ final class InitialSchemaInstaller
         }
         $version = (int) $storedVersion;
         if (SchemaVersion::CURRENT === $version) {
+            return;
+        }
+        if (1 === $version) {
+            // dbDelta adds the tracking URL column without rebuilding or clearing existing rows.
+            $this->initialSchema->install();
+            $this->storeVersion(SchemaVersion::CURRENT);
             return;
         }
         throw new RuntimeException('The installed Yandex Delivery schema version is unsupported.');

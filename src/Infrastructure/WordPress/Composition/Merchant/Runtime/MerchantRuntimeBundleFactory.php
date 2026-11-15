@@ -25,6 +25,8 @@ use Yandex\Delivery\WooCommerce\Application\Shipment\Concurrency\ShipmentLock;
 use Yandex\Delivery\WooCommerce\Checkout\Policy\PaymentMethodMapping;
 use Yandex\Delivery\WooCommerce\Admin\Settings\SettingsSchema;
 use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Shipping\CheckoutInstanceSettingsReader;
+use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Email\ShipmentTrackingNotifications;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Concurrency\WpAdvisoryLock;
 use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Shipment\Handoff\OrderPaymentSaveHandler;
 use Yandex\Delivery\WooCommerce\Domain\Policy\PaymentDecision;
 use Yandex\Delivery\WooCommerce\Application\Shipment\PlacePlan\MerchantPlacePlanRuntime;
@@ -148,6 +150,7 @@ final class MerchantRuntimeBundleFactory
             $scheduler,
             $siteId,
             $logger,
+            new ShipmentTrackingNotifications($statusStore, $scheduler, new WpAdvisoryLock(), $siteId, $logger),
         );
         $cancellationStore      = new WpdbShipmentCancellationStore($wpdb, $tables);
         $canceller              = new CancelShipment(

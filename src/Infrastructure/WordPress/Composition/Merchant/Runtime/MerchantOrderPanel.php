@@ -352,20 +352,16 @@ final class MerchantOrderPanel
             if (null === $row['status']) {
                 continue;
             }
-            $value = trim((string) $row['status']->getTrackingNumber());
-            $url = $this->safeUrl($value);
-            if (null !== $url) {
-                $label = 1 === count($rows)
+            $label = 1 === count($rows)
                     ? __('Track shipment', 'yandex-delivery-for-woocommerce')
                     : sprintf(
                         /* translators: %d: shipment position. */
                         __('Track shipment %d', 'yandex-delivery-for-woocommerce'),
                         $index + 1,
                     );
-                $links[] = '<a href="' . $this->escape($url) . '" target="_blank" rel="noopener noreferrer">'
-                    . $this->escape($label) . '</a>';
-            } elseif ($this->isSafeTrackingNumber($value)) {
-                $links[] = $this->escape($value);
+            $details = $this->trackingDetails($row['status'], $label);
+            if ('' !== $details) {
+                $links[] = $details;
             }
         }
         if ([] === $links) {
@@ -633,20 +629,9 @@ final class MerchantOrderPanel
             ) . '</strong> ';
             $html  .= $this->escape($this->labels->providerStatus($latest)) . '</p>';
         }
-        $trackingValue = trim((string) $status->getTrackingNumber());
-        $tracking      = $this->safeUrl($trackingValue);
-        if (null !== $tracking) {
-            $html .= '<p><a href="' . $this->escape($tracking) . '" target="_blank"';
-            $html .= ' rel="noopener noreferrer">';
-            $html .= esc_html__('Track shipment', 'yandex-delivery-for-woocommerce') . '</a></p>';
-        } elseif ($this->isSafeTrackingNumber($trackingValue)) {
-            $html .= '<p>' . $this->escape(
-                sprintf(
-                    /* translators: %s: shipment tracking number. */
-                    __('Tracking number: %s', 'yandex-delivery-for-woocommerce'),
-                    $trackingValue,
-                ),
-            ) . '</p>';
+        $tracking = $this->trackingDetails($status, __('Track shipment', 'yandex-delivery-for-woocommerce'));
+        if ('' !== $tracking) {
+            $html .= '<p>' . $tracking . '</p>';
         }
         if ($hasFinalStatus) {
             $html .= '<p><strong>' . esc_html__(
@@ -983,6 +968,26 @@ final class MerchantOrderPanel
         $validScheme = is_string($scheme) && in_array(strtolower($scheme), [ 'http', 'https' ], true);
 
         return $validScheme && false !== filter_var($url, FILTER_VALIDATE_URL) ? $url : null;
+    }
+
+    private function trackingDetails(ShipmentStatusPollingAttempt $status, string $linkLabel): string
+    {
+        $parts = [];
+        $number = trim((string) $status->getTrackingNumber());
+        if ($this->isSafeTrackingNumber($number)) {
+            // The API returns the operator number without the recipient-facing LO- prefix.
+            $number = ctype_digit($number) ? 'LO-' . $number : $number;
+            $parts[] = '<span data-ydwc-tracking><span data-ydwc-tracking-number>'
+                . $this->escape($number) . '</span> <button type="button" class="button-link" data-ydwc-copy-tracking>'
+                . esc_html__('Copy tracking number', 'yandex-delivery-for-woocommerce')
+                . '</button> <span role="status" aria-live="polite" data-ydwc-copy-status></span></span>';
+        }
+        $url = $this->safeUrl($status->getTrackingUrl());
+        if (null !== $url) {
+            $parts[] = '<a href="' . $this->escape($url) . '" target="_blank" rel="noopener noreferrer">'
+                . $this->escape($linkLabel) . '</a>';
+        }
+        return implode(' · ', $parts);
     }
 
     private function isSafeTrackingNumber(string $value): bool

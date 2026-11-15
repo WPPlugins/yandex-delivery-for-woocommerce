@@ -36,6 +36,9 @@ final class PollShipmentStatus
     /** @var int */
     private $regularPollingIntervalSeconds;
 
+    /** @var callable|null Receives the previous and durably saved polling state. */
+    private $afterSave;
+
     public function __construct(
         ShipmentStatusPollingStore $store,
         ShipmentHistoryGateway $history,
@@ -43,7 +46,8 @@ final class PollShipmentStatus
         StatusPolicy $statusPolicy,
         OrderStatusApplier $orders,
         int $regularPollingIntervalSeconds,
-        int $baseRetryDelaySeconds = 60
+        int $baseRetryDelaySeconds = 60,
+        ?callable $afterSave = null
     ) {
         if ($regularPollingIntervalSeconds < 0) {
             throw new \InvalidArgumentException('Regular polling interval cannot be negative.');
@@ -55,6 +59,7 @@ final class PollShipmentStatus
         $this->orders                = $orders;
         $this->baseRetryDelaySeconds = $baseRetryDelaySeconds;
         $this->regularPollingIntervalSeconds = $regularPollingIntervalSeconds;
+        $this->afterSave = $afterSave;
     }
 
     public function execute(ShipmentStatusPollingAttempt $attempt, DateTimeImmutable $now): ShipmentStatusPollingAttempt
@@ -102,6 +107,9 @@ final class PollShipmentStatus
         }
 
         $this->store->save($updated);
+        if (null !== $this->afterSave) {
+            call_user_func($this->afterSave, $attempt, $updated);
+        }
 
         return $updated;
     }

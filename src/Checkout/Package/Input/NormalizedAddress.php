@@ -29,7 +29,7 @@ final class NormalizedAddress
         }
 
         if ('' === $fields['city']) {
-            throw new InvalidArgumentException('The checkout destination requires a city.');
+            throw new IncompleteCheckoutAddress('The checkout destination requires a city.');
         }
 
         return new self($fields);
@@ -75,6 +75,9 @@ final class NormalizedAddress
 
     public function assertDomesticRu(): void
     {
+        if ('' === $this->fields['country']) {
+            throw new IncompleteCheckoutAddress('The checkout destination requires a country.');
+        }
         if ('RU' !== strtoupper($this->fields['country'])) {
             throw new InvalidArgumentException('Yandex Delivery supports only destinations in Russia.');
         }

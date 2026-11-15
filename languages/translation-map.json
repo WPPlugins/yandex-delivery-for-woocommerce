@@ -11,6 +11,7 @@
   "assets/src/index.js": "assets/build/ydwc-i18n.js",
   "assets/src/merchant/runtime/index.js": "assets/build/ydwc-i18n.js",
   "assets/src/merchant/runtime/messages.js": "assets/build/ydwc-i18n.js",
+  "assets/src/merchant/runtime/tracking-copy.js": "assets/build/ydwc-i18n.js",
   "assets/src/point-picker/browser-view.js": "assets/build/ydwc-i18n.js",
   "assets/src/point-picker/core/errors.js": "assets/build/ydwc-i18n.js",
   "assets/src/point-picker/core/point-picker.js": "assets/build/ydwc-i18n.js",

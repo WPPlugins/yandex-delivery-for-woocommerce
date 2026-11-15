@@ -140,7 +140,7 @@ final class WpdbShipmentStatusPollingStore implements RecoverableShipmentStatusP
             $this->table,
             $values,
             $key + ['row_version' => $expectedVersion],
-            ['%s', '%s', '%d', '%d', '%d', '%s', '%s', '%s', '%s', '%d'],
+            ['%s', '%s', '%s', '%d', '%d', '%d', '%s', '%s', '%s', '%s', '%d'],
             ['%s', '%d', '%d', '%d'],
         );
     }
@@ -169,6 +169,7 @@ final class WpdbShipmentStatusPollingStore implements RecoverableShipmentStatusP
                 $current->getTypedProviderStatusHistory(),
                 $wanted->getTypedProviderStatusHistory(),
             ),
+            $this->firstValue($wanted->getTrackingUrl(), $current->getTrackingUrl()),
         );
     }
 
@@ -194,6 +195,7 @@ final class WpdbShipmentStatusPollingStore implements RecoverableShipmentStatusP
             $this->date($this->nullable($row, 'next_poll_at_utc')),
             isset($row['row_version']) ? (int) $row['row_version'] : 1,
             $this->decodeHistory($row),
+            $this->nullable($row, 'tracking_url'),
         );
     }
 
@@ -202,6 +204,7 @@ final class WpdbShipmentStatusPollingStore implements RecoverableShipmentStatusP
     {
         return [
             'tracking' => $attempt->getTrackingNumber(),
+            'tracking_url' => $attempt->getTrackingUrl(),
             'terminal_outcome' => $attempt->getTerminalOutcome(),
             'terminal' => $attempt->isTerminal() ? 1 : 0,
             'retry_count' => $attempt->getRetryCount(),

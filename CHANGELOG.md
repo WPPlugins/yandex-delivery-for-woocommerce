@@ -7,6 +7,14 @@
 - Raise the minimum supported WordPress version to 6.2; retain PHP 7.4+ and WooCommerce 7.3.0+.
 - Bind SQL table identifiers with WordPress 6.2 `%i` placeholders while retaining strict identifier validation.
 
+## 1.0.7 — 2026-11-15
+
+- Fix preparation and opening of shipping labels and waybills from the order screen.
+- Show the carrier tracking number and tracking link in order administration; preserve existing values and update them independently when tracking details arrive later.
+- Add a separate configurable WooCommerce tracking email with Russian and English HTML/plain-text templates and standard order details, without creating customer notes.
+- Queue tracking notifications with duplicate-send protection and bounded retries; support HPOS and legacy order storage without backfilling emails for old tracking numbers.
+- Treat an incomplete checkout address as an expected state and avoid duplicate error logs while preserving diagnostics for real failures.
+
 ## 1.0.6 — 2026-11-13
 
 - Prefer the delivery address from checkout over browser geolocation for the pickup-point map and initial delivery estimate.
