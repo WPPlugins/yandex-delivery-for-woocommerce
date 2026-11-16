@@ -4,7 +4,7 @@
     {
       "file": "admin.css",
       "entry": null,
-      "bytes": 26096
+      "bytes": 26094
     },
     {
       "file": "admin.js",
@@ -14,12 +14,12 @@
     {
       "file": "checkout.css",
       "entry": null,
-      "bytes": 19624
+      "bytes": 19618
     },
     {
       "file": "checkout.js",
       "entry": "assets/src/checkout/runtime/index.js",
-      "bytes": 71634
+      "bytes": 71681
     },
     {
       "file": "chunks/point-picker-EUX7SAQQ.js",
@@ -34,12 +34,12 @@
     {
       "file": "merchant.css",
       "entry": null,
-      "bytes": 29621
+      "bytes": 29611
     },
     {
       "file": "merchant.js",
       "entry": "assets/src/merchant/runtime/index.js",
-      "bytes": 89600
+      "bytes": 89641
     },
     {
       "file": "point-picker.js",

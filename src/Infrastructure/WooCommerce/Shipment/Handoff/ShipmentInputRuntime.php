@@ -60,13 +60,13 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
     /** @var WooItemMapper */ private $lineMapper;
     /** @var callable */ private $siteId;
     /** @var callable */ private $orderLoader;
-    /** @var callable */ private $identityGenerator;
+    /** @var callable|null */ private $identityGenerator;
     /** @var ShipmentPlacePlanResolver|null */ private $placePlans;
 
     /**
      * @param callable|null $siteId Returns the stable WordPress site id.
      * @param callable|null $orderLoader Receives the numeric Woo order id.
-     * @param callable|null $identityGenerator Returns a non-empty opaque id.
+     * @param callable|null $identityGenerator Overrides the default WooCommerce order-number identity.
      * @param array<string,string|bool> $physicalFallback
      */
     public function __construct(
@@ -108,9 +108,7 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
         $this->orderLoader = $orderLoader ?? static function (int $orderId) {
             return function_exists('wc_get_order') ? wc_get_order($orderId) : null;
         };
-        $this->identityGenerator = $identityGenerator ?? static function (): string {
-            return bin2hex(random_bytes(24));
-        };
+        $this->identityGenerator = $identityGenerator;
         $this->placePlans = $placePlans;
     }
 
@@ -179,7 +177,11 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
                 }
                 try {
                     $winner = null === $existing
-                        ? $this->identities->claim($key, $this->newIdentity())
+                        ? $this->identities->claim(
+                            $key,
+                            $this->identities->find($key)
+                                ?? $this->newIdentity($order, $itemId, count($items) > 1),
+                        )
                         : $existing->getOperatorRequestId();
                 } catch (RuntimeException $exception) {
                     throw new ShipmentInputException('persistence_conflict', $exception);
@@ -1208,12 +1210,36 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
             throw new RuntimeException('Site id is invalid.');
         } return $site;
     }
-    private function newIdentity(): string
+    private function newIdentity(\WC_Order $order, int $shippingItemId, bool $multipleShipments): string
     {
-        $identity = call_user_func($this->identityGenerator);
-        if (! is_string($identity) || '' === trim($identity)) {
+        if (null !== $this->identityGenerator) {
+            $identity = call_user_func($this->identityGenerator);
+        } else {
+            /** @var mixed $number Third-party WooCommerce filters can override the documented string result. */
+            $number = method_exists($order, 'get_order_number') ? $order->get_order_number() : $order->get_id();
+            if (! is_string($number) && ! is_int($number)) {
+                throw new RuntimeException('WooCommerce order number is invalid.');
+            }
+            $identity = trim((string) $number);
+            if ('' === $identity) {
+                $identity = (string) $order->get_id();
+            }
+            // Separate API requests for the same order must not share an operator identity.
+            if ($multipleShipments) {
+                $identity .= '-' . $shippingItemId;
+            }
+        }
+        // The persisted identity must fit shipment_inputs.operator_request_id without truncation.
+        if (
+            ! is_string($identity)
+            || '' === trim($identity)
+            || strlen($identity) > 128
+            || 1 !== preg_match('//u', $identity)
+            || 1 === preg_match('/[\x00-\x1F\x7F]/', $identity)
+        ) {
             throw new RuntimeException('Operator request identity is invalid.');
-        } return $identity;
+        }
+        return $identity;
     }
     private function shipmentKey(string $value): ShipmentKey
     {

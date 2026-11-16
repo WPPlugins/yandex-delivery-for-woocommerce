@@ -18,7 +18,13 @@ final class QuickSetupFormCodec
     {
         self::exactKeys(
             $form,
-            [ 'courier_enabled', 'pickup_enabled', 'map_enabled', 'product_physical_fallback_enabled' ],
+            [
+                'courier_enabled',
+                'pickup_enabled',
+                'map_enabled',
+                'product_physical_fallback_enabled',
+                'combine_order_items',
+            ],
         );
 
         $profile = DeliveryProfileCodec::normalize($currentProfile);
@@ -38,6 +44,10 @@ final class QuickSetupFormCodec
             $form['product_physical_fallback_enabled'],
             'Product physical fallback',
         );
+        $profile['shipping'][ SettingsSchema::INSTANCE_COMBINE_ORDER_ITEMS ] = self::yesNo(
+            $form['combine_order_items'],
+            'Combine order items',
+        ) ? 'yes' : 'no';
 
         return DeliveryProfileCodec::normalize($profile);
     }

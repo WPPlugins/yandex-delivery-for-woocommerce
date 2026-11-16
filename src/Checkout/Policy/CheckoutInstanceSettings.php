@@ -30,6 +30,8 @@ final class CheckoutInstanceSettings
     /** @var bool */
     private $postpayEnabled;
 
+    private bool $combineOrderItems;
+
     /** @var PaymentDecision */
     private $defaultPaymentDecision;
 
@@ -73,6 +75,7 @@ final class CheckoutInstanceSettings
             SettingsSchema::INSTANCE_PICKUP_FILTERS_ENABLED
         ];
         $this->postpayEnabled = 'yes' === $normalized[ SettingsSchema::INSTANCE_POSTPAY_ENABLED ];
+        $this->combineOrderItems = 'yes' === $normalized[ SettingsSchema::INSTANCE_COMBINE_ORDER_ITEMS ];
         $this->defaultPaymentDecision = new PaymentDecision(
             $normalized[ SettingsSchema::INSTANCE_DEFAULT_PAYMENT_METHOD ],
         );
@@ -144,6 +147,11 @@ final class CheckoutInstanceSettings
     public function isPostpayEnabled(): bool
     {
         return $this->postpayEnabled;
+    }
+
+    public function shouldCombineOrderItems(): bool
+    {
+        return $this->combineOrderItems;
     }
 
     public function getDefaultPaymentDecision(): PaymentDecision

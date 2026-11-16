@@ -675,6 +675,11 @@ final class SettingsPageRenderer
             $yesNo,
             '',
         );
+        $this->renderCombineItemsRow(
+            'ydwc-quick-combine-order-items',
+            'yandex_delivery_settings[quick_setup][combine_order_items]',
+            'yes' === $shipping[ SettingsSchema::INSTANCE_COMBINE_ORDER_ITEMS ],
+        );
         echo '</tbody></table><p class="submit"><button class="button button-primary" type="submit" ';
         echo 'data-ydwc-settings-save>';
         echo esc_html__('Save basic delivery settings', 'yandex-delivery-for-woocommerce') . '</button></p></form>';
@@ -769,6 +774,11 @@ final class SettingsPageRenderer
         $this->renderTextRow('ydwc-profile-courier-title', $this->shippingName(SettingsSchema::INSTANCE_COURIER_TITLE), __('Courier customer name', 'yandex-delivery-for-woocommerce'), (string) $shipping[ SettingsSchema::INSTANCE_COURIER_TITLE ]);
         $this->renderSelectRow('ydwc-profile-pickup-enabled', $this->shippingName(SettingsSchema::INSTANCE_PICKUP_ENABLED), __('Pickup delivery', 'yandex-delivery-for-woocommerce'), (string) $shipping[ SettingsSchema::INSTANCE_PICKUP_ENABLED ], $yesNo, '');
         $this->renderTextRow('ydwc-profile-pickup-title', $this->shippingName(SettingsSchema::INSTANCE_PICKUP_TITLE), __('Pickup customer name', 'yandex-delivery-for-woocommerce'), (string) $shipping[ SettingsSchema::INSTANCE_PICKUP_TITLE ]);
+        $this->renderCombineItemsRow(
+            'ydwc-profile-combine-order-items',
+            $this->shippingName(SettingsSchema::INSTANCE_COMBINE_ORDER_ITEMS),
+            'yes' === $shipping[ SettingsSchema::INSTANCE_COMBINE_ORDER_ITEMS ],
+        );
         $this->renderSelectRow('ydwc-profile-fallback-enabled', $this->profileName('product_physical_fallback', 'enabled'), __('Use fallback for missing product values', 'yandex-delivery-for-woocommerce'), true === $fallback['enabled'] ? 'yes' : 'no', $yesNo, '');
         $this->renderDecimalRow('ydwc-profile-fallback-weight', $this->profileName('product_physical_fallback', 'weight'), __('Fallback weight', 'yandex-delivery-for-woocommerce'), (string) $fallback['weight'], '');
         $this->renderSelectRow('ydwc-profile-fallback-weight-unit', $this->profileName('product_physical_fallback', 'weight_unit'), __('Weight unit', 'yandex-delivery-for-woocommerce'), (string) $fallback['weight_unit'], [ 'g' => 'g', 'kg' => 'kg', 'lbs' => 'lbs', 'oz' => 'oz' ], '');
@@ -961,6 +971,17 @@ final class SettingsPageRenderer
     private function profileName(string $section, string $key): string
     {
         return 'yandex_delivery_settings[delivery_profile][' . $section . '][' . $key . ']';
+    }
+
+    private function renderCombineItemsRow(string $id, string $name, bool $checked): void
+    {
+        $field = SettingsSchema::shippingInstanceDefinition()[ SettingsSchema::INSTANCE_COMBINE_ORDER_ITEMS ];
+        echo '<tr><th scope="row">' . esc_html($field['title']) . '</th><td>';
+        echo '<input type="hidden" name="' . esc_attr($name) . '" value="no" />';
+        echo '<label for="' . esc_attr($id) . '"><input type="checkbox" id="' . esc_attr($id);
+        echo '" name="' . esc_attr($name) . '" value="yes"' . ($checked ? ' checked="checked"' : '') . ' /> ';
+        echo esc_html($field['label']) . '</label><p class="description">';
+        echo esc_html($field['description']) . '</p></td></tr>';
     }
 
     private function renderTextRow(string $id, string $name, string $label, string $value): void

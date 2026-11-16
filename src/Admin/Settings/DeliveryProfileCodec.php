@@ -56,6 +56,10 @@ final class DeliveryProfileCodec
             throw new InvalidArgumentException('Delivery profile shipping settings must be a map.');
         }
 
+        // Profiles saved before this opt-in existed keep the original place policy.
+        if (! array_key_exists(SettingsSchema::INSTANCE_COMBINE_ORDER_ITEMS, $profile['shipping'])) {
+            $profile['shipping'][ SettingsSchema::INSTANCE_COMBINE_ORDER_ITEMS ] = 'no';
+        }
         $shippingKeys = self::shippingKeys();
         self::requireExactKeys($profile['shipping'], $shippingKeys);
         $normalizedShipping = ShippingInstanceSettingsCodec::normalize(

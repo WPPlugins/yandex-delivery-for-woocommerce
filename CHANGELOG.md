@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.8 — 2026-11-16
 
+- Add opt-in combined shipping places in Quick Setup and delivery profiles: sum weights and stack each item's shortest side, preserving manual place plans and frozen orders.
+- Restore desktop pickup-point search focus after the initial location loads without interrupting user navigation or opening the mobile keyboard.
+- Update development tooling and pin patched transitive dependencies to address security advisories; require Node.js 22.13.0+ for development only.
 - Reject malformed request identifiers, manual barcodes, bearer tokens and overflowing numeric IDs before use.
 - Reject invalid settings-version and courier-loader field types without PHP warnings.
 - Raise the minimum supported WordPress version to 6.2; retain PHP 7.4+ and WooCommerce 7.3.0+.

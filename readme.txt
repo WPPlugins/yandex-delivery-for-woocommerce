@@ -5,7 +5,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 7.3.0
 WC tested up to: 11.2.2
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,13 @@ This plugin is distributed under the GNU General Public License, version 2 or, a
 See LICENSE for the complete terms. Yandex Delivery and Yandex Maps services are subject to their separate terms.
 
 == Changelog ==
+
+= 1.0.8 =
+
+* Add optional combined shipping places in Quick Setup and delivery profiles; sum weights and stack items along their shortest side, preserving manual plans and existing orders.
+* Restore desktop pickup-point search focus after the initial location loads without interrupting user navigation or opening the mobile keyboard.
+* Harden request identifiers, manual barcodes, tokens, numeric IDs and settings field validation.
+* Require WordPress 6.2 or later and use validated SQL identifier placeholders; retain PHP 7.4 and WooCommerce 7.3.0 compatibility.
 
 = 1.0.7 =
 

@@ -982,6 +982,7 @@ final class YandexShippingMethod extends \WC_Shipping_Method
             $this->checkboxProfileField('shipping', SettingsSchema::INSTANCE_COURIER_ENABLED, __('Enable courier delivery', 'yandex-delivery-for-woocommerce'), 'yes' === $shipping[ SettingsSchema::INSTANCE_COURIER_ENABLED ]),
             $this->textProfileField('shipping', SettingsSchema::INSTANCE_PICKUP_TITLE, __('Pickup customer name', 'yandex-delivery-for-woocommerce'), $shipping[ SettingsSchema::INSTANCE_PICKUP_TITLE ]),
             $this->checkboxProfileField('shipping', SettingsSchema::INSTANCE_PICKUP_ENABLED, __('Enable pickup delivery', 'yandex-delivery-for-woocommerce'), 'yes' === $shipping[ SettingsSchema::INSTANCE_PICKUP_ENABLED ]),
+            $this->checkboxProfileField('shipping', SettingsSchema::INSTANCE_COMBINE_ORDER_ITEMS, __('Combine order items into one shipping place', 'yandex-delivery-for-woocommerce'), 'yes' === $shipping[ SettingsSchema::INSTANCE_COMBINE_ORDER_ITEMS ]),
         ]);
         $html .= $this->profileFieldset(__('Pickup capabilities', 'yandex-delivery-for-woocommerce'), [
             $this->checkboxProfileField('shipping', SettingsSchema::INSTANCE_MAP_ENABLED, __('Show the pickup-point map', 'yandex-delivery-for-woocommerce'), 'yes' === $shipping[ SettingsSchema::INSTANCE_MAP_ENABLED ]),

@@ -40,6 +40,7 @@ final class SettingsSchema
     public const INSTANCE_MINIMUM_PRICE_MINOR_UNITS = 'minimum_price_minor_units';
     public const INSTANCE_MAXIMUM_PRICE_MINOR_UNITS = 'maximum_price_minor_units';
     public const INSTANCE_DELIVERY_DAYS_OFFSET = 'delivery_days_offset';
+    public const INSTANCE_COMBINE_ORDER_ITEMS = 'combine_order_items';
 
     public const MAX_DELIVERY_DAYS_OFFSET = 365;
     public const ROUNDING_DISABLED = 0;
@@ -149,6 +150,16 @@ final class SettingsSchema
                 'label' => __('Enable pickup delivery', 'yandex-delivery-for-woocommerce'),
                 'description' => __(
                     'Offer pickup delivery and the pickup-point picker for this shipping method.',
+                    'yandex-delivery-for-woocommerce',
+                ),
+            ],
+            self::INSTANCE_COMBINE_ORDER_ITEMS => [
+                'type' => 'yes_no',
+                'default' => 'no',
+                'title' => __('Combine order items into one shipping place', 'yandex-delivery-for-woocommerce'),
+                'label' => __('Combine order items into one shipping place', 'yandex-delivery-for-woocommerce'),
+                'description' => __(
+                    'Sum weights; stack items along their shortest side per shipment. A manual plan takes priority.',
                     'yandex-delivery-for-woocommerce',
                 ),
             ],

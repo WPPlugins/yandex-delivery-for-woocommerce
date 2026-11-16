@@ -83,7 +83,7 @@ msgstr "https://yandex.ru/support/delivery-profile/"
 msgid "Yandex Delivery integration for WooCommerce."
 msgstr "Интеграция Яндекс Доставки с WooCommerce."
 
-#: src/Admin/Settings/SettingsSchema.php:113
+#: src/Admin/Settings/SettingsSchema.php:114
 #: src/Customer/Delivery/CustomerDeliveryRenderer.php:20
 #: src/Customer/Delivery/CustomerDeliveryRenderer.php:57
 #: src/Infrastructure/WooCommerce/Email/templates/emails/plain/yandex-delivery-tracking.php:18
@@ -184,159 +184,159 @@ msgstr "Срок действия запроса истёк. Обновите с
 msgid "This request cannot be processed right now."
 msgstr "Сейчас не удалось обработать запрос."
 
-#: src/Admin/Settings/SettingsSchema.php:114
+#: src/Admin/Settings/SettingsSchema.php:115
 msgid "Method title"
 msgstr "Название способа"
 
-#: src/Admin/Settings/SettingsSchema.php:115
+#: src/Admin/Settings/SettingsSchema.php:116
 msgid "Title shown to customers for this delivery method."
 msgstr "Название этого способа доставки, которое видят покупатели."
 
-#: src/Admin/Settings/SettingsSchema.php:138
+#: src/Admin/Settings/SettingsSchema.php:139
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:565
 #: src/Customer/Delivery/CustomerDeliveryViewReader.php:68
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:646
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:768
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:773
 #: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:246
 msgid "Courier delivery"
 msgstr "Курьерская доставка"
 
-#: src/Admin/Settings/SettingsSchema.php:139
+#: src/Admin/Settings/SettingsSchema.php:140
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:982
 msgid "Enable courier delivery"
 msgstr "Включить курьерскую доставку"
 
-#: src/Admin/Settings/SettingsSchema.php:140
+#: src/Admin/Settings/SettingsSchema.php:141
 msgid "Offer courier delivery for this shipping method."
 msgstr "Предлагать курьерскую доставку для этого способа доставки."
 
-#: src/Admin/Settings/SettingsSchema.php:148
+#: src/Admin/Settings/SettingsSchema.php:149
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:654
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:770
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:775
 msgid "Pickup delivery"
 msgstr "Доставка в пункт выдачи"
 
-#: src/Admin/Settings/SettingsSchema.php:149
+#: src/Admin/Settings/SettingsSchema.php:150
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:984
 msgid "Enable pickup delivery"
 msgstr "Включить доставку в пункт выдачи"
 
-#: src/Admin/Settings/SettingsSchema.php:150
+#: src/Admin/Settings/SettingsSchema.php:151
 msgid "Offer pickup delivery and the pickup-point picker for this shipping method."
 msgstr "Предлагать доставку в пункт выдачи и выбор пункта выдачи для этого способа доставки."
 
-#: src/Admin/Settings/SettingsSchema.php:158
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:780
+#: src/Admin/Settings/SettingsSchema.php:169
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:790
 msgid "Pickup map"
 msgstr "Карта пунктов выдачи"
 
-#: src/Admin/Settings/SettingsSchema.php:159
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:987
+#: src/Admin/Settings/SettingsSchema.php:170
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:988
 msgid "Show the pickup-point map"
 msgstr "Показывать карту пунктов выдачи"
 
-#: src/Admin/Settings/SettingsSchema.php:160
+#: src/Admin/Settings/SettingsSchema.php:171
 msgid "When disabled, customers can still choose from the pickup-point list."
 msgstr "Если отключить карту, покупатели по-прежнему смогут выбрать пункт из списка."
 
-#: src/Admin/Settings/SettingsSchema.php:168
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:781
+#: src/Admin/Settings/SettingsSchema.php:179
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:791
 msgid "Pickup filters"
 msgstr "Фильтры пунктов выдачи"
 
-#: src/Admin/Settings/SettingsSchema.php:169
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:988
+#: src/Admin/Settings/SettingsSchema.php:180
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:989
 msgid "Show pickup-point filters"
 msgstr "Показывать фильтры пунктов выдачи"
 
-#: src/Admin/Settings/SettingsSchema.php:170
+#: src/Admin/Settings/SettingsSchema.php:181
 msgid "Show customer filters without hiding the pickup-point list."
 msgstr "Показывать покупателям фильтры, не скрывая список пунктов выдачи."
 
-#: src/Admin/Settings/SettingsSchema.php:178
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:790
+#: src/Admin/Settings/SettingsSchema.php:189
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:800
 msgid "Payment on receipt"
 msgstr "Оплата при получении"
 
-#: src/Admin/Settings/SettingsSchema.php:179
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:993
+#: src/Admin/Settings/SettingsSchema.php:190
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:994
 msgid "Allow card payment on receipt"
 msgstr "Разрешить оплату картой при получении"
 
-#: src/Admin/Settings/SettingsSchema.php:180
+#: src/Admin/Settings/SettingsSchema.php:191
 msgid "Allow supported customers to pay by card when the order is received."
 msgstr "Разрешить поддерживаемым покупателям оплачивать заказ картой при получении."
 
-#: src/Admin/Settings/SettingsSchema.php:188
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:994
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:791
+#: src/Admin/Settings/SettingsSchema.php:199
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:995
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:801
 msgid "Default payment method"
 msgstr "Способ оплаты по умолчанию"
 
-#: src/Admin/Settings/SettingsSchema.php:189
+#: src/Admin/Settings/SettingsSchema.php:200
 msgid "Used until the customer selects a supported WooCommerce payment method."
 msgstr "Используется, пока покупатель не выберет поддерживаемый способ оплаты WooCommerce."
 
-#: src/Admin/Settings/SettingsSchema.php:194
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:994
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:791
+#: src/Admin/Settings/SettingsSchema.php:205
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:995
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:801
 msgid "Prepaid"
 msgstr "Предоплата"
 
-#: src/Admin/Settings/SettingsSchema.php:195
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:994
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:791
+#: src/Admin/Settings/SettingsSchema.php:206
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:995
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:801
 msgid "Card on receipt"
 msgstr "Картой при получении"
 
-#: src/Admin/Settings/SettingsSchema.php:201
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:792
+#: src/Admin/Settings/SettingsSchema.php:212
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:802
 msgid "Free shipping"
 msgstr "Бесплатная доставка"
 
-#: src/Admin/Settings/SettingsSchema.php:202
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:995
+#: src/Admin/Settings/SettingsSchema.php:213
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:996
 msgid "Enable free shipping threshold"
 msgstr "Включить порог бесплатной доставки"
 
-#: src/Admin/Settings/SettingsSchema.php:203
+#: src/Admin/Settings/SettingsSchema.php:214
 msgid "The threshold is ignored while this option is disabled."
 msgstr "Порог не применяется, пока эта настройка отключена."
 
-#: src/Admin/Settings/SettingsSchema.php:211
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:793
+#: src/Admin/Settings/SettingsSchema.php:222
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:803
 msgid "Free shipping threshold"
 msgstr "Порог бесплатной доставки"
 
-#: src/Admin/Settings/SettingsSchema.php:212
+#: src/Admin/Settings/SettingsSchema.php:223
 msgid "Order item total after discounts and before taxes, in RUB."
 msgstr "Стоимость товаров в заказе после скидок и до налогов, в рублях."
 
-#: src/Admin/Settings/SettingsSchema.php:220
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:793
+#: src/Admin/Settings/SettingsSchema.php:231
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:803
 msgid "Fixed delivery markup"
 msgstr "Фиксированная наценка на доставку"
 
-#: src/Admin/Settings/SettingsSchema.php:221
+#: src/Admin/Settings/SettingsSchema.php:232
 msgid "Fixed amount added to the provider delivery price, in RUB."
 msgstr "Фиксированная сумма, добавляемая к цене доставки поставщика, в рублях."
 
-#: src/Admin/Settings/SettingsSchema.php:230
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:793
+#: src/Admin/Settings/SettingsSchema.php:241
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:803
 msgid "Percentage delivery markup"
 msgstr "Процентная наценка на доставку"
 
-#: src/Admin/Settings/SettingsSchema.php:231
+#: src/Admin/Settings/SettingsSchema.php:242
 msgid "Percentage added to the provider delivery price, up to 1000%."
 msgstr "Процент, добавляемый к цене доставки поставщика, не более 1000%."
 
-#: src/Admin/Settings/SettingsSchema.php:289
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1003
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:798
+#: src/Admin/Settings/SettingsSchema.php:300
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1004
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:808
 msgid "Delivery days offset"
 msgstr "Дополнительные дни доставки"
 
-#: src/Admin/Settings/SettingsSchema.php:290
+#: src/Admin/Settings/SettingsSchema.php:301
 msgid "Additional days added to every courier and pickup delivery estimate."
 msgstr "Количество дней, добавляемое к каждому сроку курьерской доставки и доставки в пункт выдачи."
 
@@ -829,7 +829,7 @@ msgid "The Yandex Delivery selection is no longer current. Review the delivery o
 msgstr "Выбранные параметры Яндекс Доставки устарели. Проверьте вариант доставки и повторите попытку."
 
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:387
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:714
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:719
 #: src/Privacy/PrivacyRegistrar.php:315
 msgid "Delivery method"
 msgstr "Способ доставки"
@@ -1085,7 +1085,7 @@ msgstr "Выберите пункт выдачи перед оформление
 msgid "Pickup point selection could not be updated. Please try again."
 msgstr "Не удалось обновить выбранный пункт выдачи. Повторите попытку."
 
-#: assets/src/point-picker/browser-view.js:633
+#: assets/src/point-picker/browser-view.js:643
 msgid "Pickup point selected."
 msgstr "Пункт выдачи выбран."
 
@@ -1226,7 +1226,7 @@ msgid "Map unavailable. Use the pickup point list."
 msgstr "Карта недоступна. Используйте список пунктов выдачи."
 
 #. translators: %s: selected pickup point name.
-#: assets/src/point-picker/browser-view.js:630
+#: assets/src/point-picker/browser-view.js:640
 #: assets/src/point-picker/projection/customer-point.js:178
 #, js-format
 msgid "Selected: %s"
@@ -1503,13 +1503,13 @@ msgstr "Загрузить интервалы забора"
 #: src/Admin/Warehouse/CourierPickup/CourierPickupPageRenderer.php:657
 #: src/Customer/Delivery/CustomerDeliveryStatusMapper.php:72
 #: src/Customer/Delivery/CustomerDeliveryStatusMapper.php:118
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1067
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1088
 msgid "Cancelled"
 msgstr "Отменён"
 
 #: src/Admin/Warehouse/CourierPickup/CourierPickupPageRenderer.php:659
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1053
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1066
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1074
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1087
 #: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:314
 msgid "Completed"
 msgstr "Завершён"
@@ -1617,7 +1617,7 @@ msgid "Opening hours"
 msgstr "Часы работы"
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:285
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:715
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:720
 #: assets/src/point-picker/projection/customer-point.js:197
 msgid "Status"
 msgstr "Статус"
@@ -1643,94 +1643,94 @@ msgstr "Отправление %1$d из %2$d"
 msgid "%1$s and %2$d more"
 msgstr "%1$s и ещё %2$d"
 
-#: src/Admin/Settings/SettingsSchema.php:239
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:796
+#: src/Admin/Settings/SettingsSchema.php:250
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:806
 msgid "Delivery price rounding"
 msgstr "Округление цены доставки"
 
-#: src/Admin/Settings/SettingsSchema.php:240
+#: src/Admin/Settings/SettingsSchema.php:251
 msgid "Round the marked-up delivery price to the selected RUB step."
 msgstr "Округлять цену доставки после наценок до выбранного шага в рублях."
 
-#: src/Admin/Settings/SettingsSchema.php:245
+#: src/Admin/Settings/SettingsSchema.php:256
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:938
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:942
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:999
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1000
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:627
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:736
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:750
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:796
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:741
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:755
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:806
 msgid "Disabled"
 msgstr "Выключено"
 
-#: src/Admin/Settings/SettingsSchema.php:246
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:796
+#: src/Admin/Settings/SettingsSchema.php:257
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:806
 msgid "1 RUB"
 msgstr "1 ₽"
 
-#: src/Admin/Settings/SettingsSchema.php:247
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:796
+#: src/Admin/Settings/SettingsSchema.php:258
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:806
 msgid "5 RUB"
 msgstr "5 ₽"
 
-#: src/Admin/Settings/SettingsSchema.php:248
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:796
+#: src/Admin/Settings/SettingsSchema.php:259
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:806
 msgid "10 RUB"
 msgstr "10 ₽"
 
-#: src/Admin/Settings/SettingsSchema.php:249
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:796
+#: src/Admin/Settings/SettingsSchema.php:260
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:806
 msgid "50 RUB"
 msgstr "50 ₽"
 
-#: src/Admin/Settings/SettingsSchema.php:250
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:796
+#: src/Admin/Settings/SettingsSchema.php:261
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:806
 msgid "100 RUB"
 msgstr "100 ₽"
 
-#: src/Admin/Settings/SettingsSchema.php:256
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1000
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:797
+#: src/Admin/Settings/SettingsSchema.php:267
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1001
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:807
 msgid "Rounding mode"
 msgstr "Режим округления"
 
-#: src/Admin/Settings/SettingsSchema.php:257
+#: src/Admin/Settings/SettingsSchema.php:268
 msgid "Choose how a price between rounding steps is handled."
 msgstr "Выберите, как округлять цену между соседними значениями шага."
 
-#: src/Admin/Settings/SettingsSchema.php:262
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1000
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:797
+#: src/Admin/Settings/SettingsSchema.php:273
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1001
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:807
 msgid "Up"
 msgstr "Вверх"
 
-#: src/Admin/Settings/SettingsSchema.php:263
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1000
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:797
+#: src/Admin/Settings/SettingsSchema.php:274
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1001
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:807
 msgid "Down"
 msgstr "Вниз"
 
-#: src/Admin/Settings/SettingsSchema.php:264
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1000
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:797
+#: src/Admin/Settings/SettingsSchema.php:275
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1001
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:807
 msgid "Nearest"
 msgstr "До ближайшего"
 
-#: src/Admin/Settings/SettingsSchema.php:270
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:793
+#: src/Admin/Settings/SettingsSchema.php:281
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:803
 msgid "Minimum delivery price"
 msgstr "Минимальная цена доставки"
 
-#: src/Admin/Settings/SettingsSchema.php:271
+#: src/Admin/Settings/SettingsSchema.php:282
 msgid "Minimum customer delivery price in RUB. Enter 0 to disable this limit."
 msgstr "Минимальная цена доставки для покупателя в рублях. Укажите 0, чтобы отключить ограничение."
 
-#: src/Admin/Settings/SettingsSchema.php:279
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:793
+#: src/Admin/Settings/SettingsSchema.php:290
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:803
 msgid "Maximum delivery price"
 msgstr "Максимальная цена доставки"
 
-#: src/Admin/Settings/SettingsSchema.php:280
+#: src/Admin/Settings/SettingsSchema.php:291
 msgid "Maximum customer delivery price in RUB. Enter 0 to disable this limit."
 msgstr "Максимальная цена доставки для покупателя в рублях. Укажите 0, чтобы отключить ограничение."
 
@@ -1784,7 +1784,7 @@ msgid "Open shipping zones"
 msgstr "Открыть зоны доставки"
 
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:662
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:716
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:721
 msgid "Pickup presentation"
 msgstr "Отображение ПВЗ"
 
@@ -1855,196 +1855,196 @@ msgstr "Активный склад по умолчанию настроен."
 msgid "Choose or create an active default warehouse."
 msgstr "Выберите или создайте активный склад по умолчанию."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:694
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:699
 msgid "Delivery instances"
 msgstr "Экземпляры доставки"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:695
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:700
 msgid "New instances inherit the global delivery profile. Open an instance only to review inheritance or enable one complete zone override."
 msgstr "Новые экземпляры наследуют глобальный профиль доставки. Откройте экземпляр только для проверки наследования или включения полной индивидуальной настройки зоны."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:700
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:705
 msgid "Open WooCommerce shipping zones"
 msgstr "Открыть зоны доставки WooCommerce"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:705
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:710
 msgid "No Yandex Delivery shipping instances were found."
 msgstr "Экземпляры способа Яндекс Доставки не найдены."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:712
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:717
 msgid "Yandex Delivery shipping instances"
 msgstr "Экземпляры способа Яндекс Доставки"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:713
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:718
 msgid "Shipping zone"
 msgstr "Зона доставки"
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:288
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:717
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:722
 msgid "Actions"
 msgstr "Действия"
 
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:628
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:735
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:751
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:740
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:756
 msgid "Enabled"
 msgstr "Включён"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:740
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:745
 msgid "Edit instance"
 msgstr "Изменить экземпляр"
 
 #: src/Infrastructure/WordPress/Composition/Admin/AdminRegistrar.php:462
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:308
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:826
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:836
 msgid "Automation"
 msgstr "Автоматизация"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:827
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:837
 msgid "Automatic shipment creation and status synchronization use validated site-wide controls in this section."
 msgstr "Автоматическое создание отправлений и синхронизация статусов используют проверенные общие настройки этого раздела."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:893
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:903
 msgid "Technical settings"
 msgstr "Технические настройки"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:894
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:904
 msgid "Background polling and document retry controls use one site-wide settings owner."
 msgstr "Фоновый опрос и повторная загрузка документов управляются едиными настройками сайта."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:926
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:936
 msgid "Data retention"
 msgstr "Хранение данных"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:927
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:937
 msgid "Private PDF files and terminal-order privacy evidence use independent retention policies."
 msgstr "Закрытые PDF-файлы и данные о завершённых заказах хранятся по отдельным правилам."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1091
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1112
 msgid "Pickup disabled"
 msgstr "ПВЗ выключены"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1094
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1115
 msgid "Pickup: list only"
 msgstr "ПВЗ: только список"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1097
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1118
 msgid "Pickup: map (Maps key required)"
 msgstr "ПВЗ: карта (нужен ключ Карт)"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1100
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1121
 msgid "Pickup: map"
 msgstr "ПВЗ: карта"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1106
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1127
 msgid "Maps browser key is configured."
 msgstr "Браузерный ключ Карт настроен."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1109
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1130
 msgid "List-only pickup presentation is selected for every enabled pickup instance."
 msgstr "Во всех включённых экземплярах доставки с ПВЗ выбран режим списка без карты."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1112
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1133
 msgid "Pickup is disabled for all enabled delivery instances; a map is not required."
 msgstr "ПВЗ выключены во всех включённых экземплярах доставки; карта не требуется."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1115
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1136
 msgid "Add a Maps browser key or select list-only presentation for every enabled pickup instance."
 msgstr "Добавьте браузерный ключ Карт или выберите режим списка без карты во всех включённых экземплярах доставки с ПВЗ."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:839
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:849
 msgid "Create shipment when order becomes"
 msgstr "Создавать отправление, когда заказ получает статус"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:856
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:866
 msgid "When shipment is delivered"
 msgstr "Когда отправление доставлено"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:864
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:874
 msgid "When shipment is returned"
 msgstr "Когда отправление возвращено"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:872
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:882
 msgid "When shipment is cancelled"
 msgstr "Когда отправление отменено"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:878
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:888
 msgid "Save automation"
 msgstr "Сохранить автоматизацию"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:899
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:909
 msgid "New background jobs snapshot these retry limits. Existing queued jobs are not rewritten or rescheduled."
 msgstr "Новые фоновые задания сохраняют эти ограничения повторных попыток. Существующие задания в очереди не изменяются и не перепланируются."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:905
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:915
 msgid "Polling interval (seconds)"
 msgstr "Интервал проверки статуса (в секундах)"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:906
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:916
 msgid "Polling retry base delay (seconds)"
 msgstr "Базовая задержка повторной проверки (в секундах)"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:907
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:917
 msgid "Polling maximum retries"
 msgstr "Максимум повторных проверок"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:908
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:918
 msgid "Document maximum attempts"
 msgstr "Максимум попыток создания документа"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:909
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:919
 msgid "Document retry delay (seconds)"
 msgstr "Задержка повторной попытки создания документа (в секундах)"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:911
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:921
 msgid "Save technical settings"
 msgstr "Сохранить технические настройки"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:952
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:962
 msgid "Runtime settings could not be read safely. Repair the stored configuration before saving."
 msgstr "Не удалось безопасно прочитать настройки выполнения. Исправьте сохранённую конфигурацию перед сохранением."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1050
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1063
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1071
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1084
 msgid "Pending payment"
 msgstr "Ожидает оплаты"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1051
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1064
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1072
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1085
 msgid "Processing"
 msgstr "В обработке"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1052
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1065
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1073
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1086
 msgid "On hold"
 msgstr "На удержании"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1062
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1083
 msgid "Do not change order status"
 msgstr "Не изменять статус заказа"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1068
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1089
 msgid "Refunded"
 msgstr "Возвращён"
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:137
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1069
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1090
 msgid "Failed"
 msgstr "Неудавшийся"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:936
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:946
 msgid "Private PDF retention (days)"
 msgstr "Хранение закрытых PDF-файлов (в днях)"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:937
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:947
 msgid "Terminal-order privacy evidence retention (days)"
 msgstr "Хранение данных о завершённых заказах (в днях)"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:939
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:949
 msgid "Changing PDF retention affects only documents generated afterward. Existing document expiry dates are not rewritten."
 msgstr "Изменение срока хранения PDF действует только на документы, созданные после сохранения. Сроки уже созданных документов не изменяются."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:941
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:951
 msgid "Save retention settings"
 msgstr "Сохранить настройки хранения"
 
@@ -2397,31 +2397,31 @@ msgstr "Проверить настройку"
 msgid "Open merchant guide"
 msgstr "Открыть руководство магазина"
 
-#: src/Admin/Settings/SettingsSchema.php:122
+#: src/Admin/Settings/SettingsSchema.php:123
 msgid "Yandex Delivery — Courier"
 msgstr "Яндекс Доставка — курьер"
 
-#: src/Admin/Settings/SettingsSchema.php:123
+#: src/Admin/Settings/SettingsSchema.php:124
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:981
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:769
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:774
 msgid "Courier customer name"
 msgstr "Название курьерской доставки для покупателей"
 
-#: src/Admin/Settings/SettingsSchema.php:124
+#: src/Admin/Settings/SettingsSchema.php:125
 msgid "Name shown to customers for courier delivery."
 msgstr "Название курьерской доставки, которое видят покупатели."
 
-#: src/Admin/Settings/SettingsSchema.php:128
+#: src/Admin/Settings/SettingsSchema.php:129
 msgid "Yandex Delivery — Pickup point"
 msgstr "Яндекс Доставка — пункт выдачи"
 
-#: src/Admin/Settings/SettingsSchema.php:129
+#: src/Admin/Settings/SettingsSchema.php:130
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:983
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:771
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:776
 msgid "Pickup customer name"
 msgstr "Название доставки в пункт выдачи для покупателей"
 
-#: src/Admin/Settings/SettingsSchema.php:130
+#: src/Admin/Settings/SettingsSchema.php:131
 msgid "Name shown to customers for pickup-point delivery."
 msgstr "Название доставки в пункт выдачи, которое видят покупатели."
 
@@ -2437,53 +2437,53 @@ msgstr "Включено; применённые значения записыв
 msgid "Disabled; every shippable product must provide complete physical data."
 msgstr "Выключено; у каждого доставляемого товара должны быть заполнены физические параметры."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:847
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:857
 msgid "Wait for confirmed payment for"
 msgstr "Ожидать подтверждённой оплаты для"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1006
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:772
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1007
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:782
 msgid "Use fallback for missing product values"
 msgstr "Использовать резервные значения для отсутствующих параметров товаров"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1007
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1008
 msgid "Weight"
 msgstr "Вес"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1008
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:804
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1009
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:814
 msgid "Length"
 msgstr "Длина"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1009
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:804
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1010
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:814
 msgid "Width"
 msgstr "Ширина"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1010
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:804
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1011
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:814
 msgid "Height"
 msgstr "Высота"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1011
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:774
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1012
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:784
 msgid "Weight unit"
 msgstr "Единица веса"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1012
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:807
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1013
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:817
 msgid "Dimension unit"
 msgstr "Единица габаритов"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1034
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1055
 msgid "Use Ctrl/Cmd to select more than one gateway. Leave empty to create by order status alone."
 msgstr "Используйте Ctrl/Cmd, чтобы выбрать несколько способов оплаты. Оставьте поле пустым, чтобы создавать отправление только по статусу заказа."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:782
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:792
 msgid "Allow fitting"
 msgstr "Разрешить примерку"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:783
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:793
 msgid "Allow partial refusal"
 msgstr "Разрешить частичный отказ"
 
@@ -2552,54 +2552,54 @@ msgstr "Открыть глобальный профиль доставки"
 msgid "Delivery types"
 msgstr "Способы доставки"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:986
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:778
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:987
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:788
 msgid "Pickup capabilities"
 msgstr "Возможности пунктов выдачи"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:989
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:990
 msgid "Require fitting capability"
 msgstr "Требовать возможность примерки"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:990
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:991
 msgid "Require partial refusal capability"
 msgstr "Требовать возможность частичного отказа"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:992
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:788
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:993
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:798
 msgid "Pricing and payment"
 msgstr "Стоимость и оплата"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:996
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:997
 msgid "Free shipping threshold, RUB"
 msgstr "Порог бесплатной доставки, ₽"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:997
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:998
 msgid "Fixed markup, RUB"
 msgstr "Фиксированная надбавка, ₽"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:998
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:999
 msgid "Percentage markup, %"
 msgstr "Процентная надбавка, %"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:999
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1000
 msgid "Rounding step"
 msgstr "Шаг округления"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1001
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1002
 msgid "Minimum delivery price, RUB"
 msgstr "Минимальная стоимость доставки, ₽"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1002
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1003
 msgid "Maximum delivery price, RUB"
 msgstr "Максимальная стоимость доставки, ₽"
 
-#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1005
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:802
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:1006
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:812
 msgid "Product fallback dimensions"
 msgstr "Резервные габариты товара"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:757
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:762
 msgid "Delivery defaults"
 msgstr "Настройки доставки по умолчанию"
 
@@ -2611,15 +2611,15 @@ msgstr "Проверить настройки самовывоза"
 msgid "Review delivery defaults"
 msgstr "Проверить настройки доставки"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:758
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:763
 msgid "Saved once for the store. New shipping-zone instances inherit this complete profile."
 msgstr "Сохраняется один раз для магазина. Новые экземпляры в зонах доставки наследуют этот полный профиль."
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:773
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:783
 msgid "Fallback weight"
 msgstr "Резервный вес"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:810
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:820
 msgid "Save delivery defaults"
 msgstr "Сохранить настройки доставки"
 
@@ -3451,11 +3451,11 @@ msgstr "Только список"
 msgid "Fallback for missing product weight or dimensions"
 msgstr "Резервные значения для товаров без веса или габаритов"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:680
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:685
 msgid "Save basic delivery settings"
 msgstr "Сохранить основные настройки доставки"
 
-#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:682
+#: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:687
 msgid "Open full delivery profile"
 msgstr "Открыть полный профиль доставки"
 
@@ -3941,3 +3941,13 @@ msgstr "Склад с галкой используется для новых о
 #: src/Infrastructure/WordPress/Composition/Admin/warehouse-setup-adapter.js:441
 msgid "Warehouse form could not be loaded. Reload the page and try again."
 msgstr "Не удалось загрузить форму склада. Обновите страницу и попробуйте снова."
+
+#: src/Admin/Settings/SettingsSchema.php:159
+#: src/Admin/Settings/SettingsSchema.php:160
+#: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:985
+msgid "Combine order items into one shipping place"
+msgstr "Объединять товары заказа в одно грузоместо"
+
+#: src/Admin/Settings/SettingsSchema.php:161
+msgid "Sum weights; stack items along their shortest side per shipment. A manual plan takes priority."
+msgstr "В каждой отправке вес суммируется, товары складываются по короткой стороне. Ручная раскладка имеет приоритет."

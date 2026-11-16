@@ -2134,7 +2134,11 @@ final class WordPressCheckoutRuntime implements
         if (! $fallback instanceof Parcel) {
             throw new InvalidArgumentException('The shipping package contains no physical items.');
         }
-        $plan = (new AutomaticPlacePlanFactory($fallback))->create($mapped, $scope->getPackageKey());
+        $plan = (new AutomaticPlacePlanFactory($fallback))->create(
+            $mapped,
+            $scope->getPackageKey(),
+            $this->instanceSettings($scope)->shouldCombineOrderItems(),
+        );
 
         return (new ResolvedPackageSnapshotFactory())->create(
             $scope,

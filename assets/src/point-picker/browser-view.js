@@ -474,6 +474,15 @@ export const createBrowserPointPickerView = ({
     }
     let wasOpen = Boolean(initialState.open);
 
+    const focusPickerContent = () => {
+      const avoidsSoftKeyboard = windowRef
+        ?.matchMedia?.('(max-width: 800px), (pointer: coarse)')
+        ?.matches === true;
+      if (dialogMode && (locationPending || avoidsSoftKeyboard)) panel.focus();
+      else if (catalog && !catalog.hasSelection()) catalog.focus();
+      else projection.focusSearch();
+    };
+
     const loadInitialViewport = () => {
       if (catalog) {
         actions.open();
@@ -495,6 +504,7 @@ export const createBrowserPointPickerView = ({
       const showViewport = (nextBounds) => {
         locationPending = false;
         viewportLoader.load(nextBounds);
+        if (dialogMode && state.open && documentRef.activeElement === panel) focusPickerContent();
         void mapView?.setViewport?.(nextBounds).catch(() => {});
       };
       if (searchScope === 'catalog'
@@ -670,12 +680,7 @@ export const createBrowserPointPickerView = ({
       }
       if (justOpened) {
         refreshVisibleMap();
-        const avoidsSoftKeyboard = windowRef
-          ?.matchMedia?.('(max-width: 800px), (pointer: coarse)')
-          ?.matches === true;
-        if (dialogMode && avoidsSoftKeyboard) panel.focus();
-        else if (catalog && !catalog.hasSelection()) catalog.focus();
-        else projection.focusSearch();
+        focusPickerContent();
       }
     };
 
