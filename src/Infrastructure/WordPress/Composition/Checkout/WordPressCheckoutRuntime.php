@@ -2142,7 +2142,7 @@ final class WordPressCheckoutRuntime implements
             $scope,
             $mapped,
             $plan,
-            [ 'source' => 'woocommerce_checkout' ],
+            [ 'source' => 'woocommerce_checkout', 'measurement_rounding' => 'ceil' ],
         );
     }
 

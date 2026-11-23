@@ -52,7 +52,7 @@ final class ResolvedPackageSnapshotFingerprintFactory
                 'tax_total_minor'        => $line->getTaxTotal()->getMinorUnits(),
                 'shippable'              => $line->isShippable(),
                 'product_physical_fallback_applied' => $line->isPhysicalFallbackApplied(),
-                'parcel'                 => $this->parcel($line->getParcel()),
+                'parcel'                 => null === $line->getParcel() ? null : $line->getParcel()->lineMeasurements(),
             ];
         }
 

@@ -127,7 +127,7 @@ final class DeliveryApiPayloadSerializer
 
     private static function millimetersToCentimeters(int $millimeters): int
     {
-        return max(1, (int) ceil($millimeters / 10));
+        return intdiv($millimeters - 1, 10) + 1;
     }
 
     private static function paymentMethod(PaymentDecision $paymentDecision, DeliveryDestination $destination): string

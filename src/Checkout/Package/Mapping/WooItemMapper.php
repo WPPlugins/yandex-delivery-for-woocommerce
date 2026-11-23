@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yandex\Delivery\WooCommerce\Checkout\Package\Mapping;
 
 use InvalidArgumentException;
+use Yandex\Delivery\WooCommerce\Domain\ValueObject\MetricAmount;
 use Yandex\Delivery\WooCommerce\Domain\ValueObject\MoneyRUB;
 use Yandex\Delivery\WooCommerce\Domain\ValueObject\Parcel;
 
@@ -25,7 +26,7 @@ final class WooItemMapper
     /** @var string */
     private $dimensionUnit;
 
-    /** @var array<string,int> */
+    /** @var array<string,MetricAmount> */
     private $physicalFallback;
 
     /** @var bool */
@@ -52,7 +53,7 @@ final class WooItemMapper
     /**
      * @param array<string, mixed> $package A WooCommerce shipping package.
      */
-    public function map(array $package): MappedPackage
+    public function map(array $package, bool $legacyMeasurements = false): MappedPackage
     {
         $contents = $package['contents'] ?? [];
         if (! is_array($contents)) {
@@ -65,7 +66,7 @@ final class WooItemMapper
                 throw new InvalidArgumentException('WooCommerce package lines must be arrays.');
             }
 
-            $items[] = $this->mapLine($line);
+            $items[] = $this->mapLine($line, $legacyMeasurements);
         }
 
         return new MappedPackage($items, $this->fittingRequired, $this->partialRefusalRequired);
@@ -74,7 +75,7 @@ final class WooItemMapper
     /**
      * @param array<string, mixed> $line
      */
-    private function mapLine(array $line): MappedItem
+    private function mapLine(array $line, bool $legacyMeasurements): MappedItem
     {
         $product  = $line['data'] ?? null;
         $quantity = $this->quantity($line['quantity'] ?? null);
@@ -85,7 +86,7 @@ final class WooItemMapper
 
         $shippable = $this->isShippable($product);
         $fallbackApplied = false;
-        $parcel    = $shippable ? $this->parcel($product, $quantity, $fallbackApplied) : null;
+        $parcel    = $shippable ? $this->parcel($product, $quantity, $fallbackApplied, $legacyMeasurements) : null;
 
         return new MappedItem(
             $this->productString($product, 'get_sku'),
@@ -123,14 +124,19 @@ final class WooItemMapper
         return '' === $type ? 'simple' : $type;
     }
 
-    private function parcel(object $product, int $quantity, bool &$fallbackApplied): ?Parcel
+    private function parcel(object $product, int $quantity, bool &$fallbackApplied, bool $legacy): ?Parcel
     {
-        $length = $this->measurement($this->productString($product, 'get_length'), $this->dimensionFactor());
-        $width  = $this->measurement($this->productString($product, 'get_width'), $this->dimensionFactor());
-        $height = $this->measurement($this->productString($product, 'get_height'), $this->dimensionFactor());
-        $weight = $this->measurement($this->productString($product, 'get_weight'), $this->weightFactor());
+        $dimensionFactor = $this->unitFactor(MetricAmount::DIMENSION_FACTORS, $this->dimensionUnit, 'dimension');
+        $weightFactor = $this->unitFactor(MetricAmount::WEIGHT_FACTORS, $this->weightUnit, 'weight');
+        $length = $this->measurement($this->productString($product, 'get_length'), $dimensionFactor);
+        $width = $this->measurement($this->productString($product, 'get_width'), $dimensionFactor);
+        $height = $this->measurement($this->productString($product, 'get_height'), $dimensionFactor);
+        $weight = $this->measurement($this->productString($product, 'get_weight'), $weightFactor);
 
         foreach ([ 'length', 'width', 'height', 'weight' ] as $measurement) {
+            if ($legacy && null !== ${$measurement} && 0 === ${$measurement}->nearest()) {
+                ${$measurement} = null;
+            }
             if (null === ${$measurement} && isset($this->physicalFallback[ $measurement ])) {
                 ${$measurement} = $this->physicalFallback[ $measurement ];
                 $fallbackApplied = true;
@@ -141,12 +147,19 @@ final class WooItemMapper
             return null;
         }
 
-        return new Parcel($length, $width, $height, $weight * $quantity);
+        $count = MetricAmount::parse((string) $quantity);
+        if ($legacy) {
+            $grams = MetricAmount::parse((string) $weight->nearest())->times($count)->ceiling();
+
+            return new Parcel($length->nearest(), $width->nearest(), $height->nearest(), $grams);
+        }
+
+        return Parcel::measured($length, $width, $height, $weight->times($count));
     }
 
     /**
      * @param array<string,string|bool> $fallback
-     * @return array<string,int>
+     * @return array<string,MetricAmount>
      */
     private function normalizeFallback(array $fallback): array
     {
@@ -171,21 +184,8 @@ final class WooItemMapper
         $heightValue = (string) $fallback['height'];
         $weightUnit = (string) $fallback['weight_unit'];
         $dimensionUnit = (string) $fallback['dimension_unit'];
-        $weightFactor = $this->unitFactor(
-            [
-                'g' => [ 1, 1 ],
-                'kg' => [ 1000, 1 ],
-                'lbs' => [ 45359237, 100000 ],
-                'oz' => [ 28349523125, 1000000000 ],
-            ],
-            $weightUnit,
-            'fallback weight',
-        );
-        $dimensionFactor = $this->unitFactor(
-            [ 'mm' => [ 1, 1 ], 'cm' => [ 10, 1 ], 'm' => [ 1000, 1 ], 'in' => [ 127, 5 ], 'yd' => [ 4572, 5 ] ],
-            $dimensionUnit,
-            'fallback dimension',
-        );
+        $weightFactor = $this->unitFactor(MetricAmount::WEIGHT_FACTORS, $weightUnit, 'fallback weight');
+        $dimensionFactor = $this->unitFactor(MetricAmount::DIMENSION_FACTORS, $dimensionUnit, 'fallback dimension');
         $weight = $this->measurement($weightValue, $weightFactor);
         $length = $this->measurement($lengthValue, $dimensionFactor);
         $width = $this->measurement($widthValue, $dimensionFactor);
@@ -197,67 +197,26 @@ final class WooItemMapper
         return [ 'weight' => $weight, 'length' => $length, 'width' => $width, 'height' => $height ];
     }
 
-    /** @return array{int,int} */
-    private function dimensionFactor(): array
+    /** @param array<string,string> $factors */
+    private function unitFactor(array $factors, string $unit, string $kind): string
     {
-        $factors = [
-            'mm' => [ 1, 1 ],
-            'cm' => [ 10, 1 ],
-            'm'  => [ 1000, 1 ],
-            'in' => [ 127, 5 ],
-            'yd' => [ 4572, 5 ],
-        ];
-
-        return $this->unitFactor($factors, $this->dimensionUnit, 'dimension');
-    }
-
-    /** @return array{int,int} */
-    private function weightFactor(): array
-    {
-        $factors = [
-            'g'   => [ 1, 1 ],
-            'kg'  => [ 1000, 1 ],
-            'lbs' => [ 45359237, 100000 ],
-            'oz'  => [ 28349523125, 1000000000 ],
-        ];
-
-        return $this->unitFactor($factors, $this->weightUnit, 'weight');
-    }
-
-    /**
-     * @param array<string,array{int,int}> $factors
-     * @return array{int,int}
-     */
-    private function unitFactor(array $factors, string $unit, string $kind): array
-    {
-        if (! isset($factors[ $unit ])) {
-            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception data is internal; presentation adapters escape output.
+        if (! isset($factors[$unit])) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The exception identifies invalid configuration.
             throw new InvalidArgumentException(sprintf('Unsupported WooCommerce %s unit "%s".', $kind, $unit));
         }
 
-        return $factors[ $unit ];
+        return $factors[$unit];
     }
 
-    /**
-     * @param array<int, int> $factor A positive numerator and denominator.
-     */
-    private function measurement(string $value, array $factor): ?int
+    private function measurement(string $value, string $factor): ?MetricAmount
     {
-        if ('' === trim($value)) {
+        $value = trim($value);
+        if ('' === $value) {
             return null;
         }
+        $amount = MetricAmount::parse($value)->times(MetricAmount::parse($factor));
 
-        list($digits, $scale) = $this->decimalParts($value);
-        $numerator              = $digits * $factor[0];
-        $denominator            = (10 ** $scale) * $factor[1];
-        $result                 = intdiv($numerator, $denominator);
-        $remainder              = $numerator % $denominator;
-
-        if (0 !== $remainder && $remainder * 2 >= $denominator) {
-            ++$result;
-        }
-
-        return 0 < $result ? $result : null;
+        return '0' === $amount->decimal() ? null : $amount;
     }
 
     /** @param mixed $value */

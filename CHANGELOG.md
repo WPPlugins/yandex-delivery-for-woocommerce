@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.10 — 2026-11-23
+
+- Round shipment weights up to whole grams and dimensions up to whole centimetres after packing. Preserve fractional metric and imperial measurements across quantities and keep previously confirmed packing plans.
+
 ## 1.0.9 — 2026-11-23
 
 - Fix item prices and assessed values sent to Yandex Delivery when WooCommerce displays prices with zero or a different number of decimal places. RUB amounts are converted to kopecks independently of the store display settings.

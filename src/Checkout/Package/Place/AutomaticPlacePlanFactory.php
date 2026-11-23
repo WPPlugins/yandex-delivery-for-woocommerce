@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yandex\Delivery\WooCommerce\Checkout\Package\Place;
 
 use InvalidArgumentException;
+use Yandex\Delivery\WooCommerce\Domain\ValueObject\MetricAmount;
 use Yandex\Delivery\WooCommerce\Checkout\Package\Mapping\MappedPackage;
 use Yandex\Delivery\WooCommerce\Domain\Model\PlaceAllocation;
 use Yandex\Delivery\WooCommerce\Domain\Model\PlacePlan;
@@ -56,8 +57,8 @@ final class AutomaticPlacePlanFactory
         $allocations = [];
         $length = 0;
         $width = 0;
-        $height = 0;
-        $weight = 0;
+        $height = MetricAmount::parse('0');
+        $weight = MetricAmount::parse('0');
         $complete = true;
         foreach ($package->getItems() as $itemIndex => $item) {
             if (! $item->isShippable()) {
@@ -74,24 +75,17 @@ final class AutomaticPlacePlanFactory
             rsort($sides, SORT_NUMERIC);
             $length = max($length, $sides[0]);
             $width = max($width, $sides[1]);
-            if ($sides[2] > intdiv(PHP_INT_MAX - $height, $item->getQuantity())) {
-                throw new InvalidArgumentException('Combined place dimensions exceed the supported range.');
-            }
-            $height += $sides[2] * $item->getQuantity();
-
-            // Mapped parcels already contain the line weight, but a fallback is per unit.
-            $weightQuantity = null === $original ? $item->getQuantity() : 1;
-            if ($parcel->getWeightGrams() > intdiv(PHP_INT_MAX - $weight, $weightQuantity)) {
-                throw new InvalidArgumentException('Combined place weight exceeds the supported range.');
-            }
-            $weight += $parcel->getWeightGrams() * $weightQuantity;
+            $count = MetricAmount::parse((string) $item->getQuantity());
+            $height = $height->plus($parcel->shortestSide()->times($count));
+            $lineWeight = $parcel->exactWeight();
+            $weight = $weight->plus(null === $original ? $lineWeight->times($count) : $lineWeight);
             $allocations[] = new PlaceAllocation($itemIndex, $item->getQuantity());
         }
 
         if ([] === $allocations) {
             throw new InvalidArgumentException('A place plan requires at least one shippable item.');
         }
-        $parcel = new Parcel($length, $width, $height, $weight);
+        $parcel = new Parcel($length, $width, $height->ceiling(), $weight->ceiling());
 
         return new PlacePlan($package, [
             new EffectivePlace($barcodePrefix . '-place-1', $complete ? $parcel : null, $parcel, $allocations),

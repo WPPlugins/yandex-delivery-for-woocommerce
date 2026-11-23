@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yandex\Delivery\WooCommerce\Admin\Settings;
 
 use InvalidArgumentException;
+use Yandex\Delivery\WooCommerce\Domain\ValueObject\MetricAmount;
 
 /** Strict codec for the complete, site or instance owned delivery profile. */
 final class DeliveryProfileCodec
@@ -117,19 +118,8 @@ final class DeliveryProfileCodec
             throw new InvalidArgumentException('Product physical fallback dimension unit is unsupported.');
         }
 
-        $weightFactors = [
-            'g' => [ 1, 1 ],
-            'kg' => [ 1000, 1 ],
-            'lbs' => [ 45359237, 100000 ],
-            'oz' => [ 28349523125, 1000000000 ],
-        ];
-        $dimensionFactors = [
-            'mm' => [ 1, 1 ],
-            'cm' => [ 10, 1 ],
-            'm' => [ 1000, 1 ],
-            'in' => [ 127, 5 ],
-            'yd' => [ 4572, 5 ],
-        ];
+        $weightFactors = MetricAmount::WEIGHT_FACTORS;
+        $dimensionFactors = MetricAmount::DIMENSION_FACTORS;
 
         return [
             'enabled' => $value['enabled'],
@@ -164,25 +154,14 @@ final class DeliveryProfileCodec
 
     /**
      * @param mixed $value
-     * @param array{int, int} $factor
      */
-    private static function measurement($value, array $factor, int $maximumCanonical): string
+    private static function measurement($value, string $factor, int $maximumCanonical): string
     {
         if (! is_string($value) || ! preg_match('/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,6})?$/D', $value)) {
             throw new InvalidArgumentException('Product physical fallback measurement is invalid.');
         }
-        $parts = explode('.', $value, 2);
-        $digits = $parts[0] . ($parts[1] ?? '');
-        if (15 < strlen($digits)) {
-            throw new InvalidArgumentException('Product physical fallback measurement is outside its permitted range.');
-        }
-        $integer = (int) $digits;
-        if ($integer > intdiv(PHP_INT_MAX, $factor[0])) {
-            throw new InvalidArgumentException('Product physical fallback measurement is outside its permitted range.');
-        }
-        $denominator = (10 ** strlen($parts[1] ?? '')) * $factor[1];
-        $canonical = intdiv($integer * $factor[0], $denominator);
-        if (1 > $canonical || $maximumCanonical < $canonical) {
+        $canonical = MetricAmount::parse($value)->times(MetricAmount::parse($factor))->ceiling();
+        if ($canonical < 1 || $canonical > $maximumCanonical) {
             throw new InvalidArgumentException('Product physical fallback measurement is outside its permitted range.');
         }
 

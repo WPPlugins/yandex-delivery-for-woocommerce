@@ -294,6 +294,7 @@ class ComposerStaticInit6745dd43216596bb3a0c152e89165ac6
         'Yandex\\Delivery\\WooCommerce\\Domain\\Policy\\StatusDecision' => __DIR__ . '/../..' . '/src/Domain/Policy/StatusDecision.php',
         'Yandex\\Delivery\\WooCommerce\\Domain\\Policy\\StatusPolicy' => __DIR__ . '/../..' . '/src/Domain/Policy/StatusPolicy.php',
         'Yandex\\Delivery\\WooCommerce\\Domain\\ValueObject\\CanonicalKey' => __DIR__ . '/../..' . '/src/Domain/ValueObject/CanonicalKey.php',
+        'Yandex\\Delivery\\WooCommerce\\Domain\\ValueObject\\MetricAmount' => __DIR__ . '/../..' . '/src/Domain/ValueObject/MetricAmount.php',
         'Yandex\\Delivery\\WooCommerce\\Domain\\ValueObject\\MoneyRUB' => __DIR__ . '/../..' . '/src/Domain/ValueObject/MoneyRUB.php',
         'Yandex\\Delivery\\WooCommerce\\Domain\\ValueObject\\PackageIdentity' => __DIR__ . '/../..' . '/src/Domain/ValueObject/PackageIdentity.php',
         'Yandex\\Delivery\\WooCommerce\\Domain\\ValueObject\\PackageScope' => __DIR__ . '/../..' . '/src/Domain/ValueObject/PackageScope.php',

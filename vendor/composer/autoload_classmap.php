@@ -279,6 +279,7 @@ return array(
     'Yandex\\Delivery\\WooCommerce\\Domain\\Policy\\StatusDecision' => $baseDir . '/src/Domain/Policy/StatusDecision.php',
     'Yandex\\Delivery\\WooCommerce\\Domain\\Policy\\StatusPolicy' => $baseDir . '/src/Domain/Policy/StatusPolicy.php',
     'Yandex\\Delivery\\WooCommerce\\Domain\\ValueObject\\CanonicalKey' => $baseDir . '/src/Domain/ValueObject/CanonicalKey.php',
+    'Yandex\\Delivery\\WooCommerce\\Domain\\ValueObject\\MetricAmount' => $baseDir . '/src/Domain/ValueObject/MetricAmount.php',
     'Yandex\\Delivery\\WooCommerce\\Domain\\ValueObject\\MoneyRUB' => $baseDir . '/src/Domain/ValueObject/MoneyRUB.php',
     'Yandex\\Delivery\\WooCommerce\\Domain\\ValueObject\\PackageIdentity' => $baseDir . '/src/Domain/ValueObject/PackageIdentity.php',
     'Yandex\\Delivery\\WooCommerce\\Domain\\ValueObject\\PackageScope' => $baseDir . '/src/Domain/ValueObject/PackageScope.php',

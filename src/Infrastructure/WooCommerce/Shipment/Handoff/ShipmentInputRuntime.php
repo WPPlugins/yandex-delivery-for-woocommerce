@@ -827,6 +827,7 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
             /** @var \WC_Order $order */
             $available = [];
             $packageKey = $durableResolved->getScope()->getPackageKey();
+            $legacyMeasurements = 'ceil' !== ($durableResolved->getProvenance()['measurement_rounding'] ?? null);
             foreach ($order->get_items('line_item') as $line) {
                 if (
                     ! is_object($line)
@@ -852,7 +853,10 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
                     'line_tax' => (string) $line->get_total_tax(),
                     'variation_id' => method_exists($line, 'get_variation_id') ? (int) $line->get_variation_id() : 0,
                 ];
-                $available[] = $this->lineMapper->map([ 'contents' => [ $contents ] ])->getItems()[0];
+                $available[] = $this->lineMapper->map(
+                    [ 'contents' => [ $contents ] ],
+                    $legacyMeasurements,
+                )->getItems()[0];
             }
             $selected = [];
             $used = [];
@@ -963,10 +967,7 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
         if (null === $expected || null === $actual) {
             return null === $expected && null === $actual;
         }
-        return $expected->getLengthMillimeters() === $actual->getLengthMillimeters()
-            && $expected->getWidthMillimeters() === $actual->getWidthMillimeters()
-            && $expected->getHeightMillimeters() === $actual->getHeightMillimeters()
-            && $expected->getWeightGrams() === $actual->getWeightGrams();
+        return $expected->lineMeasurements() === $actual->lineMeasurements();
     }
 
     /** @param object $order */

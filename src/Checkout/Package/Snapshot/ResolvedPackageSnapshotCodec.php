@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yandex\Delivery\WooCommerce\Checkout\Package\Snapshot;
 
 use InvalidArgumentException;
+use Yandex\Delivery\WooCommerce\Domain\ValueObject\MetricAmount;
 use Yandex\Delivery\WooCommerce\Checkout\Package\Mapping\MappedItem;
 use Yandex\Delivery\WooCommerce\Checkout\Package\Mapping\MappedPackage;
 use Yandex\Delivery\WooCommerce\Checkout\Package\Place\EffectivePlace;
@@ -45,7 +46,7 @@ final class ResolvedPackageSnapshotCodec
                 'tax_total_minor'        => $line->getTaxTotal()->getMinorUnits(),
                 'shippable'              => $line->isShippable(),
                 'product_physical_fallback_applied' => $line->isPhysicalFallbackApplied(),
-                'parcel'                 => $this->encodeParcel($line->getParcel()),
+                'parcel'                 => null === $line->getParcel() ? null : $line->getParcel()->lineMeasurements(),
             ];
         }
 
@@ -182,7 +183,7 @@ final class ResolvedPackageSnapshotCodec
                 MoneyRUB::fromMinorUnits($line['discounted_total_minor']),
                 MoneyRUB::fromMinorUnits($line['tax_total_minor']),
                 $line['shippable'],
-                $this->decodeParcel($line['parcel']),
+                $this->decodeLineParcel($line['parcel']),
                 $line['product_physical_fallback_applied'],
             );
         }
@@ -239,6 +240,25 @@ final class ResolvedPackageSnapshotCodec
         }
 
         return new PlacePlan($package, $resolved);
+    }
+
+    /** @param mixed $payload */
+    private function decodeLineParcel($payload): ?Parcel
+    {
+        $keys = ['length_mm', 'width_mm', 'height_mm', 'weight_grams'];
+        if (! is_array($payload) || ! $this->hasKeys($payload, $keys)) {
+            return $this->decodeParcel($payload);
+        }
+        $amounts = [];
+        foreach ($keys as $key) {
+            $value = $payload[$key];
+            if (! is_int($value) && ! is_string($value)) {
+                throw new InvalidArgumentException('Resolved package line measurement is malformed.');
+            }
+            $amounts[] = MetricAmount::parse((string) $value);
+        }
+
+        return Parcel::measured(...$amounts);
     }
 
     /** @param mixed $payload */
