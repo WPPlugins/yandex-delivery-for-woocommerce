@@ -18,7 +18,6 @@ final class WooPackageInputFactory
     public function __construct(
         string $weightUnit = 'kg',
         string $dimensionUnit = 'cm',
-        int $priceDecimals = 2,
         array $physicalFallback = [],
         bool $fittingRequired = false,
         bool $partialRefusalRequired = false
@@ -26,7 +25,6 @@ final class WooPackageInputFactory
         $this->items = new WooItemMapper(
             $weightUnit,
             $dimensionUnit,
-            $priceDecimals,
             $physicalFallback,
             $fittingRequired,
             $partialRefusalRequired,

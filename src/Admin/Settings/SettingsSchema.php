@@ -155,7 +155,7 @@ final class SettingsSchema
             ],
             self::INSTANCE_COMBINE_ORDER_ITEMS => [
                 'type' => 'yes_no',
-                'default' => 'no',
+                'default' => 'yes',
                 'title' => __('Combine order items into one shipping place', 'yandex-delivery-for-woocommerce'),
                 'label' => __('Combine order items into one shipping place', 'yandex-delivery-for-woocommerce'),
                 'description' => __(

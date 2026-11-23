@@ -2090,7 +2090,6 @@ final class WordPressCheckoutRuntime implements
     {
         $weightUnit    = function_exists('get_option') ? (string) get_option('woocommerce_weight_unit', 'kg') : 'kg';
         $dimensionUnit = function_exists('get_option') ? (string) get_option('woocommerce_dimension_unit', 'cm') : 'cm';
-        $decimals      = function_exists('wc_get_price_decimals') ? (int) wc_get_price_decimals() : 2;
         $instanceId = $scope->getShippingMethodInstanceId();
         $fallback = call_user_func($this->productFallbackSource, $instanceId);
         if (! is_array($fallback)) {
@@ -2108,7 +2107,6 @@ final class WordPressCheckoutRuntime implements
         return (new WooPackageInputFactory(
             $weightUnit,
             $dimensionUnit,
-            $decimals,
             $fallback,
             $itemServices['fitting'],
             $itemServices['particular_items_refuse'],

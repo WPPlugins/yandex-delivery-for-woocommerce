@@ -17,14 +17,13 @@ use Yandex\Delivery\WooCommerce\Domain\ValueObject\Parcel;
  */
 final class WooItemMapper
 {
+    private const RUB_DECIMALS = 2;
+
     /** @var string */
     private $weightUnit;
 
     /** @var string */
     private $dimensionUnit;
-
-    /** @var int */
-    private $priceDecimals;
 
     /** @var array<string,int> */
     private $physicalFallback;
@@ -39,18 +38,12 @@ final class WooItemMapper
     public function __construct(
         string $weightUnit = 'kg',
         string $dimensionUnit = 'cm',
-        int $priceDecimals = 2,
         array $physicalFallback = [],
         bool $fittingRequired = false,
         bool $partialRefusalRequired = false
     ) {
-        if (0 > $priceDecimals) {
-            throw new InvalidArgumentException('Price decimals cannot be negative.');
-        }
-
         $this->weightUnit    = strtolower(trim($weightUnit));
         $this->dimensionUnit = strtolower(trim($dimensionUnit));
-        $this->priceDecimals = $priceDecimals;
         $this->physicalFallback = $this->normalizeFallback($physicalFallback);
         $this->fittingRequired = $fittingRequired;
         $this->partialRefusalRequired = $partialRefusalRequired;
@@ -272,10 +265,10 @@ final class WooItemMapper
     {
         list($digits, $scale) = $this->decimalParts($this->scalarString($value, 'Money value'));
 
-        if ($scale <= $this->priceDecimals) {
-            $minorUnits = $digits * (10 ** ($this->priceDecimals - $scale));
+        if ($scale <= self::RUB_DECIMALS) {
+            $minorUnits = $digits * (10 ** (self::RUB_DECIMALS - $scale));
         } else {
-            $divisor    = 10 ** ($scale - $this->priceDecimals);
+            $divisor    = 10 ** ($scale - self::RUB_DECIMALS);
             $minorUnits = intdiv($digits, $divisor);
             $remainder  = $digits % $divisor;
             if (0 !== $remainder && $remainder * 2 >= $divisor) {

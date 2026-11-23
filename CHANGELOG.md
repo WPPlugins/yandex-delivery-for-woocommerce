@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.9 — 2026-11-23
+
+- Fix item prices and assessed values sent to Yandex Delivery when WooCommerce displays prices with zero or a different number of decimal places. RUB amounts are converted to kopecks independently of the store display settings.
+- Combine items in each shipment into one shipping place by default. Stores can turn this off in their delivery profile.
+
 ## 1.0.8 — 2026-11-16
 
 - Add opt-in combined shipping places in Quick Setup and delivery profiles: sum weights and stack each item's shortest side, preserving manual place plans and frozen orders.

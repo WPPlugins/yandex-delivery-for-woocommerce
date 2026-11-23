@@ -1,8 +1,8 @@
 <?php return array(
     'root' => array(
         'name' => 'yandex/yandex-delivery-woocommerce',
-        'pretty_version' => '1.0.8',
-        'version' => '1.0.8.0',
+        'pretty_version' => '1.0.9',
+        'version' => '1.0.9.0',
         'reference' => null,
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
@@ -11,8 +11,8 @@
     ),
     'versions' => array(
         'yandex/yandex-delivery-woocommerce' => array(
-            'pretty_version' => '1.0.8',
-            'version' => '1.0.8.0',
+            'pretty_version' => '1.0.9',
+            'version' => '1.0.9.0',
             'reference' => null,
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',

@@ -91,11 +91,9 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
                 'woocommerce_dimension_unit',
                 'cm',
             ) : 'cm';
-            $priceDecimals = function_exists('wc_get_price_decimals') ? (int) wc_get_price_decimals() : 2;
             $lineMapper = new WooItemMapper(
                 $weightUnit,
                 $dimensionUnit,
-                $priceDecimals,
                 $physicalFallback,
                 $fittingRequired,
                 $partialRefusalRequired,

@@ -5,7 +5,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 7.3.0
 WC tested up to: 11.2.2
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,11 @@ This plugin is distributed under the GNU General Public License, version 2 or, a
 See LICENSE for the complete terms. Yandex Delivery and Yandex Maps services are subject to their separate terms.
 
 == Changelog ==
+
+= 1.0.9 =
+
+* Fix item prices and assessed values sent to Yandex Delivery when WooCommerce displays prices with zero or a different number of decimal places. RUB amounts are converted to kopecks independently of the store display settings.
+* Combine items in each shipment into one shipping place by default. Stores can turn this off in their delivery profile.
 
 = 1.0.8 =
 
