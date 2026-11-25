@@ -543,8 +543,8 @@ msgstr "%s — укажите адрес, чтобы рассчитать сто
 #. translators: %d: estimated number of delivery days.
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:507
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:593
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:780
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:814
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:787
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:821
 #: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:444
 #, php-format
 msgid "%d day"
@@ -555,8 +555,8 @@ msgstr[2] "%d дней"
 msgstr[3] "%d дня"
 
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:510
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:783
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:817
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:790
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:824
 #: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:439
 msgid "Delivery time to be confirmed"
 msgstr "Срок уточняется"
@@ -598,7 +598,7 @@ msgstr "Использовать склад"
 msgid "Delivery token"
 msgstr "Токен доставки"
 
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:336
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:343
 msgid "Refresh Yandex Delivery and confirm your delivery option before placing the order."
 msgstr "Обновите Яндекс Доставку и подтвердите вариант доставки перед оформлением заказа."
 
@@ -1077,15 +1077,15 @@ msgid "Station ID: %s"
 msgstr "Идентификатор станции: %s"
 
 #: assets/src/checkout/classic/classic-checkout.js:62
-#: assets/src/checkout/runtime/index.js:366
+#: assets/src/checkout/runtime/index.js:362
 msgid "Select a pickup point before placing your order."
 msgstr "Выберите пункт выдачи перед оформлением заказа."
 
-#: assets/src/checkout/runtime/index.js:367
+#: assets/src/checkout/runtime/index.js:363
 msgid "Pickup point selection could not be updated. Please try again."
 msgstr "Не удалось обновить выбранный пункт выдачи. Повторите попытку."
 
-#: assets/src/point-picker/browser-view.js:643
+#: assets/src/point-picker/browser-view.js:666
 msgid "Pickup point selected."
 msgstr "Пункт выдачи выбран."
 
@@ -1151,7 +1151,7 @@ msgid "No pickup points found."
 msgstr "Пункты выдачи не найдены."
 
 #: assets/src/point-picker/browser-view.js:16
-#: assets/src/point-picker/map/yandex-maps.js:182
+#: assets/src/point-picker/map/yandex-maps.js:258
 msgid "Saving pickup point…"
 msgstr "Сохранение пункта выдачи…"
 
@@ -1172,7 +1172,7 @@ msgid "Pickup point could not be reset."
 msgstr "Не удалось сбросить пункт выдачи."
 
 #: assets/src/point-picker/browser-view.js:25
-#: assets/src/point-picker/map/yandex-maps.js:185
+#: assets/src/point-picker/map/yandex-maps.js:261
 msgid "Select this pickup point"
 msgstr "Выбрать этот пункт"
 
@@ -1209,7 +1209,7 @@ msgstr "Другое"
 msgid "Type: %s"
 msgstr "Тип: %s"
 
-#: assets/src/point-picker/browser-view.js:201
+#: assets/src/point-picker/browser-view.js:203
 #: assets/src/point-picker/render/index.js:38
 msgid "Pickup points map"
 msgstr "Карта пунктов выдачи"
@@ -1219,27 +1219,28 @@ msgstr "Карта пунктов выдачи"
 msgid "Close pickup point picker"
 msgstr "Закрыть окно выбора пункта выдачи"
 
-#: assets/src/point-picker/browser-view.js:313
-#: assets/src/point-picker/browser-view.js:346
-#: assets/src/point-picker/map/yandex-maps.js:307
+#: assets/src/point-picker/browser-view.js:338
+#: assets/src/point-picker/browser-view.js:371
+#: assets/src/point-picker/map/yandex-maps.js:355
 msgid "Map unavailable. Use the pickup point list."
 msgstr "Карта недоступна. Используйте список пунктов выдачи."
 
 #. translators: %s: selected pickup point name.
-#: assets/src/point-picker/browser-view.js:640
+#: assets/src/point-picker/browser-view.js:663
 #: assets/src/point-picker/projection/customer-point.js:178
 #, js-format
 msgid "Selected: %s"
 msgstr "Выбрано: %s"
 
-#: assets/src/point-picker/map/yandex-maps.js:248
-#: assets/src/point-picker/map/yandex-maps.js:328
+#: assets/src/point-picker/browser-view.js:311
+#: assets/src/point-picker/map/yandex-maps.js:313
+#: assets/src/point-picker/map/yandex-maps.js:376
 msgid "Loading map…"
 msgstr "Загрузка карты…"
 
 #. translators: %d: number of pickup point locations on the map.
-#: assets/src/point-picker/map/yandex-maps.js:373
-#: assets/src/point-picker/map/yandex-maps.js:402
+#: assets/src/point-picker/map/yandex-maps.js:432
+#: assets/src/point-picker/map/yandex-maps.js:479
 #, js-format
 msgid "Pickup points map, %d location"
 msgid_plural "Pickup points map, %d locations"
@@ -1268,7 +1269,8 @@ msgstr "Найти пункт выдачи"
 msgid "Pickup point filters"
 msgstr "Фильтры пунктов выдачи"
 
-#: assets/src/point-picker/browser-view.js:226
+#: assets/src/point-picker/browser-view.js:230
+#: assets/src/point-picker/map/yandex-maps.js:224
 #: assets/src/point-picker/projection/index.js:118
 msgid "Close"
 msgstr "Закрыть"
@@ -2359,7 +2361,7 @@ msgid "Courier pickup updated. Reload the page before taking another pickup acti
 msgstr "Вызов курьера обновлён. Обновите страницу перед следующим действием с вызовом."
 
 #. translators: %d: number of physical shipments.
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:610
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:617
 #: assets/src/checkout/blocks/public-slot.js:83
 #: assets/src/checkout/classic/group-view.js:16
 #, php-format,js-format
@@ -3249,15 +3251,15 @@ msgstr "Доставлено"
 msgid "Returned"
 msgstr "Возвращено"
 
-#: assets/src/point-picker/map/yandex-maps.js:174
+#: assets/src/point-picker/map/yandex-maps.js:252
 msgid "Calculating delivery price and time…"
 msgstr "Рассчитываем стоимость и срок доставки…"
 
-#: assets/src/point-picker/map/yandex-maps.js:178
+#: assets/src/point-picker/map/yandex-maps.js:251
 msgid "Delivery price and time could not be calculated."
 msgstr "Не удалось рассчитать стоимость и срок доставки."
 
-#: assets/src/point-picker/map/yandex-maps.js:184
+#: assets/src/point-picker/map/yandex-maps.js:260
 msgid "Retry calculation"
 msgstr "Повторить расчёт"
 
@@ -3780,7 +3782,7 @@ msgstr "Яндекс Доставка: не удалось согласоват�
 msgid "%s — estimated price, choose a pickup point"
 msgstr "%s — ориентировочная стоимость, выберите ПВЗ"
 
-#: assets/src/checkout/runtime/index.js:247
+#: assets/src/checkout/runtime/index.js:243
 msgid "Choose a pickup point for the exact price"
 msgstr "Точная стоимость после выбора ПВЗ"
 

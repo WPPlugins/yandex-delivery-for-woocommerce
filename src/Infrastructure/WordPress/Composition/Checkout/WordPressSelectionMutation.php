@@ -28,7 +28,7 @@ use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Session\PreparedGroup
 use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Session\WooSessionGroupPreviewStore;
 use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Session\WooSessionGroupSelectionStore;
 use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Shipping\RateIds;
-use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Concurrency\WpLock;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Concurrency\WooCommerceRequestCounter;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Concurrency\SharedCallbackLock;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\SystemClock;
 use Yandex\Delivery\WooCommerce\Module\Checkout\PreparedEvidence;
@@ -42,6 +42,8 @@ use Yandex\Delivery\WooCommerce\Ports\ErrorLogger;
 /** One guarded mutation pipeline shared by Classic and native Store API transports. */
 final class WordPressSelectionMutation implements CheckoutRuntimeContext
 {
+    private const PICKUP_SEARCH_REQUESTS_PER_MINUTE = 60;
+
     /** @var callable|null */
     private $runtimeFactory;
     /** @var ErrorLogger|null */
@@ -275,8 +277,13 @@ final class WordPressSelectionMutation implements CheckoutRuntimeContext
     public function registerPickupSearch(): void
     {
         $runtime = $this->runtime();
+        $limiter = new PublicRequestLimiter(
+            new WooCommerceRequestCounter(),
+            new SystemClock(),
+            self::PICKUP_SEARCH_REQUESTS_PER_MINUTE,
+        );
         $route   = new PickupPointRestRoute(
-            new PickupPointController($runtime, new PublicRequestLimiter(new WpLock(), new SystemClock())),
+            new PickupPointController($runtime, $limiter),
             null,
             null,
             function (

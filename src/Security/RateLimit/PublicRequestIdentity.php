@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Yandex\Delivery\WooCommerce\Security\RateLimit;
 
-/**
- * Stable caller dimensions for public endpoints. Missing values deliberately
- * collapse to shared buckets instead of omitting a limiter dimension.
- */
+/** Server-derived identity for public endpoints. */
 final class PublicRequestIdentity
 {
     /** @var string */
@@ -34,6 +31,18 @@ final class PublicRequestIdentity
             'session' => $this->sessionId,
             'ip'      => $this->ipAddress,
         ];
+    }
+
+    /** @return array<string, string> One pickup quota per account, guest session or fallback IP, in that order. */
+    public function pickupCustomer(): array
+    {
+        foreach ($this->dimensions() as $dimension => $value) {
+            if ('unknown' !== $value) {
+                return [ $dimension => $value ];
+            }
+        }
+
+        throw new RateLimitUnavailable('Pickup search has no customer identity.');
     }
 
     private function valueOrUnknown(?string $value): string

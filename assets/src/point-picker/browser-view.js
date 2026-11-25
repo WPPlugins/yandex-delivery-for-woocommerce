@@ -111,6 +111,7 @@ export const createBrowserPointPickerView = ({
   changeTriggerOnSelection = false,
   isTriggerVisible = () => true,
   getCustomerAddress = () => '',
+  locateCustomer = null,
   previewPoint = null,
   getAggregate = () => null,
   isAggregateFresh = () => true,
@@ -124,6 +125,7 @@ export const createBrowserPointPickerView = ({
     || typeof changeTriggerOnSelection !== 'boolean'
     || typeof isTriggerVisible !== 'function'
     || typeof getCustomerAddress !== 'function'
+    || (locateCustomer !== null && typeof locateCustomer !== 'function')
     || (previewPoint !== null && typeof previewPoint !== 'function')
     || typeof getAggregate !== 'function'
     || typeof isAggregateFresh !== 'function'
@@ -200,6 +202,8 @@ export const createBrowserPointPickerView = ({
     mapHost.setAttribute('role', 'region');
     mapHost.setAttribute('aria-label', __('Pickup points map', 'yandex-delivery-for-woocommerce'));
     mapHost.hidden = true;
+    let mapLayer = null;
+    let spinner = null;
     let overlay = null;
     let dialogClose = null;
     if (dialogMode) {
@@ -229,6 +233,18 @@ export const createBrowserPointPickerView = ({
       const workspace = documentRef.createElement('div');
       workspace.className = 'ydwc-point-picker__workspace';
       workspace.append(listHost, mapHost);
+      if (previewPoint && mapEnabled) {
+        mapHost.tabIndex = -1;
+        mapLayer = documentRef.createElement('div');
+        mapLayer.className = 'ydwc-point-picker__map-layer';
+        spinner = documentRef.createElement('span');
+        spinner.className = 'ydwc-point-picker__spinner';
+        spinner.hidden = true;
+        spinner.setAttribute('aria-hidden', 'true');
+        mapLayer.append(spinner);
+        workspace.append(mapLayer);
+        panel.classList.add('ydwc-point-picker--map-layer');
+      }
       panel.classList.add('ydwc-point-picker', 'ydwc-point-picker__dialog');
       panel.setAttribute('role', 'dialog');
       panel.setAttribute('aria-modal', 'true');
@@ -291,6 +307,15 @@ export const createBrowserPointPickerView = ({
     const renderMapStatus = () => {
       mapStatus.dataset.state = mapMessage ? 'status' : 'idle';
       mapStatus.textContent = mapMessage;
+      if (spinner) {
+        const loadingMap = mapMessage === __('Loading map…', 'yandex-delivery-for-woocommerce');
+        spinner.hidden = !mapAvailable || mapFailed || !(searchPhase === 'loading' || loadingMap);
+        mapStatus.classList.toggle('ydwc-point-picker__sr-status', loadingMap && !spinner.hidden);
+        const overlayStatus = !mapFailed && mapAvailable && (status.textContent === text.saving
+          || (status.textContent === text.loading && !spinner.hidden));
+        status.classList.toggle('ydwc-point-picker__sr-status', overlayStatus);
+        mapLayer.hidden = !mapAvailable || mapFailed;
+      }
     };
     const setBusy = (busy) => {
       shell.setAttribute('aria-busy', String(busy));
@@ -336,13 +361,13 @@ export const createBrowserPointPickerView = ({
     const mapView = mapAvailable
       ? mapViewFactory({
         container: mapHost,
+        previewHost: mapLayer || mapHost,
         apiKey: mapsBrowserKey,
         onSelect: choosePoint,
         onPreview: previewPoint,
         onStatus: (message) => {
           if (mapFailed) return;
           mapMessage = message;
-          renderMapStatus();
           if (message === __('Map unavailable. Use the pickup point list.', 'yandex-delivery-for-woocommerce')) {
             // A rejected Maps loader remains rejected for this view. Rendering
             // its fallback must not schedule another failed map update.
@@ -350,6 +375,7 @@ export const createBrowserPointPickerView = ({
             if (dialogMode) panel.dataset.mapAvailable = 'false';
             projection.setResultsVisible(true);
           }
+          renderMapStatus();
         },
         onBoundsChange: (bounds, { userAction = true } = {}) => {
           if (!destroyed && state.open) {
@@ -438,6 +464,12 @@ export const createBrowserPointPickerView = ({
         if (filterStateKey) filterStateByPackage.set(filterStateKey, [...filterIds]);
       },
     });
+    const closeOnEscape = (event) => {
+      if (!state.open || event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      projection.close();
+    };
     if (dialogMode) {
       const closeDialog = () => projection.close();
       dialogClose.addEventListener('click', closeDialog);
@@ -445,12 +477,6 @@ export const createBrowserPointPickerView = ({
         if (event.target === overlay) closeDialog();
       });
       panel.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          event.stopPropagation();
-          closeDialog();
-          return;
-        }
         if (event.key !== 'Tab') return;
         const items = focusableDialogItems(panel);
         if (items.length === 0) {
@@ -482,6 +508,17 @@ export const createBrowserPointPickerView = ({
       else if (catalog && !catalog.hasSelection()) catalog.focus();
       else projection.focusSearch();
     };
+
+    const locateForPicker = locateCustomer || (async (address, isCurrent) => {
+      if (typeof address === 'string' && address.trim() !== '' && mapView?.locateAddress) {
+        try {
+          const coords = await locationWithin(() => mapView.locateAddress(address), 6000);
+          if (validCoordinates(coords)) return coords;
+        } catch (_error) { /* Try browser location if the picker still needs it. */ }
+      }
+      if (!isCurrent()) return null;
+      return (await currentPosition(navigatorRef)).coords;
+    });
 
     const loadInitialViewport = () => {
       if (catalog) {
@@ -515,29 +552,10 @@ export const createBrowserPointPickerView = ({
 
       const isCurrent = () => !destroyed && state.open && revision === locationRevision
         && getCustomerAddress() === address;
-      void (async () => {
-        let coords;
-        if (typeof address === 'string' && address.trim() !== '' && mapView?.locateAddress) {
-          try {
-            coords = await locationWithin(() => mapView.locateAddress(address), 6000);
-            if (!validCoordinates(coords)) throw new TypeError('Customer address coordinates are invalid.');
-          } catch (_addressError) {
-            coords = null;
-          }
-        }
-        if (!isCurrent()) return;
-        if (!coords) {
-          try {
-            ({ coords } = await currentPosition(navigatorRef));
-            if (!validCoordinates(coords)) throw new TypeError('Browser geolocation coordinates are invalid.');
-          } catch (_error) {
-            if (!isCurrent()) return;
-            coords = null;
-          }
-        }
-        if (!isCurrent()) return;
-        showViewport(coords ? nearbyBounds(coords) : bounds);
-      })();
+      const applyLocation = (coords) => {
+        if (isCurrent()) showViewport(validCoordinates(coords || {}) ? nearbyBounds(coords) : bounds);
+      };
+      void locateForPicker(address, isCurrent).then(applyLocation, () => applyLocation(null));
     };
     // A pending location belongs to this opening only and must not override
     // map gestures, point selection or work in the search/filter controls.
@@ -560,12 +578,17 @@ export const createBrowserPointPickerView = ({
     const update = (nextState) => {
       state = nextState;
       const justOpened = state.open && !wasOpen;
-      if (!state.open && wasOpen) locationRevision += 1;
+      if (!state.open && wasOpen) {
+        locationRevision += 1;
+        mapView?.closePreview?.();
+      }
       wasOpen = state.open;
       if (justOpened && dialogMode && previousBodyOverflow === null) {
+        documentRef.addEventListener('keydown', closeOnEscape, true);
         previousBodyOverflow = documentRef.body.style.overflow;
         documentRef.body.style.overflow = 'hidden';
       } else if (!state.open && dialogMode && previousBodyOverflow !== null) {
+        documentRef.removeEventListener('keydown', closeOnEscape, true);
         documentRef.body.style.overflow = previousBodyOverflow;
         previousBodyOverflow = null;
       }
@@ -720,8 +743,20 @@ export const createBrowserPointPickerView = ({
 
     return {
       update,
+      checkoutContextChanged(available) {
+        mapView?.invalidatePreviews?.(available);
+        if (locationPending) {
+          locationRevision += 1;
+          if (available) loadInitialViewport();
+          return;
+        }
+        const bounds = viewportLoader.getState().bbox;
+        viewportLoader.cancel();
+        if (available && bounds) viewportLoader.load(bounds);
+      },
       destroy() {
         destroyed = true;
+        documentRef.removeEventListener('keydown', closeOnEscape, true);
         catalog?.destroy();
         unsubscribeViewport();
         viewportLoader.cancel();

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.11 — 2026-11-25
+
+- Keep the pickup map and point details open while WooCommerce recalculates the order. Use the checkout address first and center the map when the selected point details would otherwise fall outside it.
+- Allow 60 pickup-point searches per minute per shopper. Guests with separate WooCommerce sessions can search independently on the same IP address.
+
 ## 1.0.10 — 2026-11-23
 
 - Round shipment weights up to whole grams and dimensions up to whole centimetres after packing. Preserve fractional metric and imperial measurements across quantities and keep previously confirmed packing plans.

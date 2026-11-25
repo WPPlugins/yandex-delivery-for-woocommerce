@@ -24,13 +24,15 @@ export const estimateLocation = async ({ geolocate, geocode, address }) => {
   return MOSCOW;
 };
 
-export const browserEstimateLocation = (address, apiKey, documentRef) => estimateLocation({
+const locationMaxAgeMs = 300000;
+
+const browserEstimateLocation = (address, apiKey, documentRef) => estimateLocation({
   address,
   geolocate: () => new Promise((resolve, reject) => {
     const geolocation = documentRef.defaultView?.navigator?.geolocation;
     if (!geolocation) { reject(new Error('geolocation_unavailable')); return; }
     geolocation.getCurrentPosition(({ coords }) => resolve(coords), reject, {
-      enableHighAccuracy: false, maximumAge: 300000, timeout: 4000,
+      enableHighAccuracy: false, maximumAge: locationMaxAgeMs, timeout: 4000,
     });
   }),
   geocode: async (line) => {
@@ -40,6 +42,19 @@ export const browserEstimateLocation = (address, apiKey, documentRef) => estimat
     return { latitude: coordinates?.[0], longitude: coordinates?.[1] };
   },
 });
+
+// The estimate and an open picker can request the same address before geocoding finishes.
+const locations = new WeakMap();
+
+export const checkoutLocation = (address, apiKey, documentRef) => {
+  const cached = locations.get(documentRef);
+  if (cached && cached.address === address && cached.apiKey === apiKey && Date.now() < cached.expiresAt) {
+    return cached.promise;
+  }
+  const promise = browserEstimateLocation(address, apiKey, documentRef);
+  locations.set(documentRef, { address, apiKey, promise, expiresAt: Date.now() + locationMaxAgeMs });
+  return promise;
+};
 
 export const estimateNearbyPickup = async ({ locate, search, quote, isCurrent = () => true }) => {
   const center = await locate();

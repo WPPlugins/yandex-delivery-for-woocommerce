@@ -1,5 +1,5 @@
-import { createPointPicker, createPickupPointRestSource } from '../../point-picker/index.js';
-import { createBrowserPointPickerView } from '../../point-picker/browser-view.js';
+import { createPickupPointRestSource } from '../../point-picker/index.js';
+import { mountCheckoutPicker } from './checkout-picker.js';
 import { createClassicCheckoutAdapter } from '../classic/classic-checkout.js';
 import { renderClassicCheckoutGroup } from '../classic/group-view.js';
 import { createBlocksCheckoutAdapter } from '../blocks/index.js';
@@ -11,7 +11,7 @@ import {
 } from '../blocks/public-slot.js';
 import { __ } from '../../i18n.js';
 import { createLatestMutationRunner, createMutationRevisionTracker } from './mutation-revision.js';
-import { browserEstimateLocation, estimateNearbyPickup } from './initial-pickup-estimate.js';
+import { checkoutLocation, estimateNearbyPickup } from './initial-pickup-estimate.js';
 import '../../point-picker/browser-view.css';
 import './checkout.css';
 
@@ -68,8 +68,10 @@ const mutationRevisions = createMutationRevisionTracker();
 
 const classicEndpoint = (url, nonce, checkoutPackage, groupRevision, fetchImpl) => {
 	const mutations = createLatestMutationRunner(mutationRevisions);
+	const previews = createLatestMutationRunner(mutationRevisions);
   const send = async (operation, pickupPointId, previewReference) => {
-		const { revision: requestRevision, value: response } = await mutations.run(
+		const runner = operation === 'preview' ? previews : mutations;
+		const { revision: requestRevision, value: response } = await runner.run(
 			(revision) => fetchImpl(url, {
 				method: 'POST', credentials: 'same-origin',
 				headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-WP-Nonce': nonce },
@@ -161,8 +163,6 @@ const storeEndpoint = (checkoutPackage, groupRevision, extensionCartUpdate) => {
 };
 
 const mounted = new Map();
-// Woo owns the review/payment loader until `updated_checkout`; the picker must
-// not remain open while another shipping method finishes that global refresh.
 const refreshClassicCheckout = (documentRef, jquery) => {
 	jquery(documentRef.body).trigger('update_checkout');
 };
@@ -181,7 +181,6 @@ const blockGroup = (config) => {
 };
 
 const estimateRequests = new Map();
-const locations = new Map();
 const customerAddress = (documentRef, blocks) => {
   if (blocks) {
     const cart = globalThis.wp?.data?.select?.('wc/store/cart')?.getCartData?.();
@@ -225,10 +224,7 @@ const startPickupEstimate = (config, group, documentRef, fetchImpl) => {
       && customerAddress(documentRef, blocks) === address;
   };
   const request = estimateNearbyPickup({
-    locate: () => {
-      if (!locations.has(address)) locations.set(address, browserEstimateLocation(address, config.maps_browser_key, documentRef));
-      return locations.get(address);
-    },
+    locate: () => checkoutLocation(address, config.maps_browser_key, documentRef),
     search: (bounds) => source.search(bounds),
     quote: (pickupPointId) => endpoint.estimate({ pickupPointId }),
     isCurrent: current,
@@ -415,9 +411,19 @@ export function mountCheckout(rawConfig = globalThis.ydwcCheckout, { documentRef
 					if (typeof jquery === 'function') jquery(documentRef.body).trigger('update_checkout');
 				},
 			});
-    picker = createPointPicker({
-      pickup: {
-        pointSource: createPickupPointRestSource(config.pickup_search_endpoint, {
+		const binding = {
+			signature,
+			root,
+			remountClosedPicker() {
+				const entry = mounted.get(root);
+				if (entry?.picker !== picker || picker.getState().open) return;
+				const triggerHadFocus = root.contains(documentRef.activeElement);
+				entry.destroy();
+				mounted.delete(root);
+				mountCheckout(rawConfig, { documentRef, fetchImpl });
+				if (triggerHadFocus) root.querySelector('.ydwc-point-picker__choose')?.focus();
+			},
+			pointSource: createPickupPointRestSource(config.pickup_search_endpoint, {
 				fetchImpl,
 				origin: globalThis.location.origin,
 				groupIdentity: checkoutPackage.pickup_search_identity,
@@ -425,46 +431,24 @@ export function mountCheckout(rawConfig = globalThis.ydwcCheckout, { documentRef
 					? { channel: 'store-api', nonce: config.store_nonce, wpNonce: config.classic_nonce }
 					: { channel: 'classic', nonce: config.classic_nonce },
 			}),
-				selectionSink: {
-					select: async (point, context = {}) => {
-						aggregateFresh = false;
-						picker?.refresh?.();
-						try {
-							return await adapter.select({
-								pickupPointId: point.id,
-								previewReference: context.previewReference,
-							});
-						} catch (error) {
-							aggregateFresh = true;
-							picker?.refresh?.();
-							throw error;
-						}
-					},
-          reset: async () => {
-						const selection = await adapter.reset();
-						if (!blocks && typeof jquery === 'function') refreshClassicCheckout(documentRef, jquery);
-						return selection;
-					},
-        },
-      },
-    }, {
-		viewFactory: createBrowserPointPickerView({
-			packageLabel: checkoutPackage.package_label,
-			mapEnabled: checkoutPackage.map_enabled,
-			mapsBrowserKey: config.maps_browser_key,
-			getCustomerAddress: () => customerAddress(documentRef, blocks),
-			filtersEnabled: checkoutPackage.pickup_filters_enabled,
-			dialogMode: true,
-			resetEnabled: false,
-			selectedCardEnabled: true,
-			changeTriggerOnSelection: true,
-			isTriggerVisible: () => true,
-			getAggregate: () => currentGroup.aggregate,
-			isAggregateFresh: () => aggregateFresh,
-			onSelectionCommitted: () => {
-				if (!blocks && typeof jquery === 'function') {
-					refreshClassicCheckout(documentRef, jquery);
+			select: async (point, context = {}) => {
+				aggregateFresh = false;
+				picker?.refresh?.();
+				try {
+					return await adapter.select({
+						pickupPointId: point.id,
+						previewReference: context.previewReference,
+					});
+				} catch (error) {
+					aggregateFresh = true;
+					picker?.refresh?.();
+					throw error;
 				}
+			},
+			reset: async () => {
+				const selection = await adapter.reset();
+				if (!blocks && typeof jquery === 'function') refreshClassicCheckout(documentRef, jquery);
+				return selection;
 			},
 			previewPoint: async (point) => {
 				const response = await endpoint.preview({ pickupPointId: point.id });
@@ -473,20 +457,33 @@ export function mountCheckout(rawConfig = globalThis.ydwcCheckout, { documentRef
 				}
 				return response.quote_preview;
 			},
-		}),
+			getAggregate: () => currentGroup.aggregate,
+			isAggregateFresh: () => aggregateFresh,
+		};
+		const checkoutPicker = mountCheckoutPicker(binding, {
+			classic: !blocks,
+			packageLabel: checkoutPackage.package_label,
+			mapEnabled: checkoutPackage.map_enabled,
+			mapsBrowserKey: config.maps_browser_key,
+			getCustomerAddress: () => customerAddress(documentRef, blocks),
+			locateCustomer: (address) => checkoutLocation(address, config.maps_browser_key, documentRef),
+			filtersEnabled: checkoutPackage.pickup_filters_enabled,
+			onSelectionCommitted: () => {
+				if (!blocks && typeof jquery === 'function') refreshClassicCheckout(documentRef, jquery);
+			},
 		});
-    picker.mount(root);
-			const entry = Object.freeze({
-				picker,
-				adapter,
-				root,
-				signature,
-				renderGroup: (nextGroup) => renderGroup(nextGroup),
-				destroy: () => {
-					picker.destroy();
-					adapter.destroy?.();
-				},
-			});
+		picker = checkoutPicker.picker;
+		const entry = Object.freeze({
+			picker,
+			adapter,
+			root,
+			signature,
+			renderGroup: (nextGroup) => renderGroup(nextGroup),
+			destroy: () => {
+				adapter.destroy?.();
+				checkoutPicker.release();
+			},
+		});
 		mounted.set(root, entry);
 		if (!blocks) adapter.mount(); else void adapter.read().catch(() => {});
 		return entry;

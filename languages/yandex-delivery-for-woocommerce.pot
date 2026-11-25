@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Yandex Delivery for WooCommerce 1.0.10\n"
+"Project-Id-Version: Yandex Delivery for WooCommerce 1.0.11\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/yandex-delivery-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1860,8 +1860,8 @@ msgstr ""
 #. translators: %d: estimated number of delivery days.
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:507
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:593
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:780
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:814
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:787
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:821
 #: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:444
 #, php-format
 msgid "%d day"
@@ -1870,8 +1870,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:510
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:783
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:817
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:790
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:824
 #: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:439
 msgid "Delivery time to be confirmed"
 msgstr ""
@@ -2578,12 +2578,12 @@ msgstr ""
 msgid "%1$s and %2$d more"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:336
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:343
 msgid "Refresh Yandex Delivery and confirm your delivery option before placing the order."
 msgstr ""
 
 #. translators: %d: number of physical shipments.
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:610
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:617
 #: assets/src/checkout/blocks/public-slot.js:83
 #: assets/src/checkout/classic/group-view.js:16
 #, php-format,js-format
@@ -3263,15 +3263,15 @@ msgid "Station ID: %s"
 msgstr ""
 
 #: assets/src/checkout/classic/classic-checkout.js:62
-#: assets/src/checkout/runtime/index.js:366
+#: assets/src/checkout/runtime/index.js:362
 msgid "Select a pickup point before placing your order."
 msgstr ""
 
-#: assets/src/checkout/runtime/index.js:247
+#: assets/src/checkout/runtime/index.js:243
 msgid "Choose a pickup point for the exact price"
 msgstr ""
 
-#: assets/src/checkout/runtime/index.js:367
+#: assets/src/checkout/runtime/index.js:363
 msgid "Pickup point selection could not be updated. Please try again."
 msgstr ""
 
@@ -3610,7 +3610,7 @@ msgid "No pickup points in this map area."
 msgstr ""
 
 #: assets/src/point-picker/browser-view.js:16
-#: assets/src/point-picker/map/yandex-maps.js:182
+#: assets/src/point-picker/map/yandex-maps.js:258
 msgid "Saving pickup point…"
 msgstr ""
 
@@ -3643,7 +3643,7 @@ msgid "Pickup point could not be reset."
 msgstr ""
 
 #: assets/src/point-picker/browser-view.js:25
-#: assets/src/point-picker/map/yandex-maps.js:185
+#: assets/src/point-picker/map/yandex-maps.js:261
 msgid "Select this pickup point"
 msgstr ""
 
@@ -3692,53 +3692,55 @@ msgstr ""
 msgid "Pickup points"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:201
+#: assets/src/point-picker/browser-view.js:203
 #: assets/src/point-picker/render/index.js:38
 msgid "Pickup points map"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:226
+#: assets/src/point-picker/browser-view.js:230
+#: assets/src/point-picker/map/yandex-maps.js:224
 #: assets/src/point-picker/projection/index.js:118
 msgid "Close"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:313
-#: assets/src/point-picker/browser-view.js:346
-#: assets/src/point-picker/map/yandex-maps.js:307
+#: assets/src/point-picker/browser-view.js:311
+#: assets/src/point-picker/map/yandex-maps.js:313
+#: assets/src/point-picker/map/yandex-maps.js:376
+msgid "Loading map…"
+msgstr ""
+
+#: assets/src/point-picker/browser-view.js:338
+#: assets/src/point-picker/browser-view.js:371
+#: assets/src/point-picker/map/yandex-maps.js:355
 msgid "Map unavailable. Use the pickup point list."
 msgstr ""
 
 #. translators: %s: selected pickup point name.
-#: assets/src/point-picker/browser-view.js:640
+#: assets/src/point-picker/browser-view.js:663
 #: assets/src/point-picker/projection/customer-point.js:178
 #, js-format
 msgid "Selected: %s"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:643
+#: assets/src/point-picker/browser-view.js:666
 msgid "Pickup point selected."
 msgstr ""
 
-#: assets/src/point-picker/map/yandex-maps.js:174
-msgid "Calculating delivery price and time…"
-msgstr ""
-
-#: assets/src/point-picker/map/yandex-maps.js:178
+#: assets/src/point-picker/map/yandex-maps.js:251
 msgid "Delivery price and time could not be calculated."
 msgstr ""
 
-#: assets/src/point-picker/map/yandex-maps.js:184
+#: assets/src/point-picker/map/yandex-maps.js:252
+msgid "Calculating delivery price and time…"
+msgstr ""
+
+#: assets/src/point-picker/map/yandex-maps.js:260
 msgid "Retry calculation"
 msgstr ""
 
-#: assets/src/point-picker/map/yandex-maps.js:248
-#: assets/src/point-picker/map/yandex-maps.js:328
-msgid "Loading map…"
-msgstr ""
-
 #. translators: %d: number of pickup point locations on the map.
-#: assets/src/point-picker/map/yandex-maps.js:373
-#: assets/src/point-picker/map/yandex-maps.js:402
+#: assets/src/point-picker/map/yandex-maps.js:432
+#: assets/src/point-picker/map/yandex-maps.js:479
 #, js-format
 msgid "Pickup points map, %d location"
 msgid_plural "Pickup points map, %d locations"

@@ -122,6 +122,7 @@ export const loadYandexMaps = (apiKey, { documentRef = document, timeoutMs = 150
 /** Render normalized pickup points with the Maps JS API without owning selection. */
 export const createYandexMapView = ({
 	container,
+	previewHost = container,
 	apiKey,
 	onSelect,
 	onPreview = null,
@@ -144,14 +145,16 @@ export const createYandexMapView = ({
 	let viewportRevision = 0;
 	let programmaticViewport = false;
 	let previewRevision = 0;
-	let balloonAutoPan = false;
+	let card = null;
+	let preview = null;
+	let cardResizeObserver = null;
 	let reportedBounds = null;
 	const pointsById = new Map();
-	const previewsById = new Map();
-	const balloonViewportActions = new Set();
+	let highlightedPointId = null;
+	let previewPointId = null;
 
 	const emitVisibleBounds = (userAction) => {
-		if (destroyed || !map || programmaticViewport || balloonAutoPan) return;
+		if (destroyed || !map || programmaticViewport) return;
 		try {
 			const bounds = yandexBoundsToBbox(map.getBounds?.());
 			// Loading/status rows can shrink the map. Keep the covering request
@@ -166,40 +169,103 @@ export const createYandexMapView = ({
 		}
 	};
 
-	const balloonHtml = (point, preview = { phase: 'loading' }) => {
-		const card = projectCustomerPointCard(point);
-		const details = card.details.map(({ label, value }) => (
+	// The card shares the marker's screen position but lives outside the Maps SDK.
+	const positionCard = (allowCenter = false) => {
+		const point = pointsById.get(previewPointId);
+		if (!card || !map || !point) return;
+		const coordinates = [point.lat, point.long];
+		const pixels = map.options.get('projection').toGlobalPixels(coordinates, map.getZoom());
+		const [pageX, pageY] = map.converter.globalToPage(pixels);
+		const host = previewHost.getBoundingClientRect();
+		const { scrollX, scrollY } = container.ownerDocument.defaultView;
+		const x = pageX - scrollX - host.left;
+		const y = pageY - scrollY - host.top;
+		const insetX = card.offsetWidth / 2 + 8;
+		const insetY = card.offsetHeight / 2 + 8;
+		const left = Math.max(insetX, Math.min(x, host.width - insetX));
+		const top = Math.max(insetY, Math.min(y, host.height - insetY));
+		card.style.left = `${left}px`;
+		card.style.top = `${top}px`;
+		if (allowCenter && (Math.abs(left - x) > 1 || Math.abs(top - y) > 1)) {
+			map.setCenter(coordinates, map.getZoom(), { duration: 0 });
+		}
+	};
+
+	const closePreview = () => {
+		previewRevision += 1;
+		previewPointId = null;
+		preview = null;
+		if (card?.contains(container.ownerDocument.activeElement)) {
+			container.focus({ preventScroll: true });
+		}
+		cardResizeObserver?.disconnect();
+		cardResizeObserver = null;
+		card?.remove();
+		card = null;
+	};
+
+	const renderDetails = (point) => {
+		const details = projectCustomerPointCard(point);
+		const rows = details.details.map(({ label, value }) => (
 			`<div class="ydwc-map-balloon__detail"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`
 		)).join('');
-		let quote = `<p class="ydwc-map-balloon__quote">${escapeHtml(__('Calculating delivery price and time…', 'yandex-delivery-for-woocommerce'))}</p>`;
-		if (['ready', 'selecting'].includes(preview.phase) && preview.value) {
-			quote = `<p class="ydwc-map-balloon__quote"><strong>${escapeHtml(preview.value.price_label)}</strong> · ${escapeHtml(preview.value.eta_label)}</p>`;
-		} else if (preview.phase === 'error') {
-			quote = `<p class="ydwc-map-balloon__quote ydwc-map-balloon__quote--error">${escapeHtml(__('Delivery price and time could not be calculated.', 'yandex-delivery-for-woocommerce'))}</p>`;
+		card.querySelector('.ydwc-map-balloon__body').innerHTML =
+			`<h3>${escapeHtml(details.title)}</h3><p>${escapeHtml(details.address)}</p><dl>${rows}</dl>`;
+	};
+
+	const showPreview = (point, nextPreview) => {
+		if (!card) {
+			card = container.ownerDocument.createElement('article');
+			card.className = 'ydwc-map-balloon ydwc-map-card';
+			card.innerHTML = '<button type="button" class="ydwc-map-card__close">×</button>'
+				+ '<div class="ydwc-map-balloon__body"></div><p class="ydwc-map-balloon__quote" role="status"></p>'
+				+ '<button type="button" data-ydwc-map-confirm></button>';
+			const close = card.querySelector('.ydwc-map-card__close');
+			close.setAttribute('aria-label', __('Close', 'yandex-delivery-for-woocommerce'));
+			close.addEventListener('click', closePreview);
+			card.querySelector('[data-ydwc-map-confirm]').addEventListener('click', confirmPreview);
+			previewHost.append(card);
+			const ResizeObserverRef = container.ownerDocument.defaultView.ResizeObserver;
+			if (ResizeObserverRef) {
+				cardResizeObserver = new ResizeObserverRef(() => positionCard());
+				cardResizeObserver.observe(card);
+				cardResizeObserver.observe(previewHost);
+			}
 		}
-		const disabled = ['ready', 'error'].includes(preview.phase) ? '' : ' disabled';
-		const label = preview.phase === 'selecting'
+		const openingPoint = card.dataset.pointId !== point.id;
+		if (openingPoint) {
+			card.dataset.pointId = point.id;
+			renderDetails(point);
+			card.querySelector('.ydwc-map-balloon__body').scrollTop = 0;
+			card.querySelector('.ydwc-map-card__close').focus({ preventScroll: true });
+		}
+		preview = nextPreview;
+		const { phase, value } = preview;
+		const quote = card.querySelector('.ydwc-map-balloon__quote');
+		if (value) {
+			const price = container.ownerDocument.createElement('strong');
+			price.textContent = value.price_label;
+			quote.replaceChildren(price, ` · ${value.eta_label}`);
+		} else {
+			quote.textContent = phase === 'error'
+				? __('Delivery price and time could not be calculated.', 'yandex-delivery-for-woocommerce')
+				: __('Calculating delivery price and time…', 'yandex-delivery-for-woocommerce');
+		}
+		const button = card.querySelector('[data-ydwc-map-confirm]');
+		button.dataset.ydwcMapConfirm = point.id;
+		button.disabled = phase === 'selecting' || phase === 'loading';
+		button.textContent = phase === 'selecting'
 			? __('Saving pickup point…', 'yandex-delivery-for-woocommerce')
-			: preview.phase === 'error'
+			: phase === 'error'
 				? __('Retry calculation', 'yandex-delivery-for-woocommerce')
 				: __('Select this pickup point', 'yandex-delivery-for-woocommerce');
-
-		return `<article class="ydwc-map-balloon"><div class="ydwc-map-balloon__body"><h3>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.address)}</p><dl>${details}</dl></div>${quote}<button type="button" data-ydwc-map-confirm="${escapeHtml(point.id)}"${disabled}>${escapeHtml(label)}</button></article>`;
+		positionCard(openingPoint);
 	};
 
-	const objectProperties = (point, preview) => ({
+	const objectProperties = (point) => ({
 		pointId: point.id,
 		hintContent: escapeHtml(point.name),
-		balloonContent: balloonHtml(point, preview),
 	});
-
-	const showPreview = (pointId, preview) => {
-		const point = pointsById.get(String(pointId));
-		if (!point || !objectManager) return;
-		previewsById.set(point.id, preview);
-		objectManager.objects.setObjectProperties?.(point.id, objectProperties(point, preview));
-		objectManager.objects.balloon?.open?.(point.id);
-	};
 
 	const previewPoint = async (pointId) => {
 		const point = pointsById.get(String(pointId));
@@ -208,40 +274,39 @@ export const createYandexMapView = ({
 			await onSelect(point.id);
 			return;
 		}
+		previewPointId = point.id;
 		const currentRevision = previewRevision += 1;
-		showPreview(point.id, { phase: 'loading' });
+		showPreview(point, { phase: 'loading' });
 		try {
 			const value = await onPreview(point);
 			if (destroyed || currentRevision !== previewRevision || !pointsById.has(point.id)) return;
 			if (!value || value.pickup_point_id !== point.id || typeof value.preview_reference !== 'string') {
 				throw new Error('checkout_preview_invalid');
 			}
-			showPreview(point.id, { phase: 'ready', value });
+			showPreview(point, { phase: 'ready', value });
 		} catch (_error) {
 			if (!destroyed && currentRevision === previewRevision && pointsById.has(point.id)) {
-				showPreview(point.id, { phase: 'error' });
+				showPreview(point, { phase: 'error' });
 			}
 		}
 	};
 
-	const confirmFromBalloon = async (event) => {
-		const button = event.target?.closest?.('[data-ydwc-map-confirm]');
-		if (!button || !container.contains?.(button)) return;
-		const pointId = button.dataset.ydwcMapConfirm;
-		const preview = previewsById.get(pointId);
+	async function confirmPreview() {
+		const point = pointsById.get(previewPointId);
+		if (!point) return;
 		if (preview?.phase === 'error') {
-			void previewPoint(pointId);
+			void previewPoint(point.id);
 			return;
 		}
 		if (preview?.phase !== 'ready') return;
-		showPreview(pointId, { ...preview, phase: 'selecting' });
+		const currentRevision = previewRevision;
+		showPreview(point, { ...preview, phase: 'selecting' });
 		try {
-			await onSelect(pointId, { previewReference: preview.value.preview_reference });
+			await onSelect(point.id, { previewReference: preview.value.preview_reference });
 		} catch (_error) {
-			showPreview(pointId, { phase: 'error' });
+			if (!destroyed && currentRevision === previewRevision) showPreview(point, { phase: 'error' });
 		}
-	};
-	container.addEventListener?.('click', confirmFromBalloon);
+	}
 
 	const ensureMap = async (center) => {
 		if (!loadPromise) {
@@ -276,33 +341,16 @@ export const createYandexMapView = ({
 			objectManager.objects.events.add('click', (event) => {
 				void previewPoint(event.get('objectId'));
 			});
-			objectManager.objects.balloon?.events?.add?.('autopanbegin', () => {
-				balloonAutoPan = true;
-			});
-			objectManager.objects.balloon?.events?.add?.('autopanend', () => {
-				balloonAutoPan = false;
-			});
-			map.events?.add?.('actionbegin', (event) => {
-				const action = event?.get?.('action');
-				if (balloonAutoPan && action !== undefined && action !== null) {
-					balloonViewportActions.add(action);
-				}
-			});
-			map.events?.add?.('actionbreak', (event) => {
-				balloonViewportActions.delete(event?.get?.('action'));
-			});
-			map.events?.add?.('actionend', (event) => {
-				const action = event?.get?.('action');
-				const balloonAction = balloonAutoPan || balloonViewportActions.delete(action);
-				if (balloonAction) return;
-				emitVisibleBounds(true);
-			});
+			map.events?.add?.('boundschange', () => positionCard());
+			map.events?.add?.('actiontick', () => positionCard());
+			map.events?.add?.('actionend', () => emitVisibleBounds(true));
 		}
 		return map;
 	};
 
 	const fail = (error, isCurrent) => {
 		if (!destroyed && isCurrent()) {
+			closePreview();
 			container.hidden = true;
 			onStatus(__('Map unavailable. Use the pickup point list.', 'yandex-delivery-for-woocommerce'));
 		}
@@ -359,15 +407,26 @@ export const createYandexMapView = ({
 				fail(error, () => currentRevision === viewportRevision);
 			}
 		},
+		closePreview,
+		invalidatePreviews(available) {
+			const point = pointsById.get(previewPointId);
+			if (!point) return;
+			if (available) void previewPoint(point.id);
+			else {
+				previewRevision += 1;
+				showPreview(point, { phase: 'error' });
+			}
+		},
 		async update(points, selectedPointId = null) {
 			if (destroyed) return;
 			if (!Array.isArray(points)) {
 				throw new TypeError('Map points must be an array.');
 			}
+			const currentRevision = revision += 1;
 			if (points.length === 0) {
 				objectManager?.removeAll?.();
 				pointsById.clear();
-				previewsById.clear();
+				closePreview();
 				container.setAttribute?.('aria-label', sprintf(
 					/* translators: %d: number of pickup point locations on the map. */
 					_n('Pickup points map, %d location', 'Pickup points map, %d locations', 0, 'yandex-delivery-for-woocommerce'),
@@ -376,26 +435,44 @@ export const createYandexMapView = ({
 				return;
 			}
 
-			const currentRevision = revision += 1;
 			try {
 				const currentMap = await ensureMap([points[0].lat, points[0].long]);
 				if (!currentMap || destroyed || currentRevision !== revision) return;
-				objectManager.removeAll();
-				pointsById.clear();
-				previewsById.clear();
+				const nextIds = new Set(points.map((point) => point.id));
+				for (const id of pointsById.keys()) {
+					if (!nextIds.has(id)) {
+						objectManager.remove(objectManager.objects.getById(id));
+						pointsById.delete(id);
+						if (id === previewPointId) closePreview();
+					}
+				}
 				const features = [];
 				for (const point of points) {
 					const selected = point.id === selectedPointId;
+					const previous = pointsById.get(point.id);
 					pointsById.set(point.id, point);
+					const preset = selected ? 'islands#redDotIcon' : 'islands#blueDotIcon';
+					if (previous && previous.lat === point.lat && previous.long === point.long) {
+						if (previous !== point) {
+							if (point.id === previewPointId) renderDetails(point);
+							objectManager.objects.setObjectProperties(point.id, objectProperties(point));
+						}
+						if ((point.id === highlightedPointId) !== selected) {
+							objectManager.objects.setObjectOptions(point.id, { preset });
+						}
+						continue;
+					}
+					if (previous) objectManager.remove(objectManager.objects.getById(point.id));
 					features.push({
 						type: 'Feature',
 						id: point.id,
 						geometry: { type: 'Point', coordinates: [point.lat, point.long] },
-						properties: objectProperties(point, { phase: 'loading' }),
-						options: { preset: selected ? 'islands#redDotIcon' : 'islands#blueDotIcon' },
+						properties: objectProperties(point),
+						options: { preset },
 					});
 				}
-				objectManager.add({ type: 'FeatureCollection', features });
+				highlightedPointId = selectedPointId;
+				if (features.length) objectManager.add({ type: 'FeatureCollection', features });
 				container.hidden = false;
 				container.setAttribute?.('aria-label', sprintf(
 					/* translators: %d: number of pickup point locations on the map. */
@@ -413,13 +490,10 @@ export const createYandexMapView = ({
 			revision += 1;
 			viewportRevision += 1;
 			map?.destroy?.();
-			container.removeEventListener?.('click', confirmFromBalloon);
 			map = null;
 			objectManager = null;
-			balloonAutoPan = false;
-			balloonViewportActions.clear();
 			pointsById.clear();
-			previewsById.clear();
+			closePreview();
 			container.hidden = true;
 		},
 	});

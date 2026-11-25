@@ -14,15 +14,15 @@
     {
       "file": "checkout.css",
       "entry": null,
-      "bytes": 19618
+      "bytes": 21156
     },
     {
       "file": "checkout.js",
       "entry": "assets/src/checkout/runtime/index.js",
-      "bytes": 71681
+      "bytes": 75365
     },
     {
-      "file": "chunks/point-picker-EUX7SAQQ.js",
+      "file": "chunks/point-picker-RA22MMMU.js",
       "entry": "assets/src/point-picker/index.js",
       "bytes": 182
     },
@@ -34,12 +34,12 @@
     {
       "file": "merchant.css",
       "entry": null,
-      "bytes": 29611
+      "bytes": 31149
     },
     {
       "file": "merchant.js",
       "entry": "assets/src/merchant/runtime/index.js",
-      "bytes": 89641
+      "bytes": 91530
     },
     {
       "file": "point-picker.js",

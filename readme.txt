@@ -5,7 +5,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 7.3.0
 WC tested up to: 11.2.2
-Stable tag: 1.0.10
+Stable tag: 1.0.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,11 @@ This plugin is distributed under the GNU General Public License, version 2 or, a
 See LICENSE for the complete terms. Yandex Delivery and Yandex Maps services are subject to their separate terms.
 
 == Changelog ==
+
+= 1.0.11 =
+
+* Keep the pickup map and point details open while WooCommerce recalculates the order. Use the checkout address first and center the map when the selected point details would otherwise fall outside it.
+* Allow 60 pickup-point searches per minute per shopper. Guests with separate WooCommerce sessions can search independently on the same IP address.
 
 = 1.0.10 =
 

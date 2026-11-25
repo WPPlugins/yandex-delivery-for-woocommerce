@@ -112,6 +112,14 @@ export const createPointPicker = (modeMap, { viewFactory = defaultView } = {}) =
       }
       return state;
     },
+    moveTo(nextRoot) {
+      assertLive();
+      nextRoot.appendChild(host);
+      root = nextRoot;
+    },
+    checkoutContextChanged(available) {
+      view?.checkoutContextChanged?.(available);
+    },
     unmount() {
       assertLive();
       if (!root) return state;

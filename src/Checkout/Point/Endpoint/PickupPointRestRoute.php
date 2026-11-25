@@ -175,11 +175,6 @@ final class PickupPointRestRoute
             $ipAddress = $remoteAddress;
         }
 
-        /*
-         * PublicRequestIdentity intentionally normalizes missing dimensions to
-         * "unknown" for callers that have a stable dimension. A request with no
-         * server-derived dimension at all must not become a shared bypass bucket.
-         */
         if (null === $accountId && null === $sessionId && null === $ipAddress) {
             return null;
         }
