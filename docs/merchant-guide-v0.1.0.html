@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ydwc-guide-version" content="0.1.0">
+  <title>Яндекс Доставка для WooCommerce — руководство магазина 0.1.0</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.55; }
+    body { margin: 0 auto; max-width: 960px; padding: 24px; }
+    h1, h2, h3 { line-height: 1.25; }
+    h2 { border-top: 1px solid #8c8f94; margin-top: 36px; padding-top: 28px; }
+    table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; }
+    th, td { border: 1px solid #8c8f94; padding: 8px 10px; text-align: left; vertical-align: top; }
+    code { background: rgba(127, 127, 127, 0.15); border-radius: 3px; padding: 2px 4px; }
+    .notice { border-inline-start: 4px solid #dba617; padding: 8px 16px; }
+    .safe { border-inline-start-color: #00a32a; }
+    nav ul { columns: 2; padding-inline-start: 20px; }
+    @media (max-width: 600px) { body { padding: 16px; } nav ul { columns: 1; } }
+  </style>
+</head>
+<body>
+  <header>
+    <p>Яндекс Доставка для WooCommerce</p>
+    <h1>Руководство магазина</h1>
+    <p><strong>Версия руководства и плагина: 0.1.0.</strong> Актуально для первой публичной версии API плагина; параллельных v1/v2 и миграции из ранее выпущенной версии нет.</p>
+    <p class="notice">Сначала настраивайте тестовый контур. Production-запросы, реальные отправления, адреса забора, вызовы курьера и отмены выполняйте только как осознанные действия уполномоченного менеджера.</p>
+  </header>
+
+  <nav aria-label="Содержание">
+    <h2>Содержание</h2>
+    <ul>
+      <li><a href="#requirements">Требования</a></li>
+      <li><a href="#connection">Quick Setup</a></li>
+      <li><a href="#warehouses">Способ отгрузки и вызов курьера</a></li>
+      <li><a href="#instances">Зоны и способы доставки</a></li>
+      <li><a href="#pricing">Цена и срок</a></li>
+      <li><a href="#checkout">Checkout</a></li>
+      <li><a href="#automation">Delivery profile, Automation и Advanced</a></li>
+      <li><a href="#operations">Операции</a></li>
+      <li><a href="#privacy">Хранение данных</a></li>
+      <li><a href="#support">Диагностика</a></li>
+      <li><a href="#maps-smoke">Ручная проверка карты</a></li>
+      <li><a href="#maintainers">Проверки для разработчика</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <section id="requirements">
+      <h2>1. Требования и навигация</h2>
+      <p>Минимальные версии, объявленные самим плагином: PHP 7.4, WordPress 6.2 и WooCommerce 7.3.0. Реализация проверяется для Classic Checkout, Checkout Blocks, legacy order storage и HPOS.</p>
+      <p>После активации откройте меню <strong>Яндекс Доставка</strong>. Для первого запуска достаточно пройти <strong>Quick Setup</strong>; остальные страницы предназначены для детальной настройки и ежедневных операций:</p>
+      <ul>
+        <li><strong>Quick Setup</strong> — подключение, выбор способа отгрузки, базовые режимы доставки и переход к зонам доставки.</li>
+        <li><strong>Delivery profile</strong> — названия способов, pickup-возможности, цены, оплата, услуги и точные fallback-значения товаров.</li>
+        <li><strong>Automation</strong> — момент автоматического создания отправления, ожидание оплаты и соответствие терминальных статусов заказам WooCommerce.</li>
+        <li><strong>Advanced</strong> — интервалы и retry фоновых задач, повторные попытки документов и retention.</li>
+        <li><strong>Адреса забора</strong> — адреса, по которым курьер может забрать отправления.</li>
+        <li><strong>Заказы и отправления</strong> — переход к заказам WooCommerce и ограниченный реестр уже созданных отправлений с допустимыми действиями.</li>
+        <li><strong>Pickups</strong> — создание, контроль и локальная история вызовов курьера.</li>
+      </ul>
+      <p>Для доступа нужна capability <code>manage_woocommerce</code>. Настройки адресов забора не влияют на товарные остатки WooCommerce.</p>
+    </section>
+
+    <section id="connection">
+      <h2>2. Подключение и Quick Setup</h2>
+      <ol>
+        <li>Откройте <strong>Яндекс Доставка → Quick Setup</strong>.</li>
+        <li>В блоке <strong>Connection</strong> заполните все относящиеся к подключению поля: <strong>API environment</strong> (<strong>Test</strong> или <strong>Production</strong>), <strong>Delivery token</strong> соответствующего контура и <strong>Maps browser key</strong> для клиентской карты ПВЗ. Магазин определяется по токену Доставки.</li>
+        <li>Нажмите <strong>Check and save connection</strong>. Delivery token и выбранная среда сохраняются только после успешной проверки подключения; Maps browser key сохраняется вместе с этой проверенной конфигурацией. Пустое поле Delivery token оставляет ранее сохранённый зашифрованный credential без изменений.</li>
+        <li>В блоке <strong>Способ отгрузки</strong> выберите самосдачу или забор курьером и сохраните настройку. В базовом профиле укажите способы доставки покупателю.</li>
+        <li>Следующий обязательный шаг — открыть ссылку <strong>WooCommerce shipping zones</strong>, добавить способ Яндекс Доставки в нужные зоны и включить хотя бы один instance.</li>
+      </ol>
+      <p class="notice safe">Delivery token не должен попадать в HTML, журнал, тикет, screenshot или команды. Не копируйте Authorization header и не сохраняйте credential в репозитории. Maps browser key является отдельным публичным browser credential: ограничьте его доменом магазина и Yandex Maps JavaScript API в Yandex Cloud.</p>
+    </section>
+
+    <section id="warehouses">
+      <h2>3. Способ отгрузки и вызов курьера</h2>
+      <h3>Адреса забора</h3>
+      <p>В разделе «Адреса забора» добавьте адрес или импортируйте его из Яндекс Доставки. Выберите основной адрес для новых заказов. В уже оформленных заказах сохраняется прежний адрес.</p>
+      <p>Перед отключением или удалением основного адреса выберите ему замену. Синхронизация обновляет адреса из Яндекс Доставки. Адреса, связанные с заказами, сохраняются для истории. Удаление в WordPress не удаляет адрес в Яндекс Доставке, поэтому при следующей синхронизации он может появиться снова. В настройках можно включить синхронизацию раз в час.</p>
+
+      <h3>Точка сдачи</h3>
+      <p>В разделе <strong>Способ отгрузки</strong> выберите <strong>Сам принесу в ПВЗ</strong>. Найдите город, выберите его в результатах поиска, затем выберите пункт приёма и сохраните способ отгрузки. Покупателям можно предложить получение в ПВЗ и доставку до двери.</p>
+      <p>При обновлении модуль переносит ранее выбранный пункт самосдачи основного адреса отправления в настройки магазина. Вы увидите выбранный пункт при первом открытии настроек. Для забора курьером выберите <strong>Заборка курьером</strong>, сохраните выбор и укажите адрес забора или откройте заявки на забор.</p>
+
+      <h3>Pickups: вызов курьера</h3>
+      <ol>
+        <li>Откройте отдельную страницу <strong>Pickups</strong>. Выберите адрес забора. Готовые отправления сгруппированы по адресу, сохранённому в заказе, а вес и объём рассчитываются и повторно проверяются сервером.</li>
+        <li>В одну заявку входят отправления с одного адреса. Для каждого адреса можно оформить одну активную заявку.</li>
+        <li>Выберите готовые отправления с одного адреса, укажите необходимость грузчиков, загрузите актуальные официальные интервалы и вызовите курьера. Интервал повторно проверяется непосредственно перед create.</li>
+        <li>После принятого действия обновите страницу. Повторный submit той же операции не создаёт второй pickup.</li>
+        <li>Refresh и cancel доступны только для состояний, разрешённых state machine. При неопределённом create/cancel не повторяйте mutation: выполните указанную ручную проверку.</li>
+      </ol>
+      <p>Статус default не ограничивает Pickups: для вызова используется frozen source выбранных отправлений. История содержит только созданные этим плагином операции с local durable identity, максимум 50 строк на страницу. Она не объединяется с provider scheduled list. Явный refresh может обратиться к провайдеру для уточнения одной сохранённой операции. Стоимость вызова курьера не рассчитывается.</p>
+    </section>
+
+    <section id="instances">
+      <h2>4. Shipping zones и instance settings</h2>
+      <p><strong>Quick Setup</strong> сохраняет только четыре базовых решения: courier enabled, pickup enabled, map/list и включение product physical fallback. Точные customer-facing names, pickup filters, item services, pricing/payment rules и значения fallback находятся на странице <strong>Delivery profile</strong>; сохранение короткой формы не сбрасывает эти детальные значения.</p>
+      <ol>
+        <li>Перейдите по next-action из Quick Setup либо откройте <strong>WooCommerce → Настройки → Доставка → Зоны доставки</strong>.</li>
+        <li>Добавьте или откройте способ <strong>Яндекс Доставка</strong> в каждой нужной зоне. Цена, доступность, pickup и payment rules принадлежат именно instance, а не глобальной странице плагина.</li>
+        <li>Настройте courier и pickup независимо. Выключенный pickup полностью убирает pickup rate и picker, но не выключает courier.</li>
+        <li>Задайте отдельные customer-facing names для courier и pickup: эти названия не меняют provider tariff.</li>
+        <li>Для pickup выберите map или явный list-only режим. Фильтры списка можно выключить независимо.</li>
+        <li>Postpay разрешается только если <strong>Оплата при получении</strong> включена в instance и точка проходит provider payment-method filters. Иначе применяется prepaid.</li>
+      </ol>
+
+      <h3>Текущие defaults instance</h3>
+      <table>
+        <thead><tr><th>Параметр</th><th>Default 0.1.0</th></tr></thead>
+        <tbody>
+          <tr data-default-key="title" data-default-value="Yandex Delivery"><td>Method title</td><td>Yandex Delivery</td></tr>
+          <tr data-default-key="courier_title" data-default-value="Yandex Delivery — Courier"><td>Courier customer name</td><td>Yandex Delivery — Courier</td></tr>
+          <tr data-default-key="pickup_title" data-default-value="Yandex Delivery — Pickup point"><td>Pickup customer name</td><td>Yandex Delivery — Pickup point</td></tr>
+          <tr data-default-key="courier_enabled" data-default-value="yes"><td>Courier delivery</td><td>Включена</td></tr>
+          <tr data-default-key="pickup_enabled" data-default-value="yes"><td>Pickup delivery</td><td>Включена</td></tr>
+          <tr data-default-key="combine_order_items" data-default-value="yes"><td>Объединять товары заказа в одно грузоместо</td><td>Включено</td></tr>
+          <tr data-default-key="map_enabled" data-default-value="yes"><td>Pickup map</td><td>Включена</td></tr>
+          <tr data-default-key="pickup_filters_enabled" data-default-value="yes"><td>Pickup filters</td><td>Включены</td></tr>
+          <tr data-default-key="postpay_enabled" data-default-value="no"><td>Оплата при получении</td><td>Выключена</td></tr>
+          <tr data-default-key="default_payment_method" data-default-value="PREPAID"><td>Default payment method</td><td>Prepaid</td></tr>
+          <tr data-default-key="free_shipping_enabled" data-default-value="no"><td>Free shipping</td><td>Выключена</td></tr>
+          <tr data-default-key="free_shipping_threshold_minor_units" data-default-value="0"><td>Free shipping threshold</td><td>0 RUB</td></tr>
+          <tr data-default-key="fixed_markup_minor_units" data-default-value="0"><td>Fixed markup</td><td>0 RUB</td></tr>
+          <tr data-default-key="percentage_markup_basis_points" data-default-value="0"><td>Percentage markup</td><td>0%</td></tr>
+          <tr data-default-key="rounding_step_minor_units" data-default-value="0"><td>Rounding</td><td>Disabled</td></tr>
+          <tr data-default-key="rounding_mode" data-default-value="nearest"><td>Rounding mode</td><td>Nearest</td></tr>
+          <tr data-default-key="minimum_price_minor_units" data-default-value="0"><td>Minimum price</td><td>0 RUB (disabled)</td></tr>
+          <tr data-default-key="maximum_price_minor_units" data-default-value="0"><td>Maximum price</td><td>0 RUB (disabled)</td></tr>
+          <tr data-default-key="delivery_days_offset" data-default-value="0"><td>Delivery days offset</td><td>0</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="pricing">
+      <h2>5. Цена и срок</h2>
+      <p>Одинаковая integer-only policy применяется к courier и pickup, Classic и Blocks:</p>
+      <ol>
+        <li>authoritative provider price;</li>
+        <li>free-shipping threshold, если он включён и достигнут subtotal товаров после скидок и до налогов;</li>
+        <li>percentage markup;</li>
+        <li>fixed markup;</li>
+        <li>rounding выбранным шагом и mode;</li>
+        <li>minimum price;</li>
+        <li>maximum price.</li>
+      </ol>
+      <p>Delivery days offset добавляется к provider estimate. Для группы из нескольких отправлений итоговая цена равна сумме adjusted price всех legs, а срок — максимальному adjusted ETA. Partial aggregate не показывается и не сохраняется.</p>
+      <p>Цена и срок не показываются на карте и в карточках ПВЗ: exact quote становится authoritative только после выбора конкретной точки и успешной серверной revalidation этой же точки для каждого leg.</p>
+    </section>
+
+    <section id="checkout">
+      <h2>6. Classic Checkout и Checkout Blocks</h2>
+      <ul>
+        <li>Courier и pickup используют одинаковые instance settings и итоговую pricing policy.</li>
+        <li>Каждый shipping package независим как внутренний delivery leg: source, exact quote, evidence и shipping item относятся к своему package.</li>
+        <li>Покупатель всегда видит ровно один courier/pickup selector и не более одного picker для всей Yandex Delivery group. Courier выбран по умолчанию, когда доступен всем legs.</li>
+        <li>При нескольких packages блок раскрывает состав и явно подписывает отправления, но не просит выбирать способ или ПВЗ отдельно для каждого.</li>
+        <li>Для pickup выбирается один общий ПВЗ. Он становится authoritative только после fresh exact quote каждого leg; stale, tampered или partial evidence не принимается.</li>
+        <li>Aggregate customer price — сумма adjusted leg prices, aggregate ETA — максимальный adjusted leg ETA. Один canonical shipping item владеет общей стоимостью, companion items получают zero customer-cost allocation.</li>
+        <li>Разные source stations разрешены и после заказа создают отдельные идемпотентные shipment inputs; unrelated sources не объединяются в одно provider shipment.</li>
+        <li>Если map недоступна, полностью рабочий список остаётся доступен. Выключенный pickup не рендерит picker.</li>
+      </ul>
+    </section>
+
+    <section id="automation">
+      <h2>7. Automation, technical settings и retention</h2>
+      <p>Site-wide параметры разделены между отдельными страницами по назначению:</p>
+      <table>
+        <thead><tr><th>Страница</th><th>Что настраивается</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Delivery profile</strong></td><td>Полный профиль доставки для новых shipping-zone instances: courier/pickup, customer-facing names, карта и фильтры ПВЗ, цены и оплата, услуги fitting/partial refusal, включение и точные значения product physical fallback.</td></tr>
+          <tr><td><strong>Automation</strong></td><td>Статус заказа для автоматического создания shipment, payment gateways с обязательным ожиданием оплаты и статусы WooCommerce для delivered/returned/cancelled.</td></tr>
+          <tr><td><strong>Advanced</strong></td><td>Технические интервалы polling и retry, попытки документов, PDF retention и terminal-order privacy-evidence retention.</td></tr>
+        </tbody>
+      </table>
+      <h3>Текущие site-wide defaults</h3>
+      <table>
+        <thead><tr><th>Site-wide параметр</th><th>Default 0.1.0</th><th>Допустимый диапазон</th></tr></thead>
+        <tbody>
+          <tr data-runtime-default="create_trigger" data-default-value="processing"><td>Create shipment when order becomes</td><td>processing</td><td>pending, processing, on-hold, completed</td></tr>
+          <tr data-runtime-default="payment_gateways" data-default-value="[]"><td>Wait for confirmed payment</td><td>Нет gateway</td><td>Выбранные Woo payment gateways</td></tr>
+          <tr data-runtime-default="fallback_enabled" data-default-value="no"><td>Product physical fallback</td><td>Выключен</td><td>Явный opt-in</td></tr>
+          <tr data-runtime-default="fallback_weight" data-default-value="1"><td>Fallback weight</td><td>1 kg</td><td>Положительное значение</td></tr>
+          <tr data-runtime-default="fallback_length" data-default-value="10"><td>Fallback length</td><td>10 cm</td><td>Положительное значение</td></tr>
+          <tr data-runtime-default="fallback_width" data-default-value="10"><td>Fallback width</td><td>10 cm</td><td>Положительное значение</td></tr>
+          <tr data-runtime-default="fallback_height" data-default-value="10"><td>Fallback height</td><td>10 cm</td><td>Положительное значение</td></tr>
+          <tr data-runtime-default="fallback_weight_unit" data-default-value="kg"><td>Fallback weight unit</td><td>kg</td><td>g, kg, lbs, oz</td></tr>
+          <tr data-runtime-default="fallback_dimension_unit" data-default-value="cm"><td>Fallback dimension unit</td><td>cm</td><td>mm, cm, m, in, yd</td></tr>
+          <tr data-runtime-default="delivered_status" data-default-value="completed"><td>When shipment is delivered</td><td>completed</td><td>разрешённые Woo statuses или no_change</td></tr>
+          <tr data-runtime-default="returned_status" data-default-value="no_change"><td>When shipment is returned</td><td>no_change</td><td>разрешённые Woo statuses или no_change</td></tr>
+          <tr data-runtime-default="cancelled_status" data-default-value="no_change"><td>When shipment is cancelled</td><td>no_change</td><td>разрешённые Woo statuses или no_change</td></tr>
+          <tr data-runtime-default="regular_interval_seconds" data-default-value="300"><td>Polling interval</td><td>300 seconds</td><td>60–86400</td></tr>
+          <tr data-runtime-default="retry_base_delay_seconds" data-default-value="60"><td>Polling retry base delay</td><td>60 seconds</td><td>30–3600</td></tr>
+          <tr data-runtime-default="max_retries" data-default-value="3"><td>Polling maximum retries</td><td>3</td><td>1–10</td></tr>
+          <tr data-runtime-default="document_max_attempts" data-default-value="3"><td>Document maximum attempts</td><td>3</td><td>1–10</td></tr>
+          <tr data-runtime-default="document_retry_delay_seconds" data-default-value="60"><td>Document retry delay</td><td>60 seconds</td><td>30–3600</td></tr>
+          <tr data-runtime-default="pdf_retention_days" data-default-value="30"><td>Private PDF retention</td><td>30 days</td><td>1–3650</td></tr>
+          <tr data-runtime-default="privacy_evidence_retention_days" data-default-value="30"><td>Terminal-order privacy evidence retention</td><td>30 days</td><td>1–3650</td></tr>
+        </tbody>
+      </table>
+      <p>Fallback заполняет только отсутствующие weight/length/width/height, не заменяет положительные product values и записывает факт применения в frozen evidence. Для выбранных payment gateways автоматическое создание ждёт подтверждённой оплаты.</p>
+      <p>Каждая форма сохраняет только свою секцию atomically. Новые jobs получают snapshot retry/retention settings; существующие queued jobs и ранее рассчитанные PDF expiry не переписываются.</p>
+    </section>
+
+    <section id="operations">
+      <h2>8. Отправления и документы</h2>
+      <ul>
+        <li>Создание и детальное редактирование отправления выполняются в карточке WooCommerce order. Страница <strong>Отправления</strong> показывает bounded site-scoped history и только действия, допустимые текущим состоянием.</li>
+        <li>Реестр поддерживает exact/prefix filters и максимум 50 строк на страницу. Bulk actions и export отсутствуют.</li>
+        <li>Refresh, retry и cancel защищены capability, nonce, current-site identity и compare/state guards. Терминальные состояния прекращают лишний polling.</li>
+        <li>Multiple places сохраняются как явный validated packing plan и не меняют состав или количество товаров заказа.</li>
+        <li>Одна customer delivery group может создать несколько отправлений: по одному idempotent shipment input на shipping item/source. Aggregate price не означает одно объединённое provider shipment.</li>
+        <li>Labels и handover acts доступны только для подтверждённого отправления. PDF отдаётся через private no-store response; внутренние job/provider identifiers не предлагаются как публичные ссылки.</li>
+      </ul>
+    </section>
+
+    <section id="privacy">
+      <h2>9. Privacy и удаление данных</h2>
+      <p>PDF retention и terminal-order privacy-evidence retention независимы. Cleanup удаляет только принадлежащий плагину ограниченный payload; WooCommerce order, shipping item, shipment row и provider history не удаляются.</p>
+      <p>Deactivation сохраняет настройки и данные. Uninstall удаляет их только при заранее включённом точном opt-in плагина; default uninstall сохраняет данные. Изменение PDF retention влияет лишь на документы, созданные после изменения.</p>
+    </section>
+
+    <section id="support">
+      <h2>10. Диагностика без secrets и PII</h2>
+      <ol>
+        <li>Откройте <strong>WooCommerce → Статус → Журналы</strong> и найдите записи с source <code>yandex-delivery</code>. Отдельного log viewer у плагина нет.</li>
+        <li>Передайте support только timestamp, plugin/WordPress/WooCommerce/PHP versions, contour name, <code>error_code</code> и allowlisted context: <code>component</code>, <code>operation</code>, <code>failure_type</code>, <code>http_status</code>, <code>attempt</code>, <code>retriable</code>, <code>leg_count</code>, <code>correlation</code>.</li>
+        <li><code>correlation</code> — opaque hexadecimal grouping value. Это не package, point, source, order или customer identifier.</li>
+        <li>Не передавайте token/key/Authorization, nonce, Cart-Token, request/response body, имя, телефон, адрес, order contents, provider identifiers или PDF.</li>
+      </ol>
+      <table>
+        <thead><tr><th>Safe logger code</th><th>Что проверять</th></tr></thead>
+        <tbody>
+          <tr><td><code>provider_transport.exception</code></td><td>Локальный transport exception; проверить сеть и contour, затем состояние операции до retry.</td></tr>
+          <tr><td><code>provider_transport.request_failed</code></td><td>WordPress HTTP вернул transport failure.</td></tr>
+          <tr><td><code>provider_transport.invalid_response</code></td><td>Невалидная форма HTTP response.</td></tr>
+          <tr><td><code>provider_transport.invalid_status</code></td><td>Невалидный HTTP status.</td></tr>
+          <tr><td><code>checkout.selection_failed</code></td><td>Не принята server-side pickup selection.</td></tr>
+          <tr><td><code>checkout.quote_preparation_failed</code></td><td>Не удалось подготовить authoritative quote.</td></tr>
+          <tr><td><code>checkout.validation_failed</code></td><td>Classic submit не прошёл server validation.</td></tr>
+          <tr><td><code>background.shipment_status_start_failed</code></td><td>Не удалось запустить status lifecycle.</td></tr>
+          <tr><td><code>background.shipment_status_schedule_failed</code></td><td>Не удалось поставить следующий status task.</td></tr>
+          <tr><td><code>background.shipment_status_scheduling_conflict</code></td><td>Конкурентное изменение durable polling state.</td></tr>
+          <tr><td><code>background.shipment_status_poll_failed</code></td><td>Status poll завершился retryable failure.</td></tr>
+          <tr><td><code>warehouse_provisioning.*</code></td><td>Используйте полный безопасный code; не повторяйте create при uncertain outcome.</td></tr>
+        </tbody>
+      </table>
+      <p class="notice">Browser/UI codes вроде <code>manual_action_required</code>, <code>courier_slot_unavailable</code> и <code>courier_provider_unavailable</code> — фиксированные безопасные сообщения. Следуйте их действию и сначала обновляйте persisted state; не пытайтесь восстановить raw provider body.</p>
+    </section>
+
+    <section id="maps-smoke">
+      <h2>11. Ручной Maps smoke на localhost</h2>
+      <p>Эту проверку выполняют после автоматических gates и только с реальным browser key, ограниченным Yandex Maps JavaScript API и origin localhost. Key вводится через UI и не сохраняется в Git, fixtures, команды, logs, screenshots или evidence.</p>
+      <ol>
+        <li>В <strong>Quick Setup → Connection</strong> сохраните restricted Maps browser key вместе с проверенным подключением.</li>
+        <li>В тестовом shipping instance включите Pickup delivery и Pickup map.</li>
+        <li>В Classic Checkout и Checkout Blocks откройте picker: сначала должен быть доступен список; карта загружается лениво.</li>
+        <li>Проверьте порядок начального viewport: выбранная точка, browser geolocation, адрес checkout, затем Москва как fallback.</li>
+        <li>Выполните pan и zoom, дождитесь settled bounds refresh и убедитесь, что близкие markers объединяет Yandex Clusterer.</li>
+        <li>Проверьте type/operator filters и локальную проверку fitting: фильтры не должны отправлять новый provider request или сбрасывать selection.</li>
+        <li>На narrow viewport выполните keyboard selection, закройте picker и проверьте возврат focus; при блокировке Maps script должен остаться полностью рабочий list fallback.</li>
+        <li>Убедитесь, что карточки и карта не показывают цену/срок. После exact selection точки quote должен обновиться сервером.</li>
+        <li>Повторите для двух и трёх shipping packages: selector и picker должны остаться в единственном экземпляре, детали должны перечислять все отправления, один общий ПВЗ должен дать сумму цен и максимальный срок.</li>
+        <li>Удалите key из локальной настройки после smoke, если окружение не предназначено для его хранения.</li>
+      </ol>
+    </section>
+
+    <section id="maintainers">
+      <h2>12. Детерминированная проверка для разработчика</h2>
+      <p>Следующие repository commands используют mocks/fixtures и не выполняют live Delivery mutations:</p>
+      <ul>
+        <li><code data-command="composer check">composer check</code> — PHP 7.4 compatibility, quality baseline и required PHPUnit gate.</li>
+        <li><code data-command="npm run test:frontend">npm run test:frontend</code> — frontend behavior для Classic, Blocks и admin components.</li>
+        <li><code data-command="npm run i18n:check">npm run i18n:check</code> — reproducible translation catalogs.</li>
+        <li><code data-command="bash scripts/test-storage-integration.sh">bash scripts/test-storage-integration.sh</code> — storage lifecycle и HPOS/legacy checks.</li>
+        <li><code data-command="bash scripts/test-phase6-shipment-registry.sh">bash scripts/test-phase6-shipment-registry.sh</code> — shipment registry admin E2E, HPOS off/on.</li>
+        <li><code data-command="bash scripts/test-phase6-warehouse-registry.sh">bash scripts/test-phase6-warehouse-registry.sh</code> — warehouse, drop-off и courier pickup admin E2E, HPOS off/on, с точными mock request counters.</li>
+        <li><code>bash scripts/test-phase61-checkout-e2e.sh</code> — deterministic one-selector aggregate checkout matrix; provider delivery mutations остаются замоканными.</li>
+      </ul>
+      <p>Ручной Maps smoke остаётся отдельным browser step. Создание ZIP, публикация, push/PR и live provider mutations не являются частью этих команд.</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -854,6 +854,7 @@ final class WordPressSelectionMutation implements CheckoutRuntimeContext
             ),
             null,
             $parts['payment_gateway_id'],
+            $parts['standalone_dropoff'],
         );
     }
 

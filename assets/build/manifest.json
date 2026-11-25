@@ -4,22 +4,22 @@
     {
       "file": "admin.css",
       "entry": null,
-      "bytes": 26094
+      "bytes": 26668
     },
     {
       "file": "admin.js",
       "entry": "assets/src/admin/runtime/index.js",
-      "bytes": 12899
+      "bytes": 14063
     },
     {
       "file": "checkout.css",
       "entry": null,
-      "bytes": 21156
+      "bytes": 21288
     },
     {
       "file": "checkout.js",
       "entry": "assets/src/checkout/runtime/index.js",
-      "bytes": 75365
+      "bytes": 74812
     },
     {
       "file": "chunks/point-picker-RA22MMMU.js",
@@ -29,7 +29,7 @@
     {
       "file": "merchant-dropoff.js",
       "entry": "assets/src/point-picker/merchant/dropoff-widget.js",
-      "bytes": 1884
+      "bytes": 1894
     },
     {
       "file": "merchant.css",
@@ -39,7 +39,7 @@
     {
       "file": "merchant.js",
       "entry": "assets/src/merchant/runtime/index.js",
-      "bytes": 91530
+      "bytes": 92215
     },
     {
       "file": "point-picker.js",
@@ -49,7 +49,7 @@
     {
       "file": "warehouse-setup.js",
       "entry": "assets/src/admin/onboarding/warehouse/index.js",
-      "bytes": 12177
+      "bytes": 12291
     }
   ]
 }

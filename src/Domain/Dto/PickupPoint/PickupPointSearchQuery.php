@@ -34,8 +34,8 @@ final class PickupPointSearchQuery
         if (null !== $geoId && 0 >= $geoId) {
             throw new InvalidArgumentException('Pickup point city is invalid.');
         }
-        if ($unbounded && (true !== $availableForDropoff || null === $geoId)) {
-            throw new InvalidArgumentException('Merchant dropoff search requires a city.');
+        if ($unbounded && (null === $geoId || (true !== $availableForDropoff && null === $paymentMethod))) {
+            throw new InvalidArgumentException('A city and point availability filter are required.');
         }
         if (
             ! $unbounded
@@ -63,6 +63,11 @@ final class PickupPointSearchQuery
     public static function inCityForDropoff(int $geoId): self
     {
         return new self(null, null, null, null, null, true, $geoId);
+    }
+
+    public static function inCityForPickup(int $geoId, string $paymentMethod): self
+    {
+        return new self(null, null, null, null, $paymentMethod, null, $geoId);
     }
 
     public function withPaymentMethod(string $paymentMethod): self

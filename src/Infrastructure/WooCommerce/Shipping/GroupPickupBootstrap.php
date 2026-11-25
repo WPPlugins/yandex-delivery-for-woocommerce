@@ -8,9 +8,9 @@ use InvalidArgumentException;
 use Yandex\Delivery\WooCommerce\Checkout\DeliveryGroup\CustomerDeliveryGroup;
 use Yandex\Delivery\WooCommerce\Checkout\DeliveryGroup\DeliveryMode;
 use Yandex\Delivery\WooCommerce\Domain\ValueObject\PackageIdentity;
-use Yandex\Delivery\WooCommerce\Module\Checkout\PreparedGroupSelection;
+use Yandex\Delivery\WooCommerce\Domain\ValueObject\MoneyRUB;
 
-/** One unpriced pickup placeholder projected onto an owner or companion leg. */
+/** Pickup rate before point selection, with the available group price on the owner leg. */
 final class GroupPickupBootstrap
 {
     /** @var PackageIdentity */
@@ -34,7 +34,7 @@ final class GroupPickupBootstrap
         CustomerDeliveryGroup $group,
         PackageIdentity $identity,
         string $packageFingerprint,
-        ?PreparedGroupSelection $estimate = null
+        ?MoneyRUB $estimate = null
     ) {
         if (! $group->getAvailability()->isAvailable(DeliveryMode::PICKUP)) {
             throw new InvalidArgumentException('Pickup bootstrap requires a pickup-capable delivery group.');
@@ -72,13 +72,7 @@ final class GroupPickupBootstrap
             $scope,
             $group->getCanonicalOwner()->getScope()->toKey(),
         );
-        if (null !== $estimate) {
-            $estimate->assertMatchesGroup($group);
-            if (DeliveryMode::PICKUP !== $estimate->getMode()) {
-                throw new InvalidArgumentException('Pickup estimate requires a pickup quote.');
-            }
-        }
-        $this->estimateMinorUnits = null === $estimate ? null : $estimate->getTotalPrice()->getMinorUnits();
+        $this->estimateMinorUnits = null === $estimate ? null : $estimate->getMinorUnits();
     }
 
     public function getEstimateMinorUnits(): ?int

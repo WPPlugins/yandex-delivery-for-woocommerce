@@ -81,7 +81,7 @@ final class CourierPickupPageRenderer
             'invalid_detail' => __('The pickup detail link is invalid.', 'yandex-delivery-for-woocommerce'),
             'detail_missing' => __('The requested local pickup was not found.', 'yandex-delivery-for-woocommerce'),
             'detail_failed' => __('The requested pickup details could not be loaded.', 'yandex-delivery-for-woocommerce'),
-            'warehouses_failed' => __('Warehouse names could not be loaded. Pickup history remains available.', 'yandex-delivery-for-woocommerce'),
+            'warehouses_failed' => __('Pickup location names could not be loaded. Pickup history remains available.', 'yandex-delivery-for-woocommerce'),
             'history_links_failed' => __('Pickup details could not be linked. Pickup history remains available.', 'yandex-delivery-for-woocommerce'),
         ];
         if (null === $code || ! isset($messages[ $code ])) {
@@ -162,7 +162,7 @@ final class CourierPickupPageRenderer
             echo esc_attr($this->detailAnchor($pickup->pickupId())) . '">';
         }
         echo '<h2>' . esc_html($heading . ' #' . $pickup->pickupId()) . '</h2>';
-        echo '<p><strong>' . esc_html__('Warehouse:', 'yandex-delivery-for-woocommerce') . '</strong> ';
+        echo '<p><strong>' . esc_html__('Pickup location:', 'yandex-delivery-for-woocommerce') . '</strong> ';
         echo esc_html($this->warehouseLabel($pickup->stationId(), $warehouses));
         echo ' · <strong>' . esc_html__('State:', 'yandex-delivery-for-woocommerce') . '</strong> ';
         echo esc_html($this->stateLabel($pickup->state())) . '</p><p>';
@@ -240,15 +240,15 @@ final class CourierPickupPageRenderer
         echo '<div id="ydwc-pickup-warehouse-help"><p>';
         echo esc_html__('A courier pickup is created in four steps:', 'yandex-delivery-for-woocommerce');
         echo '</p><ol class="ydwc-pickup-create__steps"><li>';
-        echo esc_html__('Choose the warehouse where the courier will arrive.', 'yandex-delivery-for-woocommerce');
+        echo esc_html__('Choose where the courier should collect the orders.', 'yandex-delivery-for-woocommerce');
         echo '</li><li>';
-        echo esc_html__('Select ready shipments assigned to that warehouse.', 'yandex-delivery-for-woocommerce');
+        echo esc_html__('Select ready shipments assigned to that pickup location.', 'yandex-delivery-for-woocommerce');
         echo '</li><li>';
         echo esc_html__('Load and choose an official pickup slot.', 'yandex-delivery-for-woocommerce');
         echo '</li><li>';
         echo esc_html__('Confirm the server-calculated weight and volume, then create the pickup.', 'yandex-delivery-for-woocommerce');
         echo '</li></ol><p>';
-        echo esc_html__('Shipments from different warehouses cannot be combined in one pickup.', 'yandex-delivery-for-woocommerce');
+        echo esc_html__('Shipments from different pickup locations cannot be combined in one pickup.', 'yandex-delivery-for-woocommerce');
         echo '</p></div>';
         $this->blockedReasons($report->blockedReasonCounts());
         $candidates = $report->candidates();
@@ -264,7 +264,7 @@ final class CourierPickupPageRenderer
         $availableStations = array_diff_key($groups, $activeByStation);
         if ([] === $availableStations) {
             echo '<p>';
-            echo esc_html__('Every warehouse with ready shipments already has an active pickup.', 'yandex-delivery-for-woocommerce');
+            echo esc_html__('Every pickup location with ready shipments already has an active pickup.', 'yandex-delivery-for-woocommerce');
             echo '</p>';
             $this->activeWarehouseLinks($groups, $activeByStation, $filters, $warehouses);
             echo '</section>';
@@ -273,10 +273,10 @@ final class CourierPickupPageRenderer
 
         echo '<div data-ydwc-merchant-operation="courier" data-ydwc-pickup-batch-form>';
         echo '<p><label for="ydwc-pickup-create-warehouse"><strong>';
-        echo esc_html__('Warehouse for this pickup', 'yandex-delivery-for-woocommerce') . '</strong></label><br>';
+        echo esc_html__('Where should the courier collect these orders?', 'yandex-delivery-for-woocommerce') . '</strong></label><br>';
         echo '<select id="ydwc-pickup-create-warehouse" data-ydwc-pickup-warehouse-select ';
         echo 'aria-describedby="ydwc-pickup-warehouse-help"><option value="">';
-        echo esc_html__('Choose a warehouse', 'yandex-delivery-for-woocommerce') . '</option>';
+        echo esc_html__('Choose a pickup location', 'yandex-delivery-for-woocommerce') . '</option>';
         foreach ($groups as $stationId => $stationCandidates) {
             $active = $activeByStation[ $stationId ] ?? null;
             $label = sprintf(
@@ -302,11 +302,11 @@ final class CourierPickupPageRenderer
         echo '<input type="hidden" data-ydwc-payload-field="date" value="" disabled>';
         echo '<input type="hidden" data-ydwc-payload-field="interval" value="" disabled>';
         echo '<fieldset aria-describedby="ydwc-pickup-warehouse-help" data-ydwc-pickup-candidates hidden>';
-        echo '<legend>' . esc_html__('Ready shipments for the selected warehouse', 'yandex-delivery-for-woocommerce') . '</legend>';
+        echo '<legend>' . esc_html__('Ready shipments for the selected pickup location', 'yandex-delivery-for-woocommerce') . '</legend>';
         echo '<div class="ydwc-table-scroll"><table class="widefat striped"><thead><tr>';
         echo '<th scope="col">' . esc_html__('Select', 'yandex-delivery-for-woocommerce') . '</th>';
         echo '<th scope="col">' . esc_html__('Order', 'yandex-delivery-for-woocommerce') . '</th>';
-        echo '<th scope="col">' . esc_html__('Warehouse', 'yandex-delivery-for-woocommerce') . '</th>';
+        echo '<th scope="col">' . esc_html__('Pickup location', 'yandex-delivery-for-woocommerce') . '</th>';
         echo '<th scope="col">' . esc_html__('Calculated totals', 'yandex-delivery-for-woocommerce') . '</th>';
         echo '</tr></thead><tbody>';
         foreach ($candidates as $candidate) {
@@ -409,10 +409,10 @@ final class CourierPickupPageRenderer
             return __('Shipment is not in the ready state.', 'yandex-delivery-for-woocommerce');
         }
         if ('warehouse_inactive' === $reason || 'warehouse_missing' === $reason) {
-            return __('Warehouse is unavailable.', 'yandex-delivery-for-woocommerce');
+            return __('Pickup location is unavailable.', 'yandex-delivery-for-woocommerce');
         }
         if ('source_mismatch' === $reason) {
-            return __('Shipment source does not match its frozen warehouse.', 'yandex-delivery-for-woocommerce');
+            return __('The pickup location differs from the one saved with the shipment.', 'yandex-delivery-for-woocommerce');
         }
         if ('cancellation_present' === $reason || 'active_membership' === $reason) {
             return __('Shipment is cancelled or already included in an active pickup.', 'yandex-delivery-for-woocommerce');
@@ -434,12 +434,12 @@ final class CourierPickupPageRenderer
     {
         echo '<form method="get" action="" class="ydwc-registry-filters ydwc-courier-history-filters">';
         echo '<input type="hidden" name="page" value="' . esc_attr(self::PAGE_SLUG) . '" />';
-        echo '<label>' . esc_html__('Warehouse', 'yandex-delivery-for-woocommerce');
+        echo '<label>' . esc_html__('Pickup location', 'yandex-delivery-for-woocommerce');
         if ([] === $warehouses) {
             echo '<input name="pickup_station_id" value="' . esc_attr((string) $filters->stationId()) . '" />';
         } else {
             echo '<select name="pickup_station_id"><option value="">';
-            echo esc_html__('All warehouses', 'yandex-delivery-for-woocommerce') . '</option>';
+            echo esc_html__('All pickup locations', 'yandex-delivery-for-woocommerce') . '</option>';
             $knownFilter = null === $filters->stationId();
             foreach ($warehouses as $warehouse) {
                 $stationId = $warehouse->getPlatformStationId();
@@ -479,7 +479,7 @@ final class CourierPickupPageRenderer
         echo '<div class="ydwc-table-scroll"><table class="widefat fixed striped" data-ydwc-pickup-history-table>';
         echo '<caption class="screen-reader-text">' . esc_html__('Plugin-created pickups', 'yandex-delivery-for-woocommerce') . '</caption>';
         echo '<thead><tr><th scope="col">' . esc_html__('Pickup', 'yandex-delivery-for-woocommerce') . '</th>';
-        echo '<th scope="col">' . esc_html__('Warehouse', 'yandex-delivery-for-woocommerce') . '</th>';
+        echo '<th scope="col">' . esc_html__('Pickup location', 'yandex-delivery-for-woocommerce') . '</th>';
         echo '<th scope="col">' . esc_html__('Pickup slot', 'yandex-delivery-for-woocommerce') . '</th>';
         echo '<th scope="col">' . esc_html__('Total volume', 'yandex-delivery-for-woocommerce') . '</th>';
         echo '<th scope="col">' . esc_html__('Total weight', 'yandex-delivery-for-woocommerce') . '</th>';

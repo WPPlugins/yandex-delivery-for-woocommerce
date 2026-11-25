@@ -7,6 +7,8 @@ namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress;
 use Throwable;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Composition\Checkout\CheckoutSessionRequestLock;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\InitialSchemaInstaller;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\Warehouse\DatabaseWarehouseRepository;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\HandoffSettings;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\SchemaVersion;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\DeliveryProfile\WordPressDeliveryProfileMigration;
 use Yandex\Delivery\WooCommerce\Module\Bootstrap\WordPressFeatureBootstrap;
@@ -124,6 +126,10 @@ final class Plugin
             }
         }
 
+        if (SchemaVersion::CURRENT === (int) get_option(SchemaVersion::OPTION_NAME, 0)) {
+            self::migrateHandoff();
+        }
+
         (new CheckoutSessionRequestLock())->register();
         self::featureBootstrap()->register();
         self::registerDeliveryProfileMigration();
@@ -139,6 +145,25 @@ final class Plugin
         }
 
         return self::$featureBootstrap;
+    }
+
+    private static function migrateHandoff(): void
+    {
+        try {
+            (new HandoffSettings())->migrate(static function () {
+                global $wpdb;
+
+                $default = (new DatabaseWarehouseRepository($wpdb))->findDefault();
+                if ('' !== $wpdb->last_error) {
+                    throw new \RuntimeException('Could not load the legacy handoff setting.');
+                }
+
+                return $default;
+            });
+        } catch (Throwable $exception) {
+            // Keep legacy catalog resolution available and retry the migration on the next request.
+            do_action('yandex_delivery_handoff_migration_failed', $exception);
+        }
     }
 
     private static function registerDeliveryProfileMigration(): void

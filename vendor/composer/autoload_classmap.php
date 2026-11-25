@@ -426,6 +426,7 @@ return array(
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Logging\\WooCommerceErrorLogger' => $baseDir . '/src/Infrastructure/WordPress/Logging/WooCommerceErrorLogger.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Plugin' => $baseDir . '/src/Infrastructure/WordPress/Plugin.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Settings\\DeliveryProfile\\WordPressDeliveryProfileMigration' => $baseDir . '/src/Infrastructure/WordPress/Settings/DeliveryProfile/WordPressDeliveryProfileMigration.php',
+    'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Settings\\HandoffSettings' => $baseDir . '/src/Infrastructure/WordPress/Settings/HandoffSettings.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Settings\\ShipmentRuntime\\ShipmentRuntimeSettingsCodec' => $baseDir . '/src/Infrastructure/WordPress/Settings/ShipmentRuntime/ShipmentRuntimeSettingsCodec.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Settings\\ShipmentRuntime\\WordPressShipmentRuntimeConfigurationAdapter' => $baseDir . '/src/Infrastructure/WordPress/Settings/ShipmentRuntime/WordPressShipmentRuntimeConfigurationAdapter.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Settings\\ShipmentRuntime\\WordPressShipmentRuntimeSettingsWriter' => $baseDir . '/src/Infrastructure/WordPress/Settings/ShipmentRuntime/WordPressShipmentRuntimeSettingsWriter.php',

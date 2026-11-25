@@ -56,3 +56,8 @@ html[data-ydwc-pending-shipping-total='1']
   display: grid;
   gap: 0.125rem;
 }
+
+[data-ydwc-pickup-city].ydwc-stale-price .amount,
+.ydwc-stale-price .wc-block-components-radio-control__secondary-label {
+  display: none;
+}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Composition\Admin;
 
 use Throwable;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\HandoffSettings;
 use Yandex\Delivery\WooCommerce\Admin\Secrets\SecretStorage;
 use Yandex\Delivery\WooCommerce\Admin\Secrets\SecretStore;
 use Yandex\Delivery\WooCommerce\Admin\Secrets\WordPressOptionSecretStorage;
@@ -99,6 +100,8 @@ final class WordPressSettingsOverviewSource implements SettingsOverviewSource
             $backgroundTasks = false;
         }
 
+        $handoff = (new HandoffSettings())->read();
+
         return new SettingsOverview(
             MerchantIdRequirement::isSatisfied($contour, $merchantId) && $tokenConfigured,
             $activeDefaultWarehouse,
@@ -107,6 +110,8 @@ final class WordPressSettingsOverviewSource implements SettingsOverviewSource
             $backgroundTasks,
             $defaultWarehouseStationId,
             $defaultWarehouseName,
+            HandoffSettings::DROPOFF === $handoff['mode'] || (null === $handoff['mode'] && ! $activeDefaultWarehouse),
+            $handoff['point_id'],
         );
     }
 }

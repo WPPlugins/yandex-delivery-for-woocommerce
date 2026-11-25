@@ -11,7 +11,8 @@ import {
 } from '../blocks/public-slot.js';
 import { __ } from '../../i18n.js';
 import { createLatestMutationRunner, createMutationRevisionTracker } from './mutation-revision.js';
-import { checkoutLocation, estimateNearbyPickup } from './initial-pickup-estimate.js';
+import { checkoutLocation } from './checkout-location.js';
+import { projectPickupPrices, watchCheckoutCity } from './pickup-city-price.js';
 import '../../point-picker/browser-view.css';
 import './checkout.css';
 
@@ -52,7 +53,7 @@ const mutation = (operation, checkoutPackage, pickupPointId, groupRevision, requ
 		group_revision: groupRevision,
 		request_revision: requestRevision,
   };
-  if (['estimate', 'preview', 'select'].includes(operation)) payload.pickup_point_id = pickupPointId;
+  if (['preview', 'select'].includes(operation)) payload.pickup_point_id = pickupPointId;
   if (operation === 'select' && previewReference) payload.preview_reference = previewReference;
   return payload;
 };
@@ -91,7 +92,6 @@ const classicEndpoint = (url, nonce, checkoutPackage, groupRevision, fetchImpl) 
 		return response;
 	};
   return Object.freeze({
-    estimate: ({ pickupPointId }) => send('estimate', pickupPointId),
     preview: ({ pickupPointId }) => send('preview', pickupPointId),
     select: ({ pickupPointId, previewReference }) => send('select', pickupPointId, previewReference),
     read: () => send('read'),
@@ -107,12 +107,12 @@ const storeExtensionState = () => {
 };
 
 const isPendingSelectedRate = (rate) => rate?.selected === true
-	&& /^yandex_delivery_(?:courier|pickup):(?:0|[1-9][0-9]*)$/.test(rate.rate_id || '')
-	&& (rate.price === '' || (Array.isArray(rate.meta_data)
-	&& rate.meta_data.some((entry) => entry?.value === 'yes' && [
-		'_ydwc_pickup_selection_required',
-		'_ydwc_courier_address_required',
-	].includes(entry?.key))));
+  && /^yandex_delivery_(?:courier|pickup):(?:0|[1-9][0-9]*)$/.test(rate.rate_id || '')
+  && (rate.price === '' || (Number(rate.price ?? 0) === 0 && Array.isArray(rate.meta_data)
+    && !rate.meta_data.some((entry) => entry?.key === '_ydwc_pickup_estimate_available' && entry.value === 'yes')
+    && rate.meta_data.some((entry) => entry?.value === 'yes' && [
+      '_ydwc_pickup_selection_required', '_ydwc_courier_address_required',
+    ].includes(entry?.key))));
 
 const projectBlocksPendingShippingTotal = (documentRef, blocks) => {
 	const cart = blocks ? globalThis.wp?.data?.select?.('wc/store/cart')?.getCartData?.() : null;
@@ -129,8 +129,10 @@ const projectBlocksPendingShippingTotal = (documentRef, blocks) => {
 
 const storeEndpoint = (checkoutPackage, groupRevision, extensionCartUpdate) => {
 	const mutations = createLatestMutationRunner(mutationRevisions);
+	const previews = createLatestMutationRunner(mutationRevisions);
   const send = async (operation, pickupPointId, previewReference) => {
-		const { revision: requestRevision, value: response } = await mutations.run(
+		const runner = operation === 'preview' ? previews : mutations;
+		const { revision: requestRevision, value: response } = await runner.run(
 			(revision) => extensionCartUpdate({
 				namespace: 'yandex-delivery',
 				data: mutation(
@@ -154,7 +156,6 @@ const storeEndpoint = (checkoutPackage, groupRevision, extensionCartUpdate) => {
 		return { ...extension.mutation, group: extension.group };
   };
   return Object.freeze({
-    estimate: ({ pickupPointId }) => send('estimate', pickupPointId),
     preview: ({ pickupPointId }) => send('preview', pickupPointId),
     select: ({ pickupPointId, previewReference }) => send('select', pickupPointId, previewReference),
     read: () => send('read'),
@@ -163,6 +164,8 @@ const storeEndpoint = (checkoutPackage, groupRevision, extensionCartUpdate) => {
 };
 
 const mounted = new Map();
+// Woo owns the review/payment loader until `updated_checkout`; the picker must
+// not remain open while another shipping method finishes that global refresh.
 const refreshClassicCheckout = (documentRef, jquery) => {
 	jquery(documentRef.body).trigger('update_checkout');
 };
@@ -180,7 +183,6 @@ const blockGroup = (config) => {
 	return blocksCheckoutGroup(current ? { 'yandex-delivery': current } : null, config);
 };
 
-const estimateRequests = new Map();
 const customerAddress = (documentRef, blocks) => {
   if (blocks) {
     const cart = globalThis.wp?.data?.select?.('wc/store/cart')?.getCartData?.();
@@ -195,57 +197,6 @@ const customerAddress = (documentRef, blocks) => {
     const value = documentRef.querySelector(`[name="${prefix}_${field}"]`)?.value;
     return field === 'country' && value === 'RU' ? 'Россия' : value;
   }).filter(Boolean).join(', ');
-};
-
-const startPickupEstimate = (config, group, documentRef, fetchImpl) => {
-  const pickup = group?.pickup_estimate;
-  if (!pickup) return;
-  const blocks = config.checkout_surface === 'blocks';
-  const address = customerAddress(documentRef, blocks);
-  const gateway = blocks
-    ? globalThis.wp?.data?.select?.('wc/store/payment')?.getActivePaymentMethod?.()
-    : documentRef.querySelector('input[name="payment_method"]:checked')?.value;
-  const key = `${group.fingerprint}:${pickup.pickup_search_identity}:${gateway || ''}:${address}`;
-  if (estimateRequests.has(key)) return;
-  const extensionCartUpdate = globalThis.wc?.blocksCheckout?.extensionCartUpdate;
-  if (blocks && typeof extensionCartUpdate !== 'function') return;
-  const endpoint = blocks
-    ? storeEndpoint(pickup, group.fingerprint, extensionCartUpdate)
-    : classicEndpoint(config.classic_selection_endpoint, config.classic_nonce, pickup, group.fingerprint, fetchImpl);
-  const source = createPickupPointRestSource(config.pickup_search_endpoint, {
-    fetchImpl, origin: globalThis.location.origin, groupIdentity: pickup.pickup_search_identity,
-    checkoutAuth: blocks
-      ? { channel: 'store-api', nonce: config.store_nonce, wpNonce: config.classic_nonce }
-      : { channel: 'classic', nonce: config.classic_nonce },
-  });
-  const current = () => {
-    const latest = blocks ? blockGroup(config) : classicMounts(documentRef)[0]?.checkoutGroup;
-    return latest?.fingerprint === group.fingerprint && !!latest?.pickup_estimate
-      && customerAddress(documentRef, blocks) === address;
-  };
-  const request = estimateNearbyPickup({
-    locate: () => checkoutLocation(address, config.maps_browser_key, documentRef),
-    search: (bounds) => source.search(bounds),
-    quote: (pickupPointId) => endpoint.estimate({ pickupPointId }),
-    isCurrent: current,
-  }).then((result) => {
-    if (result && !blocks) {
-      const jquery = documentRef.defaultView?.jQuery || globalThis.jQuery;
-      if (typeof jquery === 'function') refreshClassicCheckout(documentRef, jquery);
-    }
-  }).catch(() => { /* Exact selection remains available when no estimate can be obtained. */ });
-  estimateRequests.set(key, request);
-};
-
-const projectPendingPickupPrice = (documentRef, group, blocks) => {
-  if (!blocks) return;
-  const pending = !!group?.pickup_estimate;
-  const message = __('Choose a pickup point for the exact price', 'yandex-delivery-for-woocommerce');
-  for (const input of documentRef.querySelectorAll('input[type="radio"][value^="yandex_delivery_pickup:"]')) {
-    const price = input.closest('label')?.querySelector('.wc-block-components-radio-control__secondary-label');
-    if (pending && price && price.textContent !== message) price.textContent = message;
-    if (pending && input.checked) documentRef.documentElement.dataset.ydwcPendingShippingTotal = '1';
-  }
 };
 
 const groupMountSignature = (group) => JSON.stringify({
@@ -290,9 +241,7 @@ export function mountCheckout(rawConfig = globalThis.ydwcCheckout, { documentRef
 	projectBlocksPendingShippingTotal(documentRef, blocks);
 	cleanupDetached();
 	const group = blocks ? blockGroup(config) : config.group;
-	const currentGroup = blocks ? group : classicMounts(documentRef)[0]?.checkoutGroup;
-	projectPendingPickupPrice(documentRef, currentGroup, blocks);
-	startPickupEstimate(config, currentGroup, documentRef, fetchImpl);
+	projectPickupPrices(documentRef, blocks);
 	const mounts = blocks
 		? blocksCheckoutMounts(documentRef, group)
 		: classicMounts(documentRef);
@@ -435,10 +384,16 @@ export function mountCheckout(rawConfig = globalThis.ydwcCheckout, { documentRef
 				aggregateFresh = false;
 				picker?.refresh?.();
 				try {
-					return await adapter.select({
+					const selection = await adapter.select({
 						pickupPointId: point.id,
 						previewReference: context.previewReference,
 					});
+					if (!blocks && typeof jquery === 'function') {
+						// Let the picker close and restore focus before Woo shows its loader.
+						// A fragment replacement must not cancel the totals update for a saved selection.
+						setTimeout(() => refreshClassicCheckout(documentRef, jquery), 0);
+					}
+					return selection;
 				} catch (error) {
 					aggregateFresh = true;
 					picker?.refresh?.();
@@ -468,9 +423,6 @@ export function mountCheckout(rawConfig = globalThis.ydwcCheckout, { documentRef
 			getCustomerAddress: () => customerAddress(documentRef, blocks),
 			locateCustomer: (address) => checkoutLocation(address, config.maps_browser_key, documentRef),
 			filtersEnabled: checkoutPackage.pickup_filters_enabled,
-			onSelectionCommitted: () => {
-				if (!blocks && typeof jquery === 'function') refreshClassicCheckout(documentRef, jquery);
-			},
 		});
 		picker = checkoutPicker.picker;
 		const entry = Object.freeze({
@@ -485,7 +437,15 @@ export function mountCheckout(rawConfig = globalThis.ydwcCheckout, { documentRef
 			},
 		});
 		mounted.set(root, entry);
-		if (!blocks) adapter.mount(); else void adapter.read().catch(() => {});
+		if (!blocks) {
+			adapter.mount();
+		} else if (checkoutGroup.aggregate !== null) {
+			// Only a prepared pickup quote can have a saved point to restore.
+			// An empty cart-extension read can overwrite a newer address in Checkout Blocks.
+			void adapter.read().catch(() => {});
+		} else {
+			render(null);
+		}
 		return entry;
   }).filter(Boolean);
 }
@@ -496,6 +456,7 @@ const boot = () => {
 };
 
 if (typeof document !== 'undefined') {
+  watchCheckoutCity(document, () => globalThis.ydwcCheckout?.checkout_surface);
   registerBlocksCheckoutSlot({ onRootReady: boot });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
   if (typeof MutationObserver === 'function') new MutationObserver(boot).observe(document.documentElement, { childList: true, subtree: true });

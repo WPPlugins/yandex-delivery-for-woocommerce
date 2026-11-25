@@ -376,7 +376,7 @@ final class YandexShippingMethod extends \WC_Shipping_Method
         } elseif ($this->instanceFeatureEnabled(SettingsSchema::INSTANCE_PICKUP_ENABLED)) {
             $groupBootstrap = $package[ self::PACKAGE_PICKUP_GROUP_BOOTSTRAP ] ?? null;
             if ($groupBootstrap instanceof GroupPickupBootstrap) {
-                $this->addGroupPickupBootstrapRate($groupBootstrap);
+                $this->addGroupPickupBootstrapRate($groupBootstrap, ! empty($package['_ydwc_checkout_city_price']));
 
                 return;
             }
@@ -432,7 +432,7 @@ final class YandexShippingMethod extends \WC_Shipping_Method
         );
     }
 
-    private function addGroupPickupBootstrapRate(GroupPickupBootstrap $bootstrap): void
+    private function addGroupPickupBootstrapRate(GroupPickupBootstrap $bootstrap, bool $cityPrice): void
     {
         $identity = $bootstrap->getIdentity();
         $scope    = $identity->getScope();
@@ -446,14 +446,14 @@ final class YandexShippingMethod extends \WC_Shipping_Method
 
         $owner = $bootstrap->isCanonicalOwner();
         $estimate = $bootstrap->getEstimateMinorUnits();
-        $label = $owner
+        $label = $owner && null === $estimate
             ? sprintf(
                 /* translators: %s: configured shipping method title. */
                 __('%s — choose a pickup point to calculate the price', 'yandex-delivery-for-woocommerce'),
                 $this->pickupTitle,
             )
             : $this->pickupTitle;
-        if ($owner && null !== $estimate) {
+        if ($owner && ! $cityPrice && null !== $estimate) {
             $label = sprintf(
                 /* translators: %s: configured shipping method title. */
                 __('%s — estimated price, choose a pickup point', 'yandex-delivery-for-woocommerce'),

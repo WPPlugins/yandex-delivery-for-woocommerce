@@ -511,7 +511,23 @@ const bindOperations = (root, config, fetchImpl, confirmImpl, lifetimeSignal) =>
 
 const mountDropoff = (root, config, fetchImpl, storage) => {
   const stationId = root.dataset.stationId;
-  if (!nonBlank(stationId)) return null;
+  const handoff = root.closest('[data-ydwc-handoff]');
+  const mode = handoff?.querySelector('[name="handoff_mode"]');
+  const pointInput = handoff?.querySelector('[name="point_id"]');
+  const courierSettings = handoff?.querySelectorAll('[data-ydwc-courier-settings]');
+  const pointSummary = handoff?.querySelector('[data-ydwc-handoff-point-summary]');
+  if (!pointInput && !nonBlank(stationId)) return null;
+  const updateMode = () => {
+    const dropoff = mode.value === 'dropoff';
+    root.hidden = !dropoff;
+    for (const section of courierSettings) section.hidden = dropoff;
+    if (pointSummary) pointSummary.hidden = !dropoff;
+    handoff.querySelector('[form="ydwc-handoff-form"]').disabled = dropoff && !pointInput.value;
+  };
+  if (mode) {
+    mode.addEventListener('change', updateMode);
+    updateMode();
+  }
   const labels = merchantDropoffLabels();
   const dropoffStorage = createMerchantDropoffStorage(storage);
   let destroyed = false;
@@ -531,10 +547,14 @@ const mountDropoff = (root, config, fetchImpl, storage) => {
   const selectedAddress = root.ownerDocument.createElement('span');
   selectedAddress.className = 'ydwc-merchant-dropoff-selected__address';
   selected.append(selectedLabel, selectedName, selectedAddress);
-  root.append(selected);
+  (pointSummary || root).append(selected);
   const picker = createMerchantDropoffWidget({
     routes: config.dropoffRoutes,
     stationId,
+    selectionSink: pointInput ? (point) => {
+      pointInput.value = point?.id || '';
+      updateMode();
+    } : undefined,
     storage,
     request: (route, payload) => rest(config, route, payload, fetchImpl),
     viewFactory: createBrowserPointPickerView({
@@ -571,7 +591,7 @@ const mountDropoff = (root, config, fetchImpl, storage) => {
     }
   });
   const pointId = assigned ? root.dataset.dropoffPointId : null;
-  const restoredPoint = pointId
+  const restoredPoint = pointId && stationId
     ? dropoffStorage.loadPoint(stationId, pointId)
     : null;
   picker.restoreSelection(pointId, restoredPoint);
@@ -580,16 +600,19 @@ const mountDropoff = (root, config, fetchImpl, storage) => {
       .then((response) => {
         if (destroyed || picker.getState().selectedPointId !== pointId) return;
         picker.restoreSelection(pointId, merchantDropoffPoint(response.point));
-        dropoffStorage.save(
-          { station_id: stationId, dropoff_point_id: pointId },
-          picker.getState().selectedPoint,
-        );
+        if (stationId) {
+          dropoffStorage.save(
+            { station_id: stationId, dropoff_point_id: pointId },
+            picker.getState().selectedPoint,
+          );
+        }
       })
       .catch(() => {});
   }
   return Object.freeze({
     destroy() {
       destroyed = true;
+      mode?.removeEventListener('change', updateMode);
       unsubscribe();
       picker.destroy();
       selected.remove();

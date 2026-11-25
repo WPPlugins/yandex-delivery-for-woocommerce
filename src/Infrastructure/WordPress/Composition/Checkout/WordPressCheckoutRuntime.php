@@ -8,6 +8,10 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use Yandex\Delivery\WooCommerce\Checkout\Policy\PaymentMethodMapping;
 use Yandex\Delivery\WooCommerce\Application\Selection\PickupGroupPaymentPolicy;
+use Yandex\Delivery\WooCommerce\Application\Selection\PickupGroupSelectionUseCase;
+use Yandex\Delivery\WooCommerce\Application\Selection\SelectionException;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\PickupPoint\WpLocationApi;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\WpHttpTransport;
 use Yandex\Delivery\WooCommerce\Admin\Onboarding\WordPressOptionOnboardingSettingsStore;
 use Yandex\Delivery\WooCommerce\Admin\Secrets\SecretCipher;
 use Yandex\Delivery\WooCommerce\Admin\Secrets\SecretStore;
@@ -19,7 +23,7 @@ use Yandex\Delivery\WooCommerce\Application\Quote\Fetch\FetchDeliveryQuote;
 use Yandex\Delivery\WooCommerce\Application\Quote\Request\QuoteRequestFactory;
 use Yandex\Delivery\WooCommerce\Application\Selection\ExactPickupLegQuoteProvider;
 use Yandex\Delivery\WooCommerce\Application\Selection\SelectionContext;
-use Yandex\Delivery\WooCommerce\Application\Warehouse\Context\CatalogDeliverySourceResolver;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\HandoffSettings;
 use Yandex\Delivery\WooCommerce\Checkout\DeliveryGroup\CustomerDeliveryGroup;
 use Yandex\Delivery\WooCommerce\Checkout\DeliveryGroup\AggregateQuotePolicy;
 use Yandex\Delivery\WooCommerce\Checkout\DeliveryGroup\DeliveryLeg;
@@ -94,6 +98,7 @@ use Yandex\Delivery\WooCommerce\Security\Contour\ContourRegistry;
  *     request: QuoteRequest,
  *     address_location: string,
  *     source_platform_station_id: string,
+ *     standalone_dropoff: bool,
  *     payment_decision: PaymentDecision,
  *     payment_gateway_id: ?string,
  *     instance_settings_revision: string,
@@ -227,7 +232,9 @@ final class WordPressCheckoutRuntime implements
         // calculated `rates` member. Establish the exact chosen Yandex group
         // first so selectionPackage() can trust that scoped membership while
         // final checkout still requires the materialized rate separately.
-        $this->deliveryGroup();
+        if (null === $this->preparationGroup) {
+            $this->deliveryGroup();
+        }
         $match                        = $this->selectionPackage($identity);
         $this->selectionTarget        = true;
         $this->claimed                = $identity;
@@ -333,6 +340,7 @@ final class WordPressCheckoutRuntime implements
                     $settings->isCourierEnabled(),
                     $settings->isPickupEnabled(),
                 ),
+                $source->isStandaloneDropoff(),
             );
         }
         if ([] === $legs || null === $destinationFingerprint) {
@@ -519,7 +527,9 @@ final class WordPressCheckoutRuntime implements
                     $group,
                     $pickup,
                     $leg->getPackage()->getFingerprint(),
-                    $this->pickupEstimate($group),
+                    ! empty($original['_ydwc_checkout_city_price'])
+                        ? $this->cityPickupPrice($group, $pickup, $original)
+                        : $this->storedPickupPrice($group),
                 );
             }
 
@@ -540,6 +550,59 @@ final class WordPressCheckoutRuntime implements
         }
 
         return true;
+    }
+
+    private function storedPickupPrice(CustomerDeliveryGroup $group): ?MoneyRUB
+    {
+        $estimate = $this->pickupEstimate($group);
+        return null === $estimate ? null : $estimate->getTotalPrice();
+    }
+
+    /** @param array<string, mixed> $package */
+    private function cityPickupPrice(CustomerDeliveryGroup $group, PackageIdentity $identity, array $package): ?MoneyRUB
+    {
+        if ($identity->getScope()->toKey() !== $group->getCanonicalOwner()->getScope()->toKey()) {
+            return null;
+        }
+        $address = $this->packageInput($package, $identity->getScope())->getDestination()->toArray();
+        $payments = new PickupGroupPaymentPolicy();
+        try {
+            $variants = call_user_func($this->pickupPoints, 'detect', $address['city']);
+            $city = preg_quote($address['city'], '/');
+            $matches = [];
+            foreach ($variants as $variant) {
+                if (preg_match('/(?:^|,)\s*(?:г(?:ород)?[. ]+)?' . $city . '\s*(?:,|$)/iu', $variant->getAddress())) {
+                    $matches[$variant->getGeoId()] = true;
+                }
+            }
+            if (1 !== count($matches)) {
+                return null;
+            }
+            $query = PickupPointSearchQuery::inCityForPickup(
+                (int) array_key_first($matches),
+                $payments->searchMethod($payments->decide($group, $this)),
+            );
+            $candidates = call_user_func($this->pickupPoints, 'city_candidates', $query);
+            $quotes = new PickupGroupSelectionUseCase(
+                $this,
+                $this,
+                $this,
+                $payments,
+                new AggregateQuotePolicy(),
+                $this->clock,
+            );
+            foreach ($candidates->getPoints() as $point) {
+                try {
+                    return $quotes->select($group, $point->getId())->getAggregateQuote()->getTotalPrice();
+                } catch (InvalidArgumentException | DeliveryApiErrorException | SelectionException $unavailable) {
+                    // A point may have stopped accepting this delivery since the city search.
+                }
+            }
+        } catch (\Throwable $unavailable) {
+            // The unpriced native rate still lets the customer request an exact point quote.
+        }
+
+        return null;
     }
 
     public function pickupEstimate(CustomerDeliveryGroup $group): ?PreparedGroupSelection
@@ -1016,7 +1079,7 @@ final class WordPressCheckoutRuntime implements
     {
         $fittingRequired = false;
         $partialRefusalRequired = false;
-        foreach ($this->deliveryGroup()->getLegs() as $leg) {
+        foreach (($this->preparationGroup ?? $this->deliveryGroup())->getLegs() as $leg) {
             $package = $leg->getPackage()->getPackage();
             $fittingRequired = $fittingRequired || $package->isFittingRequired();
             $partialRefusalRequired = $partialRefusalRequired || $package->isPartialRefusalRequired();
@@ -1064,8 +1127,23 @@ final class WordPressCheckoutRuntime implements
         if (null === $token || '' === trim($token)) {
             throw new InvalidArgumentException('Checkout provider credential is unavailable.');
         }
+        if ('detect' === $operation) {
+            return (new WpLocationApi(new DeliveryApiConfiguration($contour, $token), new WpHttpTransport()))
+                ->detectLocations($argument);
+        }
         $api = new WpPickupPointApi(ContourRegistry::createDefault(), $contour, $token);
 
+        if ('city_candidates' === $operation) {
+            [$fitting, $refusal] = $this->requiredItemServices();
+            return $api->cityCandidates(
+                $argument,
+                static function (PickupPoint $point) use ($contour, $fitting, $refusal): bool {
+                    return $point->isCustomerSelectable()
+                        && self::isPickupPointAllowedInContour($contour, $point)
+                        && $point->supportsItemServices($fitting, $refusal);
+                },
+            );
+        }
         if ('search' === $operation) {
             return self::filterPickupPointsForContour($contour, $api->search($argument));
         }
@@ -1194,6 +1272,7 @@ final class WordPressCheckoutRuntime implements
                 ),
                 null,
                 $parts['payment_gateway_id'],
+                $parts['standalone_dropoff'],
             );
             $this->requestEvidence[ $identity->toKey() ] = $parts;
             $evidences[] = $evidence;
@@ -1380,6 +1459,7 @@ final class WordPressCheckoutRuntime implements
             'request'                    => $request,
             'address_location'           => QuoteRequestFactory::destinationAddressFingerprint($address),
             'source_platform_station_id' => $request->getSourcePlatformStationId(),
+            'standalone_dropoff' => $warehouse->isStandaloneDropoff(),
             'payment_decision'           => $payment,
             'payment_gateway_id'         => $gateways['selected'],
             'instance_settings_revision' => $settings->getRevision(),
@@ -1635,7 +1715,11 @@ final class WordPressCheckoutRuntime implements
         }
         $storedSource = (string) $payload['source'];
         $warehouse    = $this->deliverySource($package, $identity->getScope());
-        if (! hash_equals($warehouse->getPlatformStationId(), $storedSource)) {
+        $standaloneDropoff = $evidence->isStandaloneDropoff();
+        if (
+            ! hash_equals($warehouse->getPlatformStationId(), $storedSource)
+            || (null !== $standaloneDropoff && $standaloneDropoff !== $warehouse->isStandaloneDropoff())
+        ) {
             throw new InvalidArgumentException('Prepared checkout source has drifted.');
         }
         $requests     = new QuoteRequestFactory();
@@ -1688,6 +1772,7 @@ final class WordPressCheckoutRuntime implements
             'request'                    => $request,
             'address_location'           => $location,
             'source_platform_station_id' => $storedSource,
+            'standalone_dropoff' => $warehouse->isStandaloneDropoff(),
             'payment_decision'           => $payment,
             'payment_gateway_id'         => $gateways['selected'],
             'instance_settings_revision' => $settings->getRevision(),
@@ -1838,7 +1923,7 @@ final class WordPressCheckoutRuntime implements
     private function currentGroupLeg(DeliveryLeg $claimed): DeliveryLeg
     {
         $matches = [];
-        foreach ($this->deliveryGroup()->getLegs() as $leg) {
+        foreach (($this->preparationGroup ?? $this->deliveryGroup())->getLegs() as $leg) {
             if (hash_equals($claimed->getCanonicalKey(), $leg->getCanonicalKey())) {
                 $matches[] = $leg;
             }
@@ -2203,7 +2288,7 @@ final class WordPressCheckoutRuntime implements
         $hint       = (new WordPressDeliverySourceHint())->forPackage($package, $scope);
         $repository = new DatabaseWarehouseRepository($wpdb, null, null, new WpLock());
 
-        return (new CatalogDeliverySourceResolver($repository))->resolve($hint);
+        return (new HandoffSettings())->deliverySource($repository, $hint);
     }
 
     /** @return array{selected: ?string, online: string[]} */

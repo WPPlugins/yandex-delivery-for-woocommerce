@@ -43,7 +43,8 @@ final class PreparedEvidence
         string $instanceSettingsRevision,
         PreparedDestination $destination,
         ?ResolvedPackageSnapshotCodec $codec = null,
-        ?string $paymentGatewayId = null
+        ?string $paymentGatewayId = null,
+        ?bool $standaloneDropoff = null
     ): self {
         if ('' === trim($source)) {
             throw new InvalidArgumentException('Prepared evidence source is required.');
@@ -65,6 +66,9 @@ final class PreparedEvidence
             'selection'                  => $destination->selectionEvidence(),
         ];
 
+        if (null !== $standaloneDropoff) {
+            $payload['standalone_dropoff'] = $standaloneDropoff;
+        }
         if (null !== $paymentGatewayId) {
             $payload['payment_gateway_id'] = $paymentGatewayId;
         }
@@ -146,6 +150,12 @@ final class PreparedEvidence
         return $this->payload['source'];
     }
 
+    /** Older orders only recorded the station ID. */
+    public function isStandaloneDropoff(): ?bool
+    {
+        return $this->payload['standalone_dropoff'] ?? null;
+    }
+
     public function getInstanceSettingsRevision(): string
     {
         return $this->payload['instance_settings_revision'];
@@ -174,6 +184,12 @@ final class PreparedEvidence
             'destination',
             'selection',
         ];
+        if (array_key_exists('standalone_dropoff', $payload)) {
+            $keys[] = 'standalone_dropoff';
+            if (! is_bool($payload['standalone_dropoff'])) {
+                throw new InvalidArgumentException('Prepared source type is malformed.');
+            }
+        }
         // The optional gateway binds new orders to their checkout decision;
         // existing v1 evidence remains readable without rewriting its hash.
         if (array_key_exists('payment_gateway_id', $payload)) {

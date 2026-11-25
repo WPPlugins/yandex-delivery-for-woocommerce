@@ -8,21 +8,21 @@ const FAILURE_MESSAGES = Object.freeze({
   provider_failure: () => __('Yandex Delivery could not complete the action. The last saved delivery state was kept. Refresh the order before trying again.', 'yandex-delivery-for-woocommerce'),
   document_request_failed: () => __('The document could not be requested. The shipment state was kept. Refresh the order and try again.', 'yandex-delivery-for-woocommerce'),
   document_wait_timeout: () => __('The document is still being prepared. Wait a moment and request it again.', 'yandex-delivery-for-woocommerce'),
-  courier_no_options: () => __('No courier pickup slots are currently available for this warehouse.', 'yandex-delivery-for-woocommerce'),
+  courier_no_options: () => __('No courier pickup slots are currently available for this pickup location.', 'yandex-delivery-for-woocommerce'),
   courier_request_failed: () => __('Courier pickup could not be updated. Refresh the order before trying again.', 'yandex-delivery-for-woocommerce'),
   courier_slot_unavailable: () => __('The selected pickup slot is no longer available. Load the current slots and choose again.', 'yandex-delivery-for-woocommerce'),
-  courier_pickup_in_progress: () => __('Another courier pickup is already in progress for this warehouse.', 'yandex-delivery-for-woocommerce'),
+  courier_pickup_in_progress: () => __('Another courier pickup is already in progress for this pickup location.', 'yandex-delivery-for-woocommerce'),
   courier_action_unavailable: () => __('This courier pickup action is no longer available. Reload the current local history.', 'yandex-delivery-for-woocommerce'),
   courier_provider_rejected: () => __('Yandex Delivery rejected the courier pickup request. Review the current pickup state before trying again.', 'yandex-delivery-for-woocommerce'),
   courier_provider_unavailable: () => __('Yandex Delivery is temporarily unavailable. The local pickup state was preserved.', 'yandex-delivery-for-woocommerce'),
   empty_selection: () => __('Select at least one ready shipment.', 'yandex-delivery-for-woocommerce'),
   selection_limit: () => __('A pickup can contain no more than 50 shipments.', 'yandex-delivery-for-woocommerce'),
   duplicate_candidate: () => __('The shipment selection contains a duplicate. Reload the page and select again.', 'yandex-delivery-for-woocommerce'),
-  mixed_warehouse: () => __('All shipments in one pickup must use the same warehouse.', 'yandex-delivery-for-woocommerce'),
+  mixed_warehouse: () => __('All shipments in one pickup must use the same pickup location.', 'yandex-delivery-for-woocommerce'),
   physical_evidence_missing: () => __('Pickup creation is blocked because shipment dimensions or weight are incomplete.', 'yandex-delivery-for-woocommerce'),
   physical_overflow: () => __('Pickup creation is blocked because the calculated totals are outside the supported range.', 'yandex-delivery-for-woocommerce'),
-  warehouse_inactive: () => __('The selected warehouse is inactive. Reload the pickup page.', 'yandex-delivery-for-woocommerce'),
-  warehouse_missing: () => __('The selected warehouse is unavailable. Reload the pickup page.', 'yandex-delivery-for-woocommerce'),
+  warehouse_inactive: () => __('The selected pickup location is inactive. Reload the pickup page.', 'yandex-delivery-for-woocommerce'),
+  warehouse_missing: () => __('The selected pickup location is unavailable. Reload the pickup page.', 'yandex-delivery-for-woocommerce'),
   active_membership: () => __('A selected shipment is already included in an active pickup.', 'yandex-delivery-for-woocommerce'),
   cancellation_present: () => __('A selected shipment is being cancelled or has been cancelled.', 'yandex-delivery-for-woocommerce'),
   status_not_ready: () => __('A selected shipment is no longer ready for pickup.', 'yandex-delivery-for-woocommerce'),
@@ -40,10 +40,10 @@ const SUCCESS_MESSAGES = Object.freeze({
 });
 
 const WAREHOUSE_MESSAGES = Object.freeze({
-  sync: () => __('Warehouses synchronized. Refresh the order to confirm the latest list.', 'yandex-delivery-for-woocommerce'),
-  update: () => __('Warehouse saved. Refresh the order to confirm the latest details.', 'yandex-delivery-for-woocommerce'),
-  set_default: () => __('Default warehouse changed. Refresh the order to confirm the latest settings.', 'yandex-delivery-for-woocommerce'),
-  delete: () => __('Warehouse deleted. Refresh the order to confirm the latest list.', 'yandex-delivery-for-woocommerce'),
+  sync: () => __('Pickup locations synchronized. Refresh the order to confirm the latest list.', 'yandex-delivery-for-woocommerce'),
+  update: () => __('Pickup location saved. Refresh the order to confirm the latest details.', 'yandex-delivery-for-woocommerce'),
+  set_default: () => __('Default pickup location changed. Refresh the order to confirm the latest settings.', 'yandex-delivery-for-woocommerce'),
+  delete: () => __('Pickup location deleted. Refresh the order to confirm the latest list.', 'yandex-delivery-for-woocommerce'),
 });
 
 export const merchantPendingMessage = () => __('Request in progress…', 'yandex-delivery-for-woocommerce');
@@ -68,7 +68,7 @@ export const merchantOperationMessage = (operation, status, subOperation = '') =
 
   if (operation === 'warehouse') {
     return WAREHOUSE_MESSAGES[subOperation]?.()
-      || __('Warehouse updated. Refresh the order to confirm the latest details.', 'yandex-delivery-for-woocommerce');
+      || __('Pickup location updated. Refresh the order to confirm the latest details.', 'yandex-delivery-for-woocommerce');
   }
 
   if (operation === 'courier' && status === 'options') {

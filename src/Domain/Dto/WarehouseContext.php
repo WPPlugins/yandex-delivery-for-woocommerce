@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use Yandex\Delivery\WooCommerce\Domain\Model\Warehouse;
 
 /**
- * The delivery source selected through the local warehouse catalog.
+ * The merchant origin used for pricing and shipment creation.
  *
  * This intentionally contains no WordPress persistence details. Consumers use
  * the effective platform station ID when building quotes and shipments: the
@@ -22,6 +22,8 @@ final class WarehouseContext
     private $provenance;
     /** @var string|null */
     private $name;
+
+    private bool $standaloneDropoff = false;
 
     public function __construct(string $platformStationId, string $provenance, ?string $name = null)
     {
@@ -37,10 +39,25 @@ final class WarehouseContext
         $this->name              = $name;
     }
 
-    public static function fromWarehouse(Warehouse $warehouse): self
+    public static function standaloneDropoff(string $stationId): self
+    {
+        $source = new self($stationId, Warehouse::PROVENANCE_API);
+        $source->standaloneDropoff = true;
+
+        return $source;
+    }
+
+    public function isStandaloneDropoff(): bool
+    {
+        return $this->standaloneDropoff;
+    }
+
+    public static function fromWarehouse(Warehouse $warehouse, bool $courierCollection = false): self
     {
         return new self(
-            $warehouse->getDropoffPointId() ?? $warehouse->getPlatformStationId(),
+            $courierCollection
+                ? $warehouse->getPlatformStationId()
+                : ($warehouse->getDropoffPointId() ?? $warehouse->getPlatformStationId()),
             $warehouse->getProvenance(),
             $warehouse->getName(),
         );

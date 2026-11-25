@@ -57,6 +57,7 @@ use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\CourierPickup\
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\Warehouse\WordPressWarehouseSiteId;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\ShipmentRuntime\ShipmentRuntimeSettingsCodec;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\WarehouseSyncSettings;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\HandoffSettings;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\ShipmentRuntime\{
     WordPressShipmentRuntimeSettingsWriter,
 };
@@ -279,6 +280,7 @@ final class AdminRegistrar
         add_action('wp_ajax_' . self::RUNTIME_SETTINGS_ACTION, [ $this, 'runtimeSettingsMutation' ]);
         add_action('wp_ajax_' . WarehouseSetupController::NONCE_ACTION, [ $this, 'warehouseAjaxMutation' ]);
         add_action('wp_ajax_' . self::WAREHOUSE_DEFAULT_ACTION, [ $this, 'warehouseDefaultMutation' ]);
+        add_action('admin_post_' . HandoffSettings::SAVE_ACTION, [$this, 'saveHandoff']);
         add_action(
             'update_option_yandex_delivery_settings',
             [ $this, 'invalidateShippingCacheWhenProfileChanges' ],
@@ -476,8 +478,8 @@ final class AdminRegistrar
         );
         add_submenu_page(
             self::QUICK_SETUP_PAGE_SLUG,
-            __('Yandex Delivery warehouses', 'yandex-delivery-for-woocommerce'),
-            __('Warehouses', 'yandex-delivery-for-woocommerce'),
+            __('Yandex Delivery pickup locations', 'yandex-delivery-for-woocommerce'),
+            __('Pickup locations', 'yandex-delivery-for-woocommerce'),
             // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce registers this core administration capability.
             'manage_woocommerce',
             WarehouseRegistryPageRenderer::PAGE_SLUG,
@@ -641,6 +643,7 @@ final class AdminRegistrar
                     $pageUrls,
                     $this->merchantGuideUrl,
                     admin_url('admin.php?page=' . ShipmentRegistryPageRenderer::PAGE_SLUG),
+                    wp_create_nonce(HandoffSettings::SAVE_ACTION),
                 );
             } else {
                 $renderer->renderDeliveryProfile($overview, $settings, $pageUrls, $this->merchantGuideUrl);
@@ -737,6 +740,35 @@ final class AdminRegistrar
     }
 
     /** @return void */
+    public function saveHandoff(): void
+    {
+        $access = $this->guard->authorize('manage_woocommerce', HandoffSettings::SAVE_ACTION, $this->post('nonce'));
+        if ($access->isDenied()) {
+            wp_die(esc_html__('Access denied.', 'yandex-delivery-for-woocommerce'), '', ['response' => 403]);
+            return;
+        }
+
+        try {
+            $dropoff = MerchantRuntimeBundleFactory::sharedForWordPress()->dropoff();
+            (new HandoffSettings())->save(
+                (string) $this->post('handoff_mode'),
+                $this->post('point_id'),
+                [$dropoff, 'resolve'],
+            );
+        } catch (Throwable $exception) {
+            wp_die(
+                esc_html__(
+                    'Could not save the handoff method. Check the selected point and try again.',
+                    'yandex-delivery-for-woocommerce',
+                ),
+                '',
+                ['back_link' => true],
+            );
+            return;
+        }
+        wp_safe_redirect(admin_url('admin.php?page=' . self::QUICK_SETUP_PAGE_SLUG . '#ydwc-settings-warehouses'), 303);
+    }
+
     public function warehouseRegistryMutation(): void
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WarehouseRegistryActionController owns capability and nonce authorization.
@@ -899,15 +931,30 @@ final class AdminRegistrar
         } finally {
             $this->connectionSettingsMutationActive = false;
         }
-        $this->sendJson(
-            [
-                'ok' => $result->isSuccessful(),
-                'warehouse_count' => $result->warehouseCount(),
-                'warehouses' => $result->warehouses(),
-                'message' => $result->message(),
-            ],
-            $result->isSuccessful() ? 200 : 400,
-        );
+        $response = [
+            'ok' => $result->isSuccessful(),
+            'warehouse_count' => $result->warehouseCount(),
+            'warehouses' => $result->warehouses(),
+            'message' => $result->message(),
+        ];
+        if ($result->isSuccessful()) {
+            try {
+                $settings = $this->currentSettings();
+                $overview = $this->overview->read($settings);
+                $response['readiness'] = (new SettingsPageRenderer())->readiness(
+                    $overview,
+                    'admin.php?page=wc-settings&tab=shipping',
+                    $settings['delivery_profile'],
+                    'admin.php?page=' . WarehouseRegistryPageRenderer::PAGE_SLUG,
+                    'admin.php?page=' . self::ADVANCED_PAGE_SLUG,
+                    'admin.php?page=' . ShipmentRegistryPageRenderer::PAGE_SLUG,
+                );
+            } catch (Throwable $exception) {
+                // The connection is already saved even if a checklist source is unavailable.
+                (new WooCommerceErrorLogger())->error('admin.connection_readiness_failed', []);
+            }
+        }
+        $this->sendJson($response, $result->isSuccessful() ? 200 : 400);
     }
 
     /** @return void */

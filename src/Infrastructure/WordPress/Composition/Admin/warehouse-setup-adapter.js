@@ -1,4 +1,4 @@
-import { __, _n, sprintf } from '../../../../../assets/src/i18n.js';
+import { __ } from '../../../../../assets/src/i18n.js';
 
 const REST_NONCE_FIELDS = /^(?:rest[-_]?nonce|wp[-_]?rest(?:[-_]?nonce)?|wp[-_]?nonce|x[-_]?wp[-_]?nonce)$/i;
 const SENSITIVE_FIELD = /(?:^|[_-])(?:nonce|token|secret|credentials?|password|authorization|api[-_]?key|access[-_]?key|private[-_]?key)s?(?:$|[_-])/i;
@@ -145,7 +145,10 @@ export const normalizeConnectionResult = (payload) => {
     return Object.freeze({ station_id: warehouse.station_id, name: warehouse.name });
   });
   if (warehouses.length !== payload.warehouse_count) throw new TypeError('Connection response is invalid.');
-  return Object.freeze({ ok: true, warehouse_count: warehouses.length, warehouses: Object.freeze(warehouses) });
+  return Object.freeze({
+    ok: true, warehouse_count: warehouses.length, warehouses: Object.freeze(warehouses),
+    ...(payload.readiness && { readiness: payload.readiness }),
+  });
 };
 
 export const connectionCheck = async (config, payload, options = {}) => normalizeConnectionResult(
@@ -335,10 +338,44 @@ const showWarehouseChoices = (documentRef, result) => {
   result.warehouses.forEach((warehouse) => {
     const option = documentRef.createElement('option');
     option.value = warehouse.station_id;
-    option.textContent = `${warehouse.name} — ${warehouse.station_id}`;
+    option.textContent = warehouse.name;
     select.append(option);
   });
   form.hidden = result.warehouses.length === 0;
+};
+
+const refreshConnectionReadiness = (documentRef, readiness, location) => {
+  if (!readiness) return;
+  const notice = documentRef.querySelector('[data-ydwc-connection-status]');
+  if (notice) {
+    notice.querySelector('strong').textContent = readiness.connectionMessage;
+    notice.classList.toggle('notice-success', readiness.items.connection.ready);
+    notice.classList.toggle('notice-warning', !readiness.items.connection.ready);
+  }
+  const checklist = documentRef.querySelector('#ydwc-settings-readiness');
+  if (!checklist) return;
+  const actionUrl = exactOriginUrl(readiness.action.url, 'setup action', location);
+  const rows = checklist.querySelectorAll('[data-ydwc-setup-step], [data-ydwc-readiness-item]');
+  for (const row of rows) {
+    const item = readiness.items[row.dataset.ydwcSetupStep || row.dataset.ydwcReadinessItem];
+    row.dataset.state = item.ready ? 'ready' : 'needs-attention';
+    row.querySelector('.ydwc-setup-step__state, .ydwc-readiness-item__state').textContent =
+      item.ready ? readiness.readyLabel : readiness.attentionLabel;
+    row.querySelector('p').textContent = item.message;
+  }
+  const overall = checklist.querySelector('[data-ydwc-overall-readiness]');
+  overall.querySelector('strong').textContent = readiness.message;
+  overall.classList.toggle('notice-success', readiness.ready);
+  overall.classList.toggle('notice-warning', !readiness.ready);
+  const action = checklist.querySelector('.ydwc-next-action');
+  action.toggleAttribute('data-ydwc-next-action', !readiness.ready);
+  action.toggleAttribute('data-ydwc-ready-action', readiness.ready);
+  const link = action.querySelector('a');
+  link.href = actionUrl.href;
+  link.textContent = readiness.action.label;
+
+  const warehouses = documentRef.querySelector('#ydwc-settings-warehouses');
+  if (warehouses && !readiness.items.warehouse.ready) warehouses.open = true;
 };
 
 const bind = (documentRef, selector, eventName, listener, removers) => {
@@ -373,26 +410,20 @@ export const bindAdminActions = (config, { documentRef = document, fetchImpl = w
   const connection = async (event) => {
     event.preventDefault();
     const payload = formPayload(event.currentTarget);
+    let result;
     try {
-      const result = await connectionCheck(config, payload, { fetchImpl, location });
-      showWarehouseChoices(documentRef, result);
-      setText(documentRef, '[data-ydwc-connection-result]', sprintf(
-        /* translators: %d: number of warehouses returned by Yandex Delivery. */
-        _n(
-          'Connection verified. %d warehouse available.',
-          'Connection verified. %d warehouses available.',
-          result.warehouse_count,
-          'yandex-delivery-for-woocommerce',
-        ),
-        result.warehouse_count,
-      ));
+      result = await connectionCheck(config, payload, { fetchImpl, location });
     } catch (_) {
       setText(
         documentRef,
         '[data-ydwc-connection-result]',
         __('Connection check failed. Existing credentials were kept.', 'yandex-delivery-for-woocommerce'),
       );
+      return;
     }
+    showWarehouseChoices(documentRef, result);
+    setText(documentRef, '[data-ydwc-connection-result]', __('Connection verified.', 'yandex-delivery-for-woocommerce'));
+    refreshConnectionReadiness(documentRef, result.readiness, location);
   };
   const warehouseChoice = invoke(async (payload) => {
     if (typeof payload.station_id !== 'string' || payload.station_id === '') {
@@ -438,7 +469,7 @@ export const bindAdminActions = (config, { documentRef = document, fetchImpl = w
   }, removers);
   const root = documentRef.querySelector && documentRef.querySelector('[data-ydwc-warehouse-setup]');
   if (root) mountWarehouseSetup(config, { root, fetchImpl, location, importImpl }).catch(() => {
-    root.textContent = __('Warehouse form could not be loaded. Reload the page and try again.', 'yandex-delivery-for-woocommerce');
+    root.textContent = __('Pickup location form could not be loaded. Reload the page and try again.', 'yandex-delivery-for-woocommerce');
   });
   const binding = Object.freeze({ unmount: () => {
     removers.splice(0).forEach((remove) => remove());

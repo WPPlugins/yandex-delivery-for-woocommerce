@@ -7,6 +7,7 @@ namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\SchemaVersion;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\DeliveryProfile\WordPressDeliveryProfileMigration;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\WarehouseSyncSettings;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\HandoffSettings;
 
 /** Exact durable and cache records owned by the plugin's uninstall lifecycle. */
 final class UninstallOwnedData
@@ -24,6 +25,8 @@ final class UninstallOwnedData
             'yandex_delivery_onboarding_state',
             'yandex_delivery_warehouse_provisioning',
             WarehouseSyncSettings::OPTION_NAME,
+            HandoffSettings::OPTION,
+            HandoffSettings::MIGRATED_POINT,
             WordPressDeliveryProfileMigration::STATE_OPTION,
             SchemaVersion::OPTION_NAME,
             self::DELETE_DATA_OPTION,

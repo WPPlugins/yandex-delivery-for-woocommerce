@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.12 — 2026-11-25
+
+- Choose courier collection or a drop-off point in Quick Setup. Existing stores keep the drop-off point assigned to their active default pickup location.
+- Create a shipment manually for a drop-off order using the point saved at checkout, including after the store changes its handoff settings.
+
 ## 1.0.11 — 2026-11-25
 
 - Keep the pickup map and point details open while WooCommerce recalculates the order. Use the checkout address first and center the map when the selected point details would otherwise fall outside it.

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Composition\Admin;
 
 use InvalidArgumentException;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\HandoffSettings;
+use Yandex\Delivery\WooCommerce\Admin\Warehouse\CourierPickup\CourierPickupPageRenderer;
 use Yandex\Delivery\WooCommerce\Checkout\Policy\PaymentMethodMapping;
 use Yandex\Delivery\WooCommerce\Admin\Settings\DeliveryProfileCodec;
 use Yandex\Delivery\WooCommerce\Admin\Settings\SettingsSchema;
@@ -74,7 +76,8 @@ final class SettingsPageRenderer
         string $warehouseRegistryUrl,
         array $pageUrls = [],
         ?string $merchantGuideUrl = null,
-        string $shipmentRegistryUrl = 'admin.php?page=yandex-delivery-shipments'
+        string $shipmentRegistryUrl = 'admin.php?page=yandex-delivery-shipments',
+        string $handoffNonce = ''
     ): void {
         $global = isset($settings['global']) && is_array($settings['global']) ? $settings['global'] : [];
         $contour = isset($global['contour']) ? (string) $global['contour'] : 'test';
@@ -86,12 +89,12 @@ final class SettingsPageRenderer
 
         $this->renderPageStart(
             __('Yandex Delivery Quick Setup', 'yandex-delivery-for-woocommerce'),
-            __('Connect the store, choose the default warehouse and basic delivery modes, then add Yandex Delivery to WooCommerce shipping zones.', 'yandex-delivery-for-woocommerce'),
+            __('Connect the store, choose how you hand over orders, then configure delivery in WooCommerce shipping zones.', 'yandex-delivery-for-woocommerce'),
             self::PAGE_QUICK_SETUP,
             $pageUrls,
             $merchantGuideUrl,
         );
-        $this->renderReadiness(
+        $readiness = $this->readiness(
             $overview,
             $shippingSettingsUrl,
             $profile,
@@ -99,6 +102,7 @@ final class SettingsPageRenderer
             $pageUrls[ self::PAGE_ADVANCED ],
             $shipmentRegistryUrl,
         );
+        $this->renderReadiness($readiness);
         $this->renderConnection(
             $overview,
             $contour,
@@ -107,12 +111,12 @@ final class SettingsPageRenderer
             $connectionAction,
             $ajaxUrl,
         );
-        $this->renderWarehouses($overview, $warehouseRegistryUrl);
+        $this->renderWarehouses($overview, $warehouseRegistryUrl, $handoffNonce);
         $this->renderQuickProfile(
             $profile,
             $pageUrls[ self::PAGE_DELIVERY_PROFILE ],
             $overview->isConnectionConfigured()
-                && $overview->hasActiveDefaultWarehouse()
+                && $overview->hasDeliverySource()
                 && ! $overview->isPickupPresentationReady(),
         );
         $this->renderShippingInstances($overview, $shippingSettingsUrl);
@@ -343,15 +347,18 @@ final class SettingsPageRenderer
         return array_intersect_key($pageUrls, $defaults);
     }
 
-    /** @param array<string,mixed> $profile */
-    private function renderReadiness(
+    /**
+     * @param array<string,mixed> $profile
+     * @return array<string,mixed>
+     */
+    public function readiness(
         SettingsOverview $overview,
         string $shippingSettingsUrl,
         array $profile,
         string $warehouseRegistryUrl,
         string $advancedSettingsUrl,
         string $shipmentRegistryUrl
-    ): void {
+    ): array {
         $setupSteps = [
             [
                 'connection',
@@ -365,13 +372,11 @@ final class SettingsPageRenderer
             ],
             [
                 'warehouse',
-                $overview->hasActiveDefaultWarehouse(),
-                __('Default warehouse', 'yandex-delivery-for-woocommerce'),
-                $overview->hasActiveDefaultWarehouse()
-                    ? __('An active default logistics warehouse is configured.', 'yandex-delivery-for-woocommerce')
-                    : __('Choose or create an active default logistics warehouse.', 'yandex-delivery-for-woocommerce'),
-                $warehouseRegistryUrl,
-                __('Manage warehouses', 'yandex-delivery-for-woocommerce'),
+                $overview->hasDeliverySource(),
+                __('Order handoff', 'yandex-delivery-for-woocommerce'),
+                $this->handoffMessage($overview),
+                '#ydwc-settings-warehouses',
+                __('Configure order handoff', 'yandex-delivery-for-woocommerce'),
             ],
             [
                 'pickup-presentation',
@@ -417,57 +422,65 @@ final class SettingsPageRenderer
             ],
             ],
         );
+        $rows = [];
         $next = null;
         foreach ($items as $item) {
-            if (! (bool) $item[1]) {
-                $next = $item;
-                break;
+            [$key, $ready, $label, $message, $url, $action] = $item;
+            $rows[$key] = compact('ready', 'label', 'message', 'url', 'action');
+            if (null === $next && ! $ready) {
+                $next = [ 'url' => $url, 'label' => $action ];
             }
         }
 
+        return [
+            'items' => $rows,
+            'steps' => array_column($setupSteps, 0),
+            'connectionMessage' => $this->connectionMessage($overview),
+            'ready' => $overview->isReady(),
+            'message' => $overview->isReady()
+                ? __('Yandex Delivery is ready for customer orders.', 'yandex-delivery-for-woocommerce')
+                : __('Yandex Delivery needs attention before customer orders.', 'yandex-delivery-for-woocommerce'),
+            'action' => $next ?? [
+                'url' => $shipmentRegistryUrl,
+                'label' => __('Orders and shipments', 'yandex-delivery-for-woocommerce'),
+            ],
+            'readyLabel' => __('Ready', 'yandex-delivery-for-woocommerce'),
+            'attentionLabel' => __('Needs attention', 'yandex-delivery-for-woocommerce'),
+        ];
+    }
+
+    /** @param array<string,mixed> $readiness */
+    private function renderReadiness(array $readiness): void
+    {
         echo '<section class="card ydwc-card" id="ydwc-settings-readiness" data-ydwc-section="readiness">';
         $this->renderSectionHeader(
             __('Readiness checklist', 'yandex-delivery-for-woocommerce'),
             __('Each item is read from its canonical owner and links to the place where it can be repaired.', 'yandex-delivery-for-woocommerce'),
         );
-        echo '<div class="notice ' . ($overview->isReady() ? 'notice-success' : 'notice-warning');
+        echo '<div class="notice ' . ($readiness['ready'] ? 'notice-success' : 'notice-warning');
         echo ' inline ydwc-status" data-ydwc-overall-readiness role="status"><p><strong>';
-        echo esc_html(
-            $overview->isReady()
-                ? __('Yandex Delivery is ready for customer orders.', 'yandex-delivery-for-woocommerce')
-                : __('Yandex Delivery needs attention before customer orders.', 'yandex-delivery-for-woocommerce'),
-        );
+        echo esc_html($readiness['message']);
         echo '</strong></p></div><ol class="ydwc-setup-path" data-ydwc-setup-path aria-label="';
         echo esc_attr__('Quick Setup', 'yandex-delivery-for-woocommerce') . '">';
-        foreach ($setupSteps as $index => $step) {
-            $this->renderSetupStep(
-                $index + 1,
-                (string) $step[0],
-                (bool) $step[1],
-                (string) $step[2],
-                (string) $step[3],
-            );
+        foreach ($readiness['steps'] as $index => $key) {
+            $step = $readiness['items'][$key];
+            $this->renderSetupStep($index + 1, $key, $step['ready'], $step['label'], $step['message']);
         }
-        echo '</ol>';
-        if (null !== $next) {
-            echo '<p class="ydwc-next-action" data-ydwc-next-action><a class="button button-primary" href="';
-            echo esc_url((string) $next[4]) . '">' . esc_html((string) $next[5]) . '</a></p>';
-        } else {
-            echo '<p class="ydwc-next-action" data-ydwc-ready-action><a class="button button-primary" href="';
-            echo esc_url($shipmentRegistryUrl) . '">';
-            echo esc_html__('Orders and shipments', 'yandex-delivery-for-woocommerce') . '</a></p>';
-        }
+        echo '</ol><p class="ydwc-next-action" ';
+        echo $readiness['ready'] ? 'data-ydwc-ready-action' : 'data-ydwc-next-action';
+        echo '><a class="button button-primary" href="' . esc_url($readiness['action']['url']) . '">';
+        echo esc_html($readiness['action']['label']) . '</a></p>';
         echo '<details class="ydwc-readiness-details" data-ydwc-readiness-details><summary>';
         echo esc_html__('Review setup checks', 'yandex-delivery-for-woocommerce');
         echo '</summary><ul class="ydwc-readiness-list">';
-        foreach ($items as $item) {
+        foreach ($readiness['items'] as $key => $item) {
             $this->renderReadinessItem(
-                (string) $item[0],
-                (bool) $item[1],
-                (string) $item[2],
-                (string) $item[3],
-                (string) $item[4],
-                (string) $item[5],
+                $key,
+                $item['ready'],
+                $item['label'],
+                $item['message'],
+                $item['url'],
+                $item['action'],
             );
         }
         echo '</ul></details></section>';
@@ -512,6 +525,13 @@ final class SettingsPageRenderer
         echo esc_html($action) . '</a></li>';
     }
 
+    private function connectionMessage(SettingsOverview $overview): string
+    {
+        return $overview->isConnectionConfigured()
+            ? __('Connection is configured.', 'yandex-delivery-for-woocommerce')
+            : __('Connection is not configured.', 'yandex-delivery-for-woocommerce');
+    }
+
     private function renderConnection(
         SettingsOverview $overview,
         string $contour,
@@ -529,11 +549,7 @@ final class SettingsPageRenderer
         echo '</summary><div class="ydwc-settings-disclosure__body">';
         echo '<div class="notice ' . ($overview->isConnectionConfigured() ? 'notice-success' : 'notice-warning');
         echo ' inline ydwc-status" data-ydwc-connection-status role="status"><p><strong>';
-        echo esc_html(
-            $overview->isConnectionConfigured()
-                ? __('Connection is configured.', 'yandex-delivery-for-woocommerce')
-                : __('Connection is not configured.', 'yandex-delivery-for-woocommerce'),
-        );
+        echo esc_html($this->connectionMessage($overview));
         echo '</strong></p></div><form method="post" action="' . esc_url($ajaxUrl) . '" data-ydwc-connection>';
         echo '<input type="hidden" name="action" value="' . esc_attr($connectionAction) . '" />';
         echo '<table class="form-table" role="presentation"><tbody><tr><th scope="row">';
@@ -551,7 +567,13 @@ final class SettingsPageRenderer
         echo esc_html(__('Maps browser key', 'yandex-delivery-for-woocommerce')) . '</label></th><td>';
         echo '<input class="regular-text" type="text" id="ydwc-maps-browser-key" name="maps_browser_key" value="';
         echo esc_attr($mapsBrowserKey) . '" autocomplete="off" /><p class="description">';
-        echo esc_html(__('Used in the customer pickup-point map. Restrict this public browser key by domain and Maps API in Yandex Cloud.', 'yandex-delivery-for-woocommerce'));
+        echo '<a href="https://developer.tech.yandex.ru/" target="_blank" rel="noopener noreferrer">';
+        echo esc_html__('Get a key in the Yandex Maps developer console', 'yandex-delivery-for-woocommerce');
+        echo '</a>. ';
+        echo esc_html__(
+            'For the pickup-point map, choose JavaScript API and restrict the key to your store domain.',
+            'yandex-delivery-for-woocommerce',
+        );
         echo '</p></td></tr>';
         echo '<tr><th scope="row"><label for="ydwc-delivery-token">';
         echo esc_html(__('Delivery token', 'yandex-delivery-for-woocommerce')) . '</label></th><td>';
@@ -575,47 +597,67 @@ final class SettingsPageRenderer
         echo 'aria-live="polite" aria-atomic="true"></p></div></details>';
     }
 
+    private function handoffMessage(SettingsOverview $overview): string
+    {
+        if ($overview->usesSelfDropoff()) {
+            return $overview->hasDeliverySource()
+                ? __('A drop-off point is configured.', 'yandex-delivery-for-woocommerce')
+                : __('Choose a city and a drop-off point.', 'yandex-delivery-for-woocommerce');
+        }
+        return $overview->hasActiveDefaultWarehouse()
+            ? __('Courier collection', 'yandex-delivery-for-woocommerce')
+            : __('Choose where the courier should collect orders.', 'yandex-delivery-for-woocommerce');
+    }
+
     private function renderWarehouses(
         SettingsOverview $overview,
-        string $warehouseRegistryUrl
+        string $warehouseRegistryUrl,
+        string $handoffNonce
     ): void {
-        $open = $overview->isConnectionConfigured() && ! $overview->hasActiveDefaultWarehouse();
+        $open = $overview->isConnectionConfigured() && ! $overview->hasDeliverySource();
+        $selfDropoff = $overview->usesSelfDropoff();
         echo '<details class="card ydwc-card ydwc-settings-disclosure" id="ydwc-settings-warehouses" data-ydwc-section="logistics-warehouses"';
         echo $open ? ' open' : '';
         echo '><summary>';
         $this->renderDisclosureTitle(
-            __('Logistics warehouses', 'yandex-delivery-for-woocommerce'),
-            __('Choose or create the source station used to hand orders to Yandex Delivery. This does not manage WooCommerce stock.', 'yandex-delivery-for-woocommerce'),
+            __('Order handoff', 'yandex-delivery-for-woocommerce'),
+            __('Choose how you hand over new orders to Yandex Delivery.', 'yandex-delivery-for-woocommerce'),
         );
-        echo '</summary><div class="ydwc-settings-disclosure__body">';
+        echo '</summary><div class="ydwc-settings-disclosure__body" data-ydwc-handoff>';
+        echo '<form id="ydwc-handoff-form" method="post" action="admin-post.php">';
+        echo '<input type="hidden" name="action" value="' . esc_attr(HandoffSettings::SAVE_ACTION) . '">';
+        echo '<input type="hidden" name="nonce" value="' . esc_attr($handoffNonce) . '">';
+        echo '<label for="ydwc-handoff-mode">' . esc_html__('Order handoff', 'yandex-delivery-for-woocommerce') . '</label> ';
+        echo '<select id="ydwc-handoff-mode" name="handoff_mode"><option value="dropoff"' . ($selfDropoff ? ' selected' : '') . '>';
+        echo esc_html__('I’ll bring orders to a pickup point', 'yandex-delivery-for-woocommerce') . '</option>';
+        echo '<option value="courier"' . ($selfDropoff ? '' : ' selected') . '>';
+        echo esc_html__('Courier collection', 'yandex-delivery-for-woocommerce') . '</option></select>';
+        echo '<input type="hidden" name="point_id" value="' . esc_attr((string) $overview->dropoffPointId()) . '"></form>';
+        echo '<div class="ydwc-handoff-actions"><div data-ydwc-courier-settings' . ($selfDropoff ? ' hidden' : '') . '>';
+        echo '<a class="button button-secondary" href="' . esc_url($warehouseRegistryUrl) . '">';
+        echo esc_html__('Manage pickup locations', 'yandex-delivery-for-woocommerce') . '</a> ';
+        echo '<a class="button button-secondary" href="';
+        echo esc_url('admin.php?page=' . CourierPickupPageRenderer::PAGE_SLUG) . '">';
+        echo esc_html__('Manage courier pickups', 'yandex-delivery-for-woocommerce') . '</a></div>';
+        echo '<div data-ydwc-merchant-dropoff data-dropoff-point-id="' . esc_attr((string) $overview->dropoffPointId()) . '"';
+        echo ($selfDropoff ? '' : ' hidden') . '></div></div>';
+        echo '<div class="ydwc-handoff-summary"' . (null !== $overview->dropoffPointId() ? ' data-has-saved-point' : '') . '>';
+        echo '<div data-ydwc-handoff-point-summary' . ($selfDropoff ? '' : ' hidden') . '></div>';
+        echo '<div data-ydwc-courier-settings' . ($selfDropoff ? ' hidden' : '') . '>';
         echo '<div class="notice ' . ($overview->hasActiveDefaultWarehouse() ? 'notice-success' : 'notice-warning');
         echo ' inline ydwc-status" data-ydwc-warehouse-readiness role="status"><p>';
-        $stationId = $overview->defaultWarehouseStationId();
-        $warehouseName = $overview->defaultWarehouseName();
-        if ($overview->hasActiveDefaultWarehouse() && null !== $stationId) {
-            echo esc_html(sprintf(
-                /* translators: 1: warehouse name, 2: Yandex Delivery station ID. */
-                __('Default warehouse: %1$s — %2$s.', 'yandex-delivery-for-woocommerce'),
-                null !== $warehouseName && '' !== trim($warehouseName) ? $warehouseName : $stationId,
-                $stationId,
-            ));
-        } else {
-            echo esc_html(
-                $overview->hasActiveDefaultWarehouse()
-                    ? __('An active default warehouse is configured.', 'yandex-delivery-for-woocommerce')
-                    : __('Choose or create an active default warehouse.', 'yandex-delivery-for-woocommerce'),
-            );
-        }
+        echo esc_html($overview->hasActiveDefaultWarehouse()
+            ? __('The courier pickup location is set.', 'yandex-delivery-for-woocommerce')
+            : __('Choose where the courier should collect orders.', 'yandex-delivery-for-woocommerce'));
         echo '</p></div><form class="ydwc-inline-form" method="post" hidden data-ydwc-warehouse-choice>';
-        echo '<label for="ydwc-warehouse-select">' . esc_html(__('Warehouse', 'yandex-delivery-for-woocommerce')) . '</label>';
+        echo '<label for="ydwc-warehouse-select">' . esc_html(__('Pickup location', 'yandex-delivery-for-woocommerce')) . '</label>';
         echo '<select id="ydwc-warehouse-select" name="station_id" data-ydwc-warehouse-select></select>';
         echo '<button class="button button-primary" type="submit">';
-        echo esc_html(__('Use warehouse', 'yandex-delivery-for-woocommerce'));
+        echo esc_html(__('Use this pickup location', 'yandex-delivery-for-woocommerce'));
         echo '</button></form><p class="ydwc-live-status" data-ydwc-warehouse-choice-result role="status" ';
         echo 'aria-live="polite" aria-atomic="true"></p>';
-        echo '<p class="ydwc-card__actions"><a class="button button-secondary" href="';
-        echo esc_url($warehouseRegistryUrl) . '">';
-        echo esc_html__('Open warehouse manager', 'yandex-delivery-for-woocommerce') . '</a></p></div></details>';
+        echo '</div></div><p><button class="button button-primary" type="submit" form="ydwc-handoff-form">';
+        echo esc_html__('Save handoff method', 'yandex-delivery-for-woocommerce') . '</button></p></div></details>';
     }
 
     /** @param array<string,mixed> $profile */
@@ -690,7 +732,7 @@ final class SettingsPageRenderer
     private function renderShippingInstances(SettingsOverview $overview, string $shippingSettingsUrl): void
     {
         $open = $overview->isConnectionConfigured()
-            && $overview->hasActiveDefaultWarehouse()
+            && $overview->hasDeliverySource()
             && $overview->isPickupPresentationReady()
             && ! $overview->hasEnabledShippingInstance();
         echo '<details class="card ydwc-card ydwc-settings-disclosure" id="ydwc-settings-shipping-instances" ';

@@ -81,6 +81,7 @@ use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\ShipmentRuntim
     WordPressShipmentRuntimeConfigurationAdapter
 };
 use Yandex\Delivery\WooCommerce\Module\Runtime\ActionSchedulerRuntime;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\HandoffSettings;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\WarehouseSyncSettings;
 use Yandex\Delivery\WooCommerce\Scheduling\ActionSchedulerLifecycle;
 use Yandex\Delivery\WooCommerce\Scheduling\ActionSchedulerRegistry;
@@ -249,7 +250,7 @@ final class MerchantRuntimeBundleFactory
             null,
             new WpdbPickupMembershipReader($wpdb, $tables),
             null,
-            new OrderDeliveryWorkspaceReader($warehouses),
+            new OrderDeliveryWorkspaceReader($warehouses, [new HandoffSettings(), 'migratedPointId']),
         );
         $orderPaymentSave = new OrderPaymentSaveHandler(
             static function (\WC_Order $order) use ($inputs, $shipments): bool {

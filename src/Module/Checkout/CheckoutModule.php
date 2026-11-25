@@ -149,6 +149,7 @@ final class CheckoutModule implements FeatureModule
                 PHP_INT_MAX,
                 1,
             );
+            add_filter('woocommerce_cart_shipping_method_full_label', [ $this, 'classicPickupPriceLabel' ], 10, 2);
             add_filter('script_loader_tag', [ $this, 'moduleScriptTag' ], 10, 3);
             add_filter('rest_post_dispatch', [ $this, 'projectStoreApiShippingPackages' ], 10, 3);
         }
@@ -618,13 +619,49 @@ final class CheckoutModule implements FeatureModule
         if (1 !== preg_match('/^[a-f0-9]{64}$/', $context)) {
             return $packages;
         }
+        $checkout = $this->isCheckoutPricingRequest();
         foreach ($packages as $position => $package) {
             if (is_array($package)) {
+                if ($checkout) {
+                    $packages[$position]['_ydwc_checkout_city_price'] = true;
+                }
                 $packages[ $position ]['_ydwc_payment_context'] = $context;
             }
         }
 
         return $packages;
+    }
+
+    private function isCheckoutPricingRequest(): bool
+    {
+        return (function_exists('is_checkout') && is_checkout())
+            || (defined('REST_REQUEST') && REST_REQUEST && isset($_SERVER['HTTP_X_YDWC_CHECKOUT'])
+                && '1' === sanitize_text_field(wp_unslash($_SERVER['HTTP_X_YDWC_CHECKOUT'])));
+    }
+
+    /** @param mixed $rate */
+    public function classicPickupPriceLabel(string $label, $rate): string
+    {
+        if (
+            ! function_exists('is_checkout') || ! is_checkout() || ! is_object($rate)
+            || ! method_exists($rate, 'get_meta_data') || ! method_exists($rate, 'get_id')
+            || ! method_exists($rate, 'get_cost')
+            || 0 !== strpos($rate->get_id(), 'yandex_delivery_pickup:')
+        ) {
+            return $label;
+        }
+        $metadata = $rate->get_meta_data();
+        if ('owner' !== ($metadata['_ydwc_group_role'] ?? null)) {
+            return $label;
+        }
+        $priced = 'yes' === ($metadata['_ydwc_pickup_estimate_available'] ?? null)
+            || isset($metadata['_ydwc_aggregate_fingerprint']);
+        if ($priced && 0.0 === (float) $rate->get_cost()) {
+            $label .= ' — ' . wc_price(0);
+        }
+        $customer = WC()->customer;
+        $city = $customer ? $customer->get_shipping_city() : '';
+        return '<span data-ydwc-pickup-city="' . esc_attr($city) . '">' . $label . '</span>';
     }
 
     /**
@@ -852,10 +889,14 @@ final class CheckoutModule implements FeatureModule
         if (! is_array($metadata)) {
             return false;
         }
+        $pending = false;
         foreach ($metadata as $entry) {
             $entry = $this->responseObject($entry);
             if (null === $entry || 'yes' !== ($entry['value'] ?? null)) {
                 continue;
+            }
+            if ('_ydwc_pickup_estimate_available' === ($entry['key'] ?? null) && $this->isCheckoutPricingRequest()) {
+                return false;
             }
             if (
                 in_array(
@@ -867,11 +908,11 @@ final class CheckoutModule implements FeatureModule
                     true,
                 )
             ) {
-                return true;
+                $pending = true;
             }
         }
 
-        return false;
+        return $pending;
     }
 
     /** @return array{fingerprint: string, leg_count: int}|null */

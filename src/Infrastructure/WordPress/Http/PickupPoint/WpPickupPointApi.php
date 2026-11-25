@@ -123,6 +123,12 @@ final class WpPickupPointApi implements PickupPointApi
         }
     }
 
+    /** Read only the first eligible candidates from a potentially large city response. */
+    public function cityCandidates(PickupPointSearchQuery $query, callable $eligible): PickupPointPage
+    {
+        return $this->requestPage($query->toPayload(), $eligible);
+    }
+
     public function findById(string $pickupPointId): PickupPoint
     {
         if (! PlainTextIdentifier::isValid($pickupPointId)) {
@@ -143,7 +149,7 @@ final class WpPickupPointApi implements PickupPointApi
     }
 
     /** @param array<string, mixed> $payload */
-    private function requestPage(array $payload): PickupPointPage
+    private function requestPage(array $payload, ?callable $eligible = null): PickupPointPage
     {
         // Bound the body before WordPress buffers it; never retry without the city.
         $maxResponseBytes = $this->isCityCatalog($payload)
@@ -180,7 +186,7 @@ final class WpPickupPointApi implements PickupPointApi
             throw DeliveryApiErrorMapper::transport(self::ENDPOINT, 'response_too_large');
         }
 
-        return $this->mapPage($responseBody, $this->isCityCatalog($payload));
+        return $this->mapPage($responseBody, $this->isCityCatalog($payload), $eligible);
     }
 
     /** @param array<string, mixed> $payload */
@@ -190,10 +196,10 @@ final class WpPickupPointApi implements PickupPointApi
             && ['available_for_dropoff' => true, 'geo_id' => $payload['geo_id']] === $payload;
     }
 
-    private function mapPage(string $body, bool $catalog = false): PickupPointPage
+    private function mapPage(string $body, bool $catalog, ?callable $eligible): PickupPointPage
     {
         try {
-            if ($catalog) {
+            if ($catalog || null !== $eligible) {
                 [$payload, $wirePoints] = (new PickupPointCatalogDecoder())->decode($body);
             } else {
                 $payload = json_decode($body, false, 512, JSON_BIGINT_AS_STRING | JSON_THROW_ON_ERROR);
@@ -218,7 +224,13 @@ final class WpPickupPointApi implements PickupPointApi
                 if ($catalog && count($points) >= self::MAX_CATALOG_POINTS) {
                     throw DeliveryApiErrorMapper::transport(self::ENDPOINT, 'response_too_large');
                 }
-                $points[] = $this->mapPoint($wirePoint, $catalog);
+                $point = $this->mapPoint($wirePoint, $catalog);
+                if (null === $eligible || $eligible($point)) {
+                    $points[] = $point;
+                    if (null !== $eligible && 3 === count($points)) {
+                        break;
+                    }
+                }
             }
         } catch (JsonException | InvalidArgumentException $exception) {
             throw DeliveryApiErrorMapper::transport(self::ENDPOINT, 'invalid_payload');

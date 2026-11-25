@@ -26,22 +26,23 @@ export const createMerchantDropoffWidget = ({
   request,
   storage,
   stationId,
+  selectionSink,
   createPicker = createPointPicker,
   ...pickerOptions
 }) => {
-  if (typeof stationId !== 'string' || stationId.trim() === '') {
+  if (!selectionSink && (typeof stationId !== 'string' || stationId.trim() === '')) {
     throw new TypeError('A merchant warehouse stationId is required.');
   }
   const source = createMerchantDropoffSource({ routes, request, storage });
   const pointSource = Object.freeze({
     search: async (city) => (await source.search(city)).map(merchantDropoffPoint),
   });
-  const selectionSink = Object.freeze({
+  const warehouseSink = {
     select: (point) => source.assign({ station_id: stationId, pickup_point_id: point.id, point }),
     reset: () => source.reset({ station_id: stationId }),
-  });
+  };
 
   return createPicker({
-    [MERCHANT_DROPOFF_MODE]: Object.freeze({ pointSource, selectionSink }),
+    [MERCHANT_DROPOFF_MODE]: Object.freeze({ pointSource, selectionSink: selectionSink || warehouseSink }),
   }, pickerOptions);
 };

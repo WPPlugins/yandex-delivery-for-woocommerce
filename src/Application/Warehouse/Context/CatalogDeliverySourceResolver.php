@@ -19,7 +19,7 @@ final class CatalogDeliverySourceResolver
         $this->warehouses = $warehouses;
     }
 
-    public function resolve(?string $sourceStationHint): WarehouseContext
+    public function resolve(?string $sourceStationHint, bool $courierCollection = false): WarehouseContext
     {
         if (null === $sourceStationHint) {
             $warehouse = $this->warehouses->findDefault();
@@ -27,7 +27,7 @@ final class CatalogDeliverySourceResolver
                 throw new InvalidArgumentException('An active default delivery source is required.');
             }
 
-            return WarehouseContext::fromWarehouse($warehouse);
+            return WarehouseContext::fromWarehouse($warehouse, $courierCollection);
         }
 
         if (
@@ -44,6 +44,6 @@ final class CatalogDeliverySourceResolver
             throw new InvalidArgumentException('The explicit delivery source is unavailable in this site catalog.');
         }
 
-        return WarehouseContext::fromWarehouse($warehouse);
+        return WarehouseContext::fromWarehouse($warehouse, $courierCollection);
     }
 }

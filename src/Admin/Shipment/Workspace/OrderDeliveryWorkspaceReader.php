@@ -22,8 +22,12 @@ final class OrderDeliveryWorkspaceReader
 
     /** @var WarehouseRepository|null */ private $warehouses;
 
-    public function __construct(?WarehouseRepository $warehouses = null)
+    /** @var (callable():?string)|null */ private $legacyDropoffPoint;
+
+    /** @param (callable():?string)|null $legacyDropoffPoint */
+    public function __construct(?WarehouseRepository $warehouses = null, ?callable $legacyDropoffPoint = null)
     {
+        $this->legacyDropoffPoint = $legacyDropoffPoint;
         $this->warehouses = $warehouses;
     }
 
@@ -60,7 +64,7 @@ final class OrderDeliveryWorkspaceReader
                 $legs[] = new OrderDeliveryLeg(
                     $mode,
                     $destination,
-                    $this->warehouse($evidence->getSource(), $issues),
+                    $this->warehouse($evidence, $issues),
                     $price,
                     $quote->getEstimatedDeliveryDays(),
                 );
@@ -134,20 +138,31 @@ final class OrderDeliveryWorkspaceReader
     }
 
     /** @param string[] $issues */
-    private function warehouse(string $source, array &$issues): ?string
+    private function warehouse(PreparedEvidence $evidence, array &$issues): ?string
     {
-        if (null === $this->warehouses) {
+        if (null === $this->warehouses || true === $evidence->isStandaloneDropoff()) {
             return null;
         }
+        $source = $evidence->getSource();
         try {
             $warehouse = $this->warehouses->find($source);
             if (null === $warehouse) {
                 // A frozen source can be the assigned dropoff, not the catalog identity.
                 foreach ($this->warehouses->list() as $candidate) {
-                    if ($candidate->isActive() && $source === $candidate->getDropoffPointId()) {
+                    if ($source === $candidate->getDropoffPointId()) {
                         $warehouse = $candidate;
-                        break;
+                        if ($candidate->isActive()) {
+                            break;
+                        }
                     }
+                }
+                if (
+                    null === $warehouse
+                    && null === $evidence->isStandaloneDropoff()
+                    && null !== $this->legacyDropoffPoint
+                    && $source === ($this->legacyDropoffPoint)()
+                ) {
+                    return null;
                 }
             }
         } catch (Throwable $exception) {

@@ -109,6 +109,52 @@
   white-space: normal;
 }
 
+/* Each row uses the taller mode so switching methods keeps Save in place. */
+[data-ydwc-handoff] .ydwc-handoff-actions,
+[data-ydwc-handoff] .ydwc-handoff-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-block-start: 12px;
+}
+
+[data-ydwc-handoff] .ydwc-handoff-actions {
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+[data-ydwc-handoff] .ydwc-handoff-actions > div,
+[data-ydwc-handoff] .ydwc-handoff-summary > div {
+  grid-area: 1 / 1;
+}
+
+[data-ydwc-handoff] .ydwc-handoff-actions > [hidden],
+[data-ydwc-handoff] .ydwc-handoff-summary > [hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+/* Allow for the label, name and address while the saved point is loading. */
+[data-ydwc-handoff] .ydwc-handoff-summary[data-has-saved-point] {
+  min-block-size: 6rem;
+}
+
+[data-ydwc-handoff] [data-ydwc-warehouse-choice-result]:empty {
+  margin: 0;
+  min-height: 0;
+}
+
+[data-ydwc-handoff] .ydwc-handoff-summary .ydwc-status,
+[data-ydwc-handoff] .ydwc-handoff-summary .ydwc-merchant-dropoff-selected {
+  margin: 0;
+}
+
+[data-ydwc-handoff] .ydwc-handoff-actions > [data-ydwc-courier-settings] {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 [data-ydwc-admin-page] .ydwc-card__actions {
   margin: 0 0 16px;
 }
@@ -971,19 +1017,6 @@
   gap: 8px 12px;
 }
 
-[data-ydwc-warehouse-registry] .ydwc-dropoff-readiness {
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-
-[data-ydwc-warehouse-registry] .ydwc-dropoff-picker {
-  min-width: 240px;
-}
-
-[data-ydwc-warehouse-registry] [data-ydwc-merchant-dropoff] {
-  min-width: 0;
-}
-
 [data-ydwc-warehouse-registry] summary:focus-visible,
 [data-ydwc-warehouse-registry] button:focus-visible,
 [data-ydwc-warehouse-registry] input:focus-visible,
@@ -1271,13 +1304,11 @@
     margin-bottom: 4px;
   }
 
-  [data-ydwc-warehouse-registry] .ydwc-dropoff-picker,
   [data-ydwc-warehouse-registry] .ydwc-warehouse-row-actions,
   [data-ydwc-warehouse-registry] .ydwc-warehouse-row-actions > div,
   [data-ydwc-warehouse-registry] .ydwc-warehouse-row-form,
   [data-ydwc-warehouse-registry] .ydwc-row-action,
-  [data-ydwc-warehouse-registry] .ydwc-row-action > label,
-  [data-ydwc-warehouse-registry] [data-ydwc-merchant-dropoff] {
+  [data-ydwc-warehouse-registry] .ydwc-row-action > label {
     box-sizing: border-box;
     max-width: 100%;
     min-width: 0;

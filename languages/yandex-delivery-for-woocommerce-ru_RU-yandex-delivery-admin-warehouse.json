@@ -43,11 +43,11 @@
             "Address": [
                 "Адрес"
             ],
-            "All shipments in one pickup must use the same warehouse.": [
-                "Все отправления одной заборки должны относиться к одному складу."
+            "All shipments in one pickup must use the same pickup location.": [
+                "Все отправления одной заборки должны относиться к одному адресу."
             ],
-            "Another courier pickup is already in progress for this warehouse.": [
-                "Для этого склада уже выполняется другой вызов курьера."
+            "Another courier pickup is already in progress for this pickup location.": [
+                "Для этого адреса уже выполняется другой вызов курьера."
             ],
             "Apartment / office": [
                 "Квартира / офис"
@@ -67,8 +67,8 @@
             "Check provider result": [
                 "Проверить результат у службы доставки"
             ],
-            "Check the required warehouse fields and their formats.": [
-                "Проверьте обязательные поля склада и формат их значений."
+            "Check the required pickup location fields and their formats.": [
+                "Проверьте обязательные поля адреса и формат их значений."
             ],
             "Choose a city from the results.": [
                 "Выберите город из результатов поиска."
@@ -78,9 +78,6 @@
             ],
             "Choose a pickup point": [
                 "Выберите пункт выдачи"
-            ],
-            "Choose a pickup point for the exact price": [
-                "Точная стоимость после выбора ПВЗ"
             ],
             "Choose drop-off point": [
                 "Выбрать пункт приёма"
@@ -124,11 +121,8 @@
             "Connection check failed. Existing credentials were kept.": [
                 "Не удалось проверить подключение. Сохранённые данные не изменены."
             ],
-            "Connection verified. %d warehouse available.": [
-                "Подключение проверено. Доступен %d склад.",
-                "Подключение проверено. Доступно %d склада.",
-                "Подключение проверено. Доступно %d складов.",
-                "Подключение проверено. Доступно %d склада."
+            "Connection verified.": [
+                "Подключение проверено."
             ],
             "Contact": [
                 "Контактное лицо"
@@ -163,14 +157,14 @@
             "Courier pickup updated. Reload the page before taking another pickup action.": [
                 "Вызов курьера обновлён. Обновите страницу перед следующим действием с вызовом."
             ],
-            "Create a new warehouse": [
-                "Создать новый склад"
+            "Create a new pickup location": [
+                "Создать новый адрес"
             ],
-            "Create warehouse": [
-                "Создать склад"
+            "Create pickup location": [
+                "Создать адрес"
             ],
-            "Default warehouse changed. Refresh the order to confirm the latest settings.": [
-                "Основной склад изменён. Обновите заказ, чтобы проверить актуальные настройки."
+            "Default pickup location changed. Refresh the order to confirm the latest settings.": [
+                "Основной адрес изменён. Обновите заказ, чтобы проверить актуальные настройки."
             ],
             "Delivery instructions": [
                 "Инструкции по доставке"
@@ -250,14 +244,14 @@
             "House": [
                 "Дом"
             ],
-            "Import an existing Yandex Delivery warehouse or create a new one.": [
-                "Импортируйте существующий склад Яндекс Доставки или создайте новый."
+            "Import an existing Yandex Delivery pickup location or create a new one.": [
+                "Импортируйте существующий адрес Яндекс Доставки или создайте новый."
             ],
-            "Import an existing warehouse": [
-                "Импортировать существующий склад"
+            "Import an existing pickup location": [
+                "Импортировать существующий адрес"
             ],
-            "Import warehouse": [
-                "Импортировать склад"
+            "Import pickup location": [
+                "Импортировать адрес"
             ],
             "Ivan": [
                 "Иван"
@@ -283,8 +277,8 @@
             "Longitude": [
                 "Долгота"
             ],
-            "Main warehouse": [
-                "Основной склад"
+            "Main pickup location": [
+                "Основной адрес"
             ],
             "Map": [
                 "Карта"
@@ -292,8 +286,8 @@
             "Map unavailable. Use the pickup point list.": [
                 "Карта недоступна. Используйте список пунктов выдачи."
             ],
-            "Merchant warehouse": [
-                "Склад магазина"
+            "Merchant pickup location": [
+                "Адрес магазина"
             ],
             "Moscow": [
                 "Москва"
@@ -307,8 +301,8 @@
             "No cities found. Try a more specific name.": [
                 "Города не найдены. Уточните название."
             ],
-            "No courier pickup slots are currently available for this warehouse.": [
-                "Для этого склада сейчас нет доступных интервалов забора курьером."
+            "No courier pickup slots are currently available for this pickup location.": [
+                "Для этого адреса сейчас нет доступных интервалов забора курьером."
             ],
             "No drop-off points found.": [
                 "Пункты приёма не найдены."
@@ -363,6 +357,39 @@
             ],
             "Pickup creation is blocked because the calculated totals are outside the supported range.": [
                 "Создание заборки заблокировано: рассчитанные итоги выходят за поддерживаемый диапазон."
+            ],
+            "Pickup location": [
+                "Адрес забора"
+            ],
+            "Pickup location deleted. Refresh the order to confirm the latest list.": [
+                "Адрес удалён. Обновите заказ, чтобы проверить актуальный список."
+            ],
+            "Pickup location field": [
+                "Поле адреса"
+            ],
+            "Pickup location form could not be loaded. Reload the page and try again.": [
+                "Не удалось загрузить форму адреса. Обновите страницу и попробуйте снова."
+            ],
+            "Pickup location name": [
+                "Название адреса"
+            ],
+            "Pickup location saved. Refresh the order to confirm the latest details.": [
+                "Адрес сохранён. Обновите заказ, чтобы проверить актуальные сведения."
+            ],
+            "Pickup location setup failed. Check the details and try again.": [
+                "Не удалось настроить адрес. Проверьте данные и повторите попытку."
+            ],
+            "Pickup location setup is in progress.": [
+                "Выполняется настройка адреса."
+            ],
+            "Pickup location setup needs repair before it can continue.": [
+                "Перед продолжением необходимо исправить настройку адреса."
+            ],
+            "Pickup location updated. Refresh the order to confirm the latest details.": [
+                "Адрес обновлён. Обновите заказ, чтобы проверить актуальные сведения."
+            ],
+            "Pickup locations synchronized. Refresh the order to confirm the latest list.": [
+                "Адреса синхронизированы. Обновите заказ, чтобы проверить актуальный список."
             ],
             "Pickup point": [
                 "Пункт выдачи"
@@ -436,8 +463,8 @@
             "Retry calculation": [
                 "Повторить расчёт"
             ],
-            "Retry warehouse creation": [
-                "Повторить создание склада"
+            "Retry pickup location creation": [
+                "Повторить создание адреса"
             ],
             "Saved.": [
                 "Сохранено."
@@ -499,8 +526,8 @@
             "Status": [
                 "Статус"
             ],
-            "Store warehouse ID": [
-                "Идентификатор склада магазина"
+            "Store pickup location ID": [
+                "Идентификатор адреса магазина"
             ],
             "Street": [
                 "Улица"
@@ -520,8 +547,8 @@
             "The document is still being prepared. Wait a moment and request it again.": [
                 "Документ ещё готовится. Подождите немного и запросите его снова."
             ],
-            "The merchant warehouse is configured.": [
-                "Склад магазина настроен."
+            "The merchant pickup location is configured.": [
+                "Адрес забора указан."
             ],
             "The order changed while this action was running. The previous saved result was kept. Refresh the order and try again.": [
                 "Заказ изменился во время выполнения действия. Предыдущий сохранённый результат не изменился. Обновите заказ и повторите попытку."
@@ -538,17 +565,17 @@
             "The result could not be confirmed. The last saved delivery state was kept. Do not repeat creation; refresh the order and open manual review.": [
                 "Не удалось подтвердить результат. Последнее сохранённое состояние доставки не изменилось. Не создавайте отправление повторно; обновите заказ и откройте ручную проверку."
             ],
+            "The selected pickup location is inactive. Reload the pickup page.": [
+                "Выбранный адрес неактивен. Обновите страницу заборок."
+            ],
+            "The selected pickup location is unavailable. Reload the pickup page.": [
+                "Выбранный адрес недоступен. Обновите страницу заборок."
+            ],
             "The selected pickup slot is no longer available. Load the current slots and choose again.": [
                 "Выбранный интервал приезда курьера больше недоступен. Загрузите актуальные интервалы и выберите снова."
             ],
             "The selected shipment changed. Reload the page and review the current list.": [
                 "Выбранное отправление изменилось. Обновите страницу и проверьте текущий список."
-            ],
-            "The selected warehouse is inactive. Reload the pickup page.": [
-                "Выбранный склад неактивен. Обновите страницу заборок."
-            ],
-            "The selected warehouse is unavailable. Reload the pickup page.": [
-                "Выбранный склад недоступен. Обновите страницу заборок."
             ],
             "The shipment selection belongs to another session. Reload the pickup page.": [
                 "Выбор отправлений относится к другой сессии. Обновите страницу заборок."
@@ -583,41 +610,8 @@
             "Updating delivery price and time…": [
                 "Обновляем стоимость и срок доставки…"
             ],
-            "Use the pickup address to create a warehouse for the account linked to the Delivery token.": [
-                "Укажите адрес отгрузки, чтобы создать склад для аккаунта, к которому относится токен Доставки."
-            ],
-            "Warehouse": [
-                "Склад"
-            ],
-            "Warehouse deleted. Refresh the order to confirm the latest list.": [
-                "Склад удалён. Обновите заказ, чтобы проверить актуальный список."
-            ],
-            "Warehouse field": [
-                "Поле склада"
-            ],
-            "Warehouse form could not be loaded. Reload the page and try again.": [
-                "Не удалось загрузить форму склада. Обновите страницу и попробуйте снова."
-            ],
-            "Warehouse name": [
-                "Название склада"
-            ],
-            "Warehouse saved. Refresh the order to confirm the latest details.": [
-                "Склад сохранён. Обновите заказ, чтобы проверить актуальные сведения."
-            ],
-            "Warehouse setup failed. Check the details and try again.": [
-                "Не удалось настроить склад. Проверьте данные и повторите попытку."
-            ],
-            "Warehouse setup is in progress.": [
-                "Выполняется настройка склада."
-            ],
-            "Warehouse setup needs repair before it can continue.": [
-                "Перед продолжением необходимо исправить настройку склада."
-            ],
-            "Warehouse updated. Refresh the order to confirm the latest details.": [
-                "Склад обновлён. Обновите заказ, чтобы проверить актуальные сведения."
-            ],
-            "Warehouses synchronized. Refresh the order to confirm the latest list.": [
-                "Склады синхронизированы. Обновите заказ, чтобы проверить актуальный список."
+            "Use the pickup address to create a pickup location for the account linked to the Delivery token.": [
+                "Укажите, куда должен приехать курьер. Адрес сохранится для аккаунта, к которому привязан токен Доставки."
             ],
             "Yandex Delivery could not complete the action. The last saved delivery state was kept. Refresh the order before trying again.": [
                 "Яндекс Доставке не удалось выполнить действие. Последнее сохранённое состояние доставки не изменилось. Обновите заказ перед повторной попыткой."

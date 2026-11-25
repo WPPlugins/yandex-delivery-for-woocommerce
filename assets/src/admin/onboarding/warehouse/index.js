@@ -27,8 +27,8 @@ const ADDRESS_FIELDS = Object.freeze([
 ]);
 const CONTACT_FIELDS = Object.freeze(['first_name', 'last_name', 'patronymic', 'phone', 'email']);
 const FIELD_PRESENTATION = Object.freeze({
-  client_warehouse_id: () => Object.freeze({ label: __('Store warehouse ID', 'yandex-delivery-for-woocommerce'), placeholder: 'main-warehouse', required: true }),
-  name: () => Object.freeze({ label: __('Warehouse name', 'yandex-delivery-for-woocommerce'), placeholder: __('Main warehouse', 'yandex-delivery-for-woocommerce'), required: true }),
+  client_warehouse_id: () => Object.freeze({ label: __('Store pickup location ID', 'yandex-delivery-for-woocommerce'), placeholder: 'main-location', required: true }),
+  name: () => Object.freeze({ label: __('Pickup location name', 'yandex-delivery-for-woocommerce'), placeholder: __('Main pickup location', 'yandex-delivery-for-woocommerce'), required: true }),
   latitude: () => Object.freeze({ label: __('Latitude', 'yandex-delivery-for-woocommerce'), placeholder: '55.7558', required: true, type: 'number', step: 'any' }),
   longitude: () => Object.freeze({ label: __('Longitude', 'yandex-delivery-for-woocommerce'), placeholder: '37.6176', required: true, type: 'number', step: 'any' }),
   comment: () => Object.freeze({ label: __('Delivery instructions', 'yandex-delivery-for-woocommerce'), placeholder: __('Optional', 'yandex-delivery-for-woocommerce') }),
@@ -48,23 +48,23 @@ const FIELD_PRESENTATION = Object.freeze({
   last_name: () => Object.freeze({ label: __('Contact last name', 'yandex-delivery-for-woocommerce'), placeholder: __('Ivanov', 'yandex-delivery-for-woocommerce') }),
   patronymic: () => Object.freeze({ label: __('Contact patronymic', 'yandex-delivery-for-woocommerce'), placeholder: __('Optional', 'yandex-delivery-for-woocommerce') }),
   phone: () => Object.freeze({ label: __('Contact phone', 'yandex-delivery-for-woocommerce'), placeholder: '+7 900 000-00-00', type: 'tel' }),
-  email: () => Object.freeze({ label: __('Contact email', 'yandex-delivery-for-woocommerce'), placeholder: 'warehouse@example.com', type: 'email' }),
+  email: () => Object.freeze({ label: __('Contact email', 'yandex-delivery-for-woocommerce'), placeholder: 'shop@example.com', type: 'email' }),
   station_id: () => Object.freeze({ label: __('Yandex station ID', 'yandex-delivery-for-woocommerce'), placeholder: 'station-id', required: true }),
 });
 const ACTION_LABELS = Object.freeze({
-  create: () => __('Create warehouse', 'yandex-delivery-for-woocommerce'),
-  import: () => __('Import warehouse', 'yandex-delivery-for-woocommerce'),
+  create: () => __('Create pickup location', 'yandex-delivery-for-woocommerce'),
+  import: () => __('Import pickup location', 'yandex-delivery-for-woocommerce'),
   reconcile: () => __('Check provider result', 'yandex-delivery-for-woocommerce'),
-  retry: () => __('Retry warehouse creation', 'yandex-delivery-for-woocommerce'),
+  retry: () => __('Retry pickup location creation', 'yandex-delivery-for-woocommerce'),
 });
 const PHASE_MESSAGES = Object.freeze({
-  idle: () => __('Import an existing Yandex Delivery warehouse or create a new one.', 'yandex-delivery-for-woocommerce'),
-  error: () => __('Warehouse setup failed. Check the details and try again.', 'yandex-delivery-for-woocommerce'),
-  pending: () => __('Warehouse setup is in progress.', 'yandex-delivery-for-woocommerce'),
+  idle: () => __('Import an existing Yandex Delivery pickup location or create a new one.', 'yandex-delivery-for-woocommerce'),
+  error: () => __('Pickup location setup failed. Check the details and try again.', 'yandex-delivery-for-woocommerce'),
+  pending: () => __('Pickup location setup is in progress.', 'yandex-delivery-for-woocommerce'),
   unknown: () => __('The provider result is uncertain. Check the provider before retrying.', 'yandex-delivery-for-woocommerce'),
   retry_ready: () => __('The previous creation was not found at the provider. You can retry it safely.', 'yandex-delivery-for-woocommerce'),
-  configured: () => __('The merchant warehouse is configured.', 'yandex-delivery-for-woocommerce'),
-  recovery_corrupt: () => __('Warehouse setup needs repair before it can continue.', 'yandex-delivery-for-woocommerce'),
+  configured: () => __('The merchant pickup location is configured.', 'yandex-delivery-for-woocommerce'),
+  recovery_corrupt: () => __('Pickup location setup needs repair before it can continue.', 'yandex-delivery-for-woocommerce'),
 });
 
 const hasOwn = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
@@ -101,7 +101,7 @@ const append = (parent, child) => {
 
 const field = (form, fields, name, action, overrides = {}) => {
   const presentation = {
-    ...(FIELD_PRESENTATION[name]?.() || { label: __('Warehouse field', 'yandex-delivery-for-woocommerce'), placeholder: '' }),
+    ...(FIELD_PRESENTATION[name]?.() || { label: __('Pickup location field', 'yandex-delivery-for-woocommerce'), placeholder: '' }),
     ...overrides,
   };
   const id = `ydwc-warehouse-${action}-${name}`;
@@ -233,11 +233,11 @@ const createForm = (action, run) => {
   formIntroduction(
     form,
     action === 'retry'
-      ? __('Retry warehouse creation', 'yandex-delivery-for-woocommerce')
-      : __('Create a new warehouse', 'yandex-delivery-for-woocommerce'),
-    __('Use the pickup address to create a warehouse for the account linked to the Delivery token.', 'yandex-delivery-for-woocommerce'),
+      ? __('Retry pickup location creation', 'yandex-delivery-for-woocommerce')
+      : __('Create a new pickup location', 'yandex-delivery-for-woocommerce'),
+    __('Use the pickup address to create a pickup location for the account linked to the Delivery token.', 'yandex-delivery-for-woocommerce'),
   );
-  formSection(form, __('Warehouse', 'yandex-delivery-for-woocommerce'));
+  formSection(form, __('Pickup location', 'yandex-delivery-for-woocommerce'));
   ['client_warehouse_id', 'name', 'latitude', 'longitude', 'comment'].forEach((name) => field(form, fields, name, action));
   formSection(form, __('Address', 'yandex-delivery-for-woocommerce'));
   ADDRESS_FIELDS.forEach((name) => field(form, fields, name, action));
@@ -257,7 +257,7 @@ const importForm = (run) => {
   form.dataset.warehouseForm = 'import';
   formIntroduction(
     form,
-    __('Import an existing warehouse', 'yandex-delivery-for-woocommerce'),
+    __('Import an existing pickup location', 'yandex-delivery-for-woocommerce'),
     __('Enter the station ID from the Yandex Delivery account.', 'yandex-delivery-for-woocommerce'),
   );
   field(form, fields, 'station_id', 'import');
@@ -285,12 +285,12 @@ const render = (root, state, run, localError) => {
   else delete root.dataset.errorCode;
 
   const heading = document.createElement('h2');
-  heading.textContent = __('Merchant warehouse', 'yandex-delivery-for-woocommerce');
+  heading.textContent = __('Merchant pickup location', 'yandex-delivery-for-woocommerce');
   append(root, heading);
   const feedback = document.createElement('p');
   feedback.dataset.warehouseFeedback = '';
   feedback.textContent = localError
-    ? __('Check the required warehouse fields and their formats.', 'yandex-delivery-for-woocommerce')
+    ? __('Check the required pickup location fields and their formats.', 'yandex-delivery-for-woocommerce')
     : (PHASE_MESSAGES[state.phase] || PHASE_MESSAGES.recovery_corrupt)();
   append(root, feedback);
   root.__ydwcWarehouseFeedback = feedback;
@@ -366,7 +366,7 @@ export const mountWarehouseSetup = ({ root, initialState, actions }) => {
     if (active) {
       root.dataset.errorCode = localError;
       if (root.__ydwcWarehouseFeedback) {
-        root.__ydwcWarehouseFeedback.textContent = __('Check the required warehouse fields and their formats.', 'yandex-delivery-for-woocommerce');
+        root.__ydwcWarehouseFeedback.textContent = __('Check the required pickup location fields and their formats.', 'yandex-delivery-for-woocommerce');
       }
     }
   };

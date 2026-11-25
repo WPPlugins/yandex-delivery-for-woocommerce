@@ -21,6 +21,8 @@ final class SettingsOverview
     /** @var bool */ private $backgroundTasksAvailable;
     /** @var string|null */ private $defaultWarehouseStationId;
     /** @var string|null */ private $defaultWarehouseName;
+    /** @var bool */ private $selfDropoff;
+    /** @var string|null */ private $dropoffPointId;
 
     /** @param ShippingInstanceOverview[] $instances */
     public function __construct(
@@ -30,7 +32,9 @@ final class SettingsOverview
         bool $mapsKeyConfigured,
         bool $backgroundTasksAvailable,
         ?string $defaultWarehouseStationId = null,
-        ?string $defaultWarehouseName = null
+        ?string $defaultWarehouseName = null,
+        bool $selfDropoff = false,
+        ?string $dropoffPointId = null
     ) {
         foreach ($instances as $instance) {
             if (! $instance instanceof ShippingInstanceOverview) {
@@ -44,11 +48,28 @@ final class SettingsOverview
         $this->backgroundTasksAvailable = $backgroundTasksAvailable;
         $this->defaultWarehouseStationId = $defaultWarehouseStationId;
         $this->defaultWarehouseName = $defaultWarehouseName;
+        $this->selfDropoff = $selfDropoff;
+        $this->dropoffPointId = $dropoffPointId;
     }
 
     public function isConnectionConfigured(): bool
     {
         return $this->connectionConfigured;
+    }
+
+    public function usesSelfDropoff(): bool
+    {
+        return $this->selfDropoff;
+    }
+
+    public function dropoffPointId(): ?string
+    {
+        return $this->dropoffPointId;
+    }
+
+    public function hasDeliverySource(): bool
+    {
+        return $this->selfDropoff ? null !== $this->dropoffPointId : $this->activeDefaultWarehouse;
     }
 
     public function hasActiveDefaultWarehouse(): bool
@@ -131,7 +152,7 @@ final class SettingsOverview
     public function isReady(): bool
     {
         return $this->isConnectionConfigured()
-            && $this->hasActiveDefaultWarehouse()
+            && $this->hasDeliverySource()
             && $this->hasEnabledShippingInstance()
             && $this->isPickupPresentationReady()
             && $this->areBackgroundTasksAvailable();

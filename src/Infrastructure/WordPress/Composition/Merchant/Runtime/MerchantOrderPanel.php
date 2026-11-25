@@ -490,7 +490,7 @@ final class MerchantOrderPanel
             $html .= '<dl class="ydwc-delivery-leg-summary">';
             if ($showWarehouse && null !== $deliveryLeg->warehouse()) {
                 $html .= $this->definition(
-                    __('Warehouse', 'yandex-delivery-for-woocommerce'),
+                    __('Pickup location', 'yandex-delivery-for-woocommerce'),
                     $deliveryLeg->warehouse(),
                 );
             }

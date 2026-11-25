@@ -38,7 +38,8 @@ final class DeliveryLeg
         ResolvedPackageSnapshot $package,
         string $sourceStationId,
         string $instanceSettingsRevision,
-        DeliveryLegAvailability $availability
+        DeliveryLegAvailability $availability,
+        bool $standaloneDropoff = false
     ) {
         self::assertCanonicalText($sourceStationId, 'Delivery leg source station ID');
         self::assertCanonicalText($instanceSettingsRevision, 'Delivery leg instance settings revision');
@@ -47,20 +48,19 @@ final class DeliveryLeg
         $this->sourceStationId          = $sourceStationId;
         $this->instanceSettingsRevision = $instanceSettingsRevision;
         $this->availability             = $availability;
-        $this->fingerprint              = hash(
-            'sha256',
-            CanonicalKey::encode(
-                [
-                    self::FINGERPRINT_VERSION,
-                    $package->getScope()->toKey(),
-                    $package->getFingerprint(),
-                    $sourceStationId,
-                    $instanceSettingsRevision,
-                    $availability->isCourierAvailable() ? '1' : '0',
-                    $availability->isPickupAvailable() ? '1' : '0',
-                ],
-            ),
-        );
+        $parts = [
+            self::FINGERPRINT_VERSION,
+            $package->getScope()->toKey(),
+            $package->getFingerprint(),
+            $sourceStationId,
+            $instanceSettingsRevision,
+            $availability->isCourierAvailable() ? '1' : '0',
+            $availability->isPickupAvailable() ? '1' : '0',
+        ];
+        if ($standaloneDropoff) {
+            $parts[] = 'standalone_dropoff';
+        }
+        $this->fingerprint = hash('sha256', CanonicalKey::encode($parts));
     }
 
     public function getPackage(): ResolvedPackageSnapshot

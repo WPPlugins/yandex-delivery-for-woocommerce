@@ -904,7 +904,8 @@ final class MerchantRegistrar
         if (
             is_string($hookSuffix)
             && (
-                false !== strpos($hookSuffix, 'yandex-delivery-warehouses')
+                'toplevel_page_yandex-delivery' === $hookSuffix
+                || false !== strpos($hookSuffix, 'yandex-delivery-warehouses')
                 || false !== strpos($hookSuffix, 'yandex-delivery-pickups')
             )
         ) {
@@ -913,7 +914,7 @@ final class MerchantRegistrar
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Page identity controls read-only assets only.
         $page = isset($_GET['page']) && is_string($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : '';
 
-        return in_array($page, [ 'yandex-delivery-warehouses', 'yandex-delivery-pickups' ], true);
+        return in_array($page, [ 'yandex-delivery', 'yandex-delivery-warehouses', 'yandex-delivery-pickups' ], true);
     }
 
     /** @return array<string,mixed> */
@@ -1308,9 +1309,9 @@ final class MerchantRegistrar
                 // phpcs:ignore Generic.Files.LineLength.TooLong -- Translation strings remain contiguous for extraction.
                 return __('Yandex Delivery could not complete the shipment action. Try again later.', 'yandex-delivery-for-woocommerce');
             case WarehouseManagementException::WAREHOUSE_NOT_FOUND:
-                return __('The warehouse could not be found.', 'yandex-delivery-for-woocommerce');
+                return __('The pickup location could not be found.', 'yandex-delivery-for-woocommerce');
             case WarehouseManagementException::STATION_ID_MISMATCH:
-                return __('The warehouse identifier cannot be changed.', 'yandex-delivery-for-woocommerce');
+                return __('The pickup location identifier cannot be changed.', 'yandex-delivery-for-woocommerce');
             case WarehouseManagementException::DEFAULT_DELETE_FORBIDDEN:
                 return __(
                     'Choose another default warehouse before deleting this one.',
@@ -1321,7 +1322,7 @@ final class MerchantRegistrar
                 return __('Choose an active replacement before changing the default warehouse.', 'yandex-delivery-for-woocommerce');
             case WarehouseManagementException::WAREHOUSE_IN_USE:
                 // phpcs:ignore Generic.Files.LineLength.TooLong -- Translation strings remain contiguous for extraction.
-                return __('This warehouse is used by an order or shipment and cannot be deleted.', 'yandex-delivery-for-woocommerce');
+                return __('This pickup location is used by an order or shipment and cannot be deleted.', 'yandex-delivery-for-woocommerce');
             case 'document_failed':
             case 'document_request_failed':
                 return __('The document could not be prepared. Try again later.', 'yandex-delivery-for-woocommerce');

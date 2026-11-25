@@ -5,7 +5,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 7.3.0
 WC tested up to: 11.2.2
-Stable tag: 1.0.11
+Stable tag: 1.0.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,7 +45,7 @@ Do not include API tokens, passwords or customer personal data. Не присы�
 1. Under Plugins > Add New, search for Yandex Delivery for WooCommerce, install it and activate it. Alternatively, upload the release ZIP through Plugins > Add New > Upload Plugin.
 2. Open Yandex Delivery > Quick Setup. Select the Production or Test environment, enter your Delivery token, then verify and save the connection.
 3. To enable the pickup-point map, enter your Yandex Maps browser API key and restrict it to your store domain.
-4. Synchronize existing warehouses or create a warehouse, then select an active default warehouse.
+4. Under Order handoff, select a city and a drop-off point for self drop-off. For courier collection, save the method, then import or create a warehouse and select it for new shipments.
 5. Add the Yandex Delivery shipping method to the required zones under WooCommerce > Settings > Shipping.
 6. Configure delivery options and pickup-point filters in Delivery profile. Set product weights and dimensions, or configure fallback values.
 7. In Payment methods, map each WooCommerce gateway to Paid in advance or Postpayment on receipt. For postpayment, also enable payment on receipt in Delivery profile.
@@ -95,7 +95,7 @@ Privacy policy: https://yandex.com/legal/confidential/en/
 
 = Yandex Maps JavaScript API =
 
-With a Maps browser API key configured, the browser loads the Maps API from https://api-maps.yandex.ru/2.1/ when the pickup-point map opens or when the initial checkout price estimate needs to geocode the customer address. This can happen before the customer opens the map. The browser connects to Yandex Maps services for map tiles and address geocoding.
+With a Maps browser API key configured, the browser loads the Maps API from https://api-maps.yandex.ru/2.1/ when the customer opens the pickup-point map. The checkout uses the Delivery API to calculate the pickup price for the entered city. The browser connects to Yandex Maps services for map tiles and address geocoding.
 Yandex receives the browser API key, language, IP address and normal browser request metadata. Address lookup sends the delivery address or search text; displaying the map sends its visible area. Initial pickup-price estimation and map opening can request browser geolocation. If permission is granted, the location determines the pickup-point search area and map center; otherwise the customer address or Moscow is used. The resulting search area is also sent through the store server to the Delivery API.
 The browser Maps key is public and should be restricted to the store domain. It is separate from the server-side Delivery API token.
 
@@ -119,6 +119,12 @@ This plugin is distributed under the GNU General Public License, version 2 or, a
 See LICENSE for the complete terms. Yandex Delivery and Yandex Maps services are subject to their separate terms.
 
 == Changelog ==
+
+= 1.0.12 =
+
+* Show the pickup delivery price after the shopper enters a city. Changing the city refreshes the rate. Shoppers can choose a pickup point manually when a rate is unavailable.
+* Choose courier collection or a drop-off point in Quick Setup. Existing stores keep the drop-off point assigned to their active default pickup location.
+* Create a shipment manually for a drop-off order using the point saved at checkout, including after the store changes its handoff settings.
 
 = 1.0.11 =
 
