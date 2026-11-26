@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Yandex Delivery for WooCommerce 1.0.12\n"
+"Project-Id-Version: Yandex Delivery for WooCommerce 1.0.13\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/yandex-delivery-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -875,7 +875,7 @@ msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:285
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:762
-#: assets/src/point-picker/projection/customer-point.js:197
+#: assets/src/point-picker/projection/customer-point.js:190
 msgid "Status"
 msgstr ""
 
@@ -957,7 +957,7 @@ msgstr ""
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:418
 #: src/Admin/Warehouse/CourierPickup/CourierPickupPageRenderer.php:591
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:347
-#: assets/src/point-picker/projection/index.js:135
+#: assets/src/point-picker/projection/index.js:150
 msgid "Previous page"
 msgstr ""
 
@@ -972,7 +972,7 @@ msgstr ""
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:430
 #: src/Admin/Warehouse/CourierPickup/CourierPickupPageRenderer.php:600
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:354
-#: assets/src/point-picker/projection/index.js:139
+#: assets/src/point-picker/projection/index.js:154
 msgid "Next page"
 msgstr ""
 
@@ -2680,7 +2680,7 @@ msgstr ""
 
 #: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:245
 #: src/Privacy/PrivacyRegistrar.php:322
-#: assets/src/point-picker/projection/customer-point.js:171
+#: assets/src/point-picker/projection/customer-point.js:164
 #: assets/src/point-picker/render/index.js:171
 msgid "Pickup point"
 msgstr ""
@@ -3237,12 +3237,12 @@ msgstr ""
 msgid "Station ID: %s"
 msgstr ""
 
-#: assets/src/checkout/classic/classic-checkout.js:62
-#: assets/src/checkout/runtime/index.js:311
+#: assets/src/checkout/classic/classic-checkout.js:74
+#: assets/src/checkout/runtime/index.js:312
 msgid "Select a pickup point before placing your order."
 msgstr ""
 
-#: assets/src/checkout/runtime/index.js:312
+#: assets/src/checkout/runtime/index.js:313
 msgid "Pickup point selection could not be updated. Please try again."
 msgstr ""
 
@@ -3589,7 +3589,7 @@ msgid "No pickup points in this map area."
 msgstr ""
 
 #: assets/src/point-picker/browser-view.js:16
-#: assets/src/point-picker/map/yandex-maps.js:258
+#: assets/src/point-picker/map/yandex-maps.js:260
 msgid "Saving pickup point…"
 msgstr ""
 
@@ -3622,7 +3622,7 @@ msgid "Pickup point could not be reset."
 msgstr ""
 
 #: assets/src/point-picker/browser-view.js:25
-#: assets/src/point-picker/map/yandex-maps.js:261
+#: assets/src/point-picker/map/yandex-maps.js:263
 msgid "Select this pickup point"
 msgstr ""
 
@@ -3671,55 +3671,59 @@ msgstr ""
 msgid "Pickup points"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:203
+#: assets/src/point-picker/browser-view.js:204
 #: assets/src/point-picker/render/index.js:38
 msgid "Pickup points map"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:230
-#: assets/src/point-picker/map/yandex-maps.js:224
-#: assets/src/point-picker/projection/index.js:118
+#: assets/src/point-picker/browser-view.js:231
+#: assets/src/point-picker/map/yandex-maps.js:226
+#: assets/src/point-picker/projection/index.js:133
 msgid "Close"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:311
-#: assets/src/point-picker/map/yandex-maps.js:313
-#: assets/src/point-picker/map/yandex-maps.js:376
+#: assets/src/point-picker/browser-view.js:312
+#: assets/src/point-picker/map/yandex-maps.js:351
+#: assets/src/point-picker/map/yandex-maps.js:414
 msgid "Loading map…"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:338
-#: assets/src/point-picker/browser-view.js:371
-#: assets/src/point-picker/map/yandex-maps.js:355
+#: assets/src/point-picker/browser-view.js:339
+#: assets/src/point-picker/browser-view.js:373
+#: assets/src/point-picker/map/yandex-maps.js:393
 msgid "Map unavailable. Use the pickup point list."
 msgstr ""
 
+#: assets/src/point-picker/browser-view.js:473
+msgid "Open pickup points to compare delivery prices on the map."
+msgstr ""
+
 #. translators: %s: selected pickup point name.
-#: assets/src/point-picker/browser-view.js:663
-#: assets/src/point-picker/projection/customer-point.js:178
+#: assets/src/point-picker/browser-view.js:674
+#: assets/src/point-picker/projection/customer-point.js:171
 #, js-format
 msgid "Selected: %s"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:666
+#: assets/src/point-picker/browser-view.js:677
 msgid "Pickup point selected."
 msgstr ""
 
-#: assets/src/point-picker/map/yandex-maps.js:251
+#: assets/src/point-picker/map/yandex-maps.js:253
 msgid "Delivery price and time could not be calculated."
 msgstr ""
 
-#: assets/src/point-picker/map/yandex-maps.js:252
+#: assets/src/point-picker/map/yandex-maps.js:254
 msgid "Calculating delivery price and time…"
 msgstr ""
 
-#: assets/src/point-picker/map/yandex-maps.js:260
+#: assets/src/point-picker/map/yandex-maps.js:262
 msgid "Retry calculation"
 msgstr ""
 
 #. translators: %d: number of pickup point locations on the map.
-#: assets/src/point-picker/map/yandex-maps.js:432
-#: assets/src/point-picker/map/yandex-maps.js:479
+#: assets/src/point-picker/map/yandex-maps.js:472
+#: assets/src/point-picker/map/yandex-maps.js:514
 #, js-format
 msgid "Pickup points map, %d location"
 msgid_plural "Pickup points map, %d locations"
@@ -3786,90 +3790,99 @@ msgstr ""
 msgid "Other operator"
 msgstr ""
 
-#: assets/src/point-picker/projection/customer-point.js:29
-#: assets/src/point-picker/projection/customer-point.js:38
-#: assets/src/point-picker/projection/customer-point.js:195
+#: assets/src/point-picker/projection/customer-point.js:27
+#: assets/src/point-picker/projection/customer-point.js:187
+msgid "Operator"
+msgstr ""
+
+#. translators: %s: customer-facing pickup point operator.
+#: assets/src/point-picker/projection/customer-point.js:30
+#, js-format
+msgid "Operator: %s"
+msgstr ""
+
+#: assets/src/point-picker/projection/customer-point.js:39
+#: assets/src/point-picker/projection/customer-point.js:48
+#: assets/src/point-picker/projection/customer-point.js:188
 msgid "Type"
 msgstr ""
 
 #. translators: %s: human-readable pickup point type.
-#: assets/src/point-picker/projection/customer-point.js:32
-#: assets/src/point-picker/projection/customer-point.js:41
+#: assets/src/point-picker/projection/customer-point.js:42
+#: assets/src/point-picker/projection/customer-point.js:51
 #: assets/src/point-picker/render/index.js:83
 #: assets/src/point-picker/render/index.js:179
 #, js-format
 msgid "Type: %s"
 msgstr ""
 
-#: assets/src/point-picker/projection/customer-point.js:47
 #: assets/src/point-picker/projection/customer-point.js:56
-#: assets/src/point-picker/projection/customer-point.js:65
-#: assets/src/point-picker/projection/customer-point.js:194
-msgid "Operator"
+msgid "Yandex Market"
 msgstr ""
 
-#. translators: %s: customer-facing pickup point operator.
-#: assets/src/point-picker/projection/customer-point.js:50
-#: assets/src/point-picker/projection/customer-point.js:59
+#: assets/src/point-picker/projection/customer-point.js:61
+msgctxt "pickup point operators"
+msgid "Others"
+msgstr ""
+
+#: assets/src/point-picker/projection/customer-point.js:67
 #: assets/src/point-picker/projection/customer-point.js:68
-#, js-format
-msgid "Operator: %s"
-msgstr ""
-
-#: assets/src/point-picker/projection/customer-point.js:74
-#: assets/src/point-picker/projection/customer-point.js:75
 msgid "Fitting available"
 msgstr ""
 
-#: assets/src/point-picker/projection/customer-point.js:122
+#: assets/src/point-picker/projection/customer-point.js:115
 msgid "Closed today"
 msgstr ""
 
-#: assets/src/point-picker/projection/customer-point.js:123
-#: assets/src/point-picker/projection/customer-point.js:147
+#: assets/src/point-picker/projection/customer-point.js:116
+#: assets/src/point-picker/projection/customer-point.js:140
 msgid "Closed now"
 msgstr ""
 
-#: assets/src/point-picker/projection/customer-point.js:146
+#: assets/src/point-picker/projection/customer-point.js:139
 msgid "Open now"
 msgstr ""
 
-#: assets/src/point-picker/projection/customer-point.js:152
+#: assets/src/point-picker/projection/customer-point.js:145
 msgid "Yes"
 msgstr ""
 
-#: assets/src/point-picker/projection/customer-point.js:153
+#: assets/src/point-picker/projection/customer-point.js:146
 msgid "No"
 msgstr ""
 
 #. translators: %s: yes, no, or not specified.
-#: assets/src/point-picker/projection/customer-point.js:161
+#: assets/src/point-picker/projection/customer-point.js:154
 #, js-format
 msgid "Fitting: %s"
 msgstr ""
 
 #. translators: %s: yes, no, or not specified.
-#: assets/src/point-picker/projection/customer-point.js:163
+#: assets/src/point-picker/projection/customer-point.js:156
 #, js-format
 msgid "Partial refusal: %s"
 msgstr ""
 
 #. translators: %s: yes, no, or not specified.
-#: assets/src/point-picker/projection/customer-point.js:165
+#: assets/src/point-picker/projection/customer-point.js:158
 #, js-format
 msgid "Package opening: %s"
 msgstr ""
 
-#: assets/src/point-picker/projection/customer-point.js:196
+#: assets/src/point-picker/projection/customer-point.js:189
 msgid "Opening hours"
 msgstr ""
 
-#: assets/src/point-picker/projection/customer-point.js:198
+#: assets/src/point-picker/projection/customer-point.js:191
 msgid "Services"
 msgstr ""
 
+#: assets/src/point-picker/projection/index.js:252
+msgid "Filters"
+msgstr ""
+
 #. translators: %d: estimated number of delivery days.
-#: assets/src/point-picker/projection/index.js:391
+#: assets/src/point-picker/projection/index.js:453
 #, js-format
 msgid "Estimated delivery: %d day"
 msgid_plural "Estimated delivery: %d days"

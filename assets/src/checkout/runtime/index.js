@@ -26,12 +26,13 @@ const validateConfig = (value) => {
     'schema_version', 'checkout_surface', 'classic_selection_endpoint', 'classic_nonce',
     'pickup_search_endpoint', 'store_extensions_endpoint', 'store_nonce',
   ];
-  const optional = ['maps_browser_key', 'group'];
+  const optional = ['maps_browser_key', 'pin_base_url', 'group'];
   if (!exactAllowedKeys(value, required, optional) || value.schema_version !== 1
     || !['classic', 'blocks'].includes(value.checkout_surface)
     || !id(value.classic_selection_endpoint) || !id(value.classic_nonce) || !id(value.pickup_search_endpoint)
     || !id(value.store_extensions_endpoint) || !id(value.store_nonce)
     || !Object.prototype.hasOwnProperty.call(value, 'group')
+    || (value.pin_base_url !== undefined && !id(value.pin_base_url))
     || (value.maps_browser_key !== undefined && typeof value.maps_browser_key !== 'string')) {
     throw new TypeError('Invalid checkout runtime configuration.');
   }
@@ -420,6 +421,7 @@ export function mountCheckout(rawConfig = globalThis.ydwcCheckout, { documentRef
 			packageLabel: checkoutPackage.package_label,
 			mapEnabled: checkoutPackage.map_enabled,
 			mapsBrowserKey: config.maps_browser_key,
+			pinBaseUrl: config.pin_base_url,
 			getCustomerAddress: () => customerAddress(documentRef, blocks),
 			locateCustomer: (address) => checkoutLocation(address, config.maps_browser_key, documentRef),
 			filtersEnabled: checkoutPackage.pickup_filters_enabled,

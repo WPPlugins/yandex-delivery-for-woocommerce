@@ -103,6 +103,7 @@ export const createBrowserPointPickerView = ({
   listPageSize = null,
   mapEnabled = false,
   mapsBrowserKey = '',
+  pinBaseUrl,
   mapViewFactory = createYandexMapView,
   viewportDebounceMs = 150,
   dialogMode = false,
@@ -363,6 +364,7 @@ export const createBrowserPointPickerView = ({
         container: mapHost,
         previewHost: mapLayer || mapHost,
         apiKey: mapsBrowserKey,
+        pinBaseUrl,
         onSelect: choosePoint,
         onPreview: previewPoint,
         onStatus: (message) => {
@@ -425,6 +427,7 @@ export const createBrowserPointPickerView = ({
 
     const projection = createPointPickerProjection({
       root: listHost,
+      filterPanelId: dialogMode && searchScope === 'viewport' ? `${panel.id}-filters` : null,
       getState: () => state,
       selectPoint: choosePoint,
       filters: filtersEnabled && fixedFilters ? fixedFilters : [],
@@ -464,6 +467,12 @@ export const createBrowserPointPickerView = ({
         if (filterStateKey) filterStateByPackage.set(filterStateKey, [...filterIds]);
       },
     });
+    if (mapAvailable && previewPoint && dialogMode) {
+      const hint = documentRef.createElement('p');
+      hint.className = 'ydwc-point-picker__price-hint';
+      hint.textContent = __('Open pickup points to compare delivery prices on the map.', 'yandex-delivery-for-woocommerce');
+      listHost.append(hint);
+    }
     const closeOnEscape = (event) => {
       if (!state.open || event.key !== 'Escape') return;
       event.preventDefault();
@@ -580,7 +589,9 @@ export const createBrowserPointPickerView = ({
       const justOpened = state.open && !wasOpen;
       if (!state.open && wasOpen) {
         locationRevision += 1;
+        projection.collapseFilters();
         mapView?.closePreview?.();
+        mapView?.clearPrices?.();
       }
       wasOpen = state.open;
       if (justOpened && dialogMode && previousBodyOverflow === null) {

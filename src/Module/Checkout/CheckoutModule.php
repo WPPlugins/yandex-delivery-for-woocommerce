@@ -1306,6 +1306,7 @@ final class CheckoutModule implements FeatureModule
             $mapsBrowserKey = '';
         }
         $config['maps_browser_key'] = $mapsBrowserKey;
+        $config['pin_base_url'] = plugins_url('assets/images/pins', YDWC_PLUGIN_FILE);
         $encoded = wp_json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         if (! is_string($encoded) || '' === $encoded) {
             return;

@@ -21,6 +21,16 @@ export const operatorLabel = (operatorId) => {
   return __('Other operator', 'yandex-delivery-for-woocommerce');
 };
 
+const operatorFilter = (id, name, matches) => Object.freeze({
+  id,
+  group: 'operator',
+  groupLabel: __('Operator', 'yandex-delivery-for-woocommerce'),
+  shortLabel: name,
+  /* translators: %s: customer-facing pickup point operator. */
+  label: sprintf(__('Operator: %s', 'yandex-delivery-for-woocommerce'), name),
+  matches,
+});
+
 /** Static filter vocabulary: current viewport contents never redefine user choices. */
 export const customerPointFilters = () => Object.freeze([
   Object.freeze({
@@ -41,33 +51,16 @@ export const customerPointFilters = () => Object.freeze([
     label: sprintf(__('Type: %s', 'yandex-delivery-for-woocommerce'), pointTypeLabel('terminal')),
     matches: (point) => point.type === 'terminal',
   }),
-  Object.freeze({
-    id: 'operator:market_l4g',
-    group: 'operator',
-    groupLabel: __('Operator', 'yandex-delivery-for-woocommerce'),
-    shortLabel: operatorLabel('market_l4g'),
-    /* translators: %s: customer-facing pickup point operator. */
-    label: sprintf(__('Operator: %s', 'yandex-delivery-for-woocommerce'), operatorLabel('market_l4g')),
-    matches: (point) => point.operator_id === 'market_l4g',
-  }),
-  Object.freeze({
-    id: 'operator:5post',
-    group: 'operator',
-    groupLabel: __('Operator', 'yandex-delivery-for-woocommerce'),
-    shortLabel: operatorLabel('5post'),
-    /* translators: %s: customer-facing pickup point operator. */
-    label: sprintf(__('Operator: %s', 'yandex-delivery-for-woocommerce'), operatorLabel('5post')),
-    matches: (point) => point.operator_id === '5post',
-  }),
-  Object.freeze({
-    id: 'operator:other',
-    group: 'operator',
-    groupLabel: __('Operator', 'yandex-delivery-for-woocommerce'),
-    shortLabel: operatorLabel(null),
-    /* translators: %s: customer-facing pickup point operator. */
-    label: sprintf(__('Operator: %s', 'yandex-delivery-for-woocommerce'), operatorLabel(null)),
-    matches: (point) => !Object.prototype.hasOwnProperty.call(KNOWN_OPERATORS, point.operator_id),
-  }),
+  operatorFilter(
+    'operator:market_l4g',
+    __('Yandex Market', 'yandex-delivery-for-woocommerce'),
+    (point) => point.operator_id === 'market_l4g',
+  ),
+  operatorFilter(
+    'operator:other',
+    _x('Others', 'pickup point operators', 'yandex-delivery-for-woocommerce'),
+    (point) => point.operator_id !== 'market_l4g',
+  ),
   Object.freeze({
     id: 'service:fitting',
     group: null,

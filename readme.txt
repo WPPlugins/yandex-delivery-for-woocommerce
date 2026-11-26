@@ -5,7 +5,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 7.3.0
 WC tested up to: 11.2.2
-Stable tag: 1.0.12
+Stable tag: 1.0.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,12 @@ This plugin is distributed under the GNU General Public License, version 2 or, a
 See LICENSE for the complete terms. Yandex Delivery and Yandex Maps services are subject to their separate terms.
 
 == Changelog ==
+
+= 1.0.13 =
+
+* Filter pickup points and parcel lockers by type, operator and fitting room availability. The Other operators group includes 5Post.
+* Compare delivery prices next to branded map pins after opening each pickup point. Prices refresh when the checkout details change.
+* Keep the Classic Checkout order total in sync when WooCommerce refreshes while a shopper selects a pickup point.
 
 = 1.0.12 =
 

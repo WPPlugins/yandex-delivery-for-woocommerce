@@ -13,7 +13,7 @@ export function createClassicCheckoutAdapter({ selectionEndpoint, renderFragment
   let selection = null;
   let mounted = false;
   let refreshPromise = null;
-  let selectionPending = false;
+  let pendingWriteRevision = null;
   let lifecycleRevision = 0;
 
   const applyResponse = (response, revision = lifecycleRevision) => {
@@ -27,7 +27,8 @@ export function createClassicCheckoutAdapter({ selectionEndpoint, renderFragment
   };
 
   const refresh = () => {
-    if (!isConnected()) return Promise.resolve(null);
+    // A Woo fragment refresh must not supersede a pending select or reset.
+    if (!isConnected() || pendingWriteRevision === lifecycleRevision) return Promise.resolve(null);
     if (!refreshPromise) {
       const revision = lifecycleRevision;
       const pending = Promise.resolve(selectionEndpoint.read())
@@ -45,6 +46,17 @@ export function createClassicCheckoutAdapter({ selectionEndpoint, renderFragment
     return refreshPromise;
   };
 
+  const writeSelection = async (operation, request) => {
+    const revision = ++lifecycleRevision;
+    pendingWriteRevision = revision;
+    refreshPromise = null;
+    try {
+      return applyResponse(await selectionEndpoint[operation](request), revision);
+    } finally {
+      if (pendingWriteRevision === revision) pendingWriteRevision = null;
+    }
+  };
+
   const onCheckoutChanged = () => { void refresh(); };
   const onPaymentChanged = () => {
     if (!isConnected()) return;
@@ -57,7 +69,7 @@ export function createClassicCheckoutAdapter({ selectionEndpoint, renderFragment
     onPaymentMethodChanged();
   };
   const onSubmit = (event) => {
-    if (requiresPickup() && (!selection || selectionPending)) {
+    if (requiresPickup() && (!selection || pendingWriteRevision !== null)) {
       event.preventDefault();
       const error = new Error(__('Select a pickup point before placing your order.', 'yandex-delivery-for-woocommerce'));
       error.code = 'pickup_point_required';
@@ -66,22 +78,11 @@ export function createClassicCheckoutAdapter({ selectionEndpoint, renderFragment
   };
 
   return Object.freeze({
-    async select(request) {
-      const revision = lifecycleRevision;
-      selectionPending = true;
-      try {
-        return applyResponse(await selectionEndpoint.select(request), revision);
-      } finally {
-        selectionPending = false;
-      }
-    },
-    async reset(request) {
-      const revision = lifecycleRevision;
-      return applyResponse(await selectionEndpoint.reset(request), revision);
-    },
+    select: (request) => writeSelection('select', request),
+    reset: (request) => writeSelection('reset', request),
     refresh,
     getSelection: () => selection,
-    isSelectionPending: () => selectionPending,
+    isSelectionPending: () => pendingWriteRevision !== null,
     mount() {
       if (mounted) return;
       if (!eventTarget) throw new TypeError('An event target is required to mount Classic checkout.');

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.13 — 2026-11-26
+
+- Filter pickup points and parcel lockers by type, operator and fitting room availability. The Other operators group includes 5Post.
+- Compare delivery prices next to branded map pins after opening each pickup point. Prices refresh when the checkout details change.
+- Keep the Classic Checkout order total in sync when WooCommerce refreshes while a shopper selects a pickup point.
+
 ## 1.0.12 — 2026-11-25
 
 - Choose courier collection or a drop-off point in Quick Setup. Existing stores keep the drop-off point assigned to their active default pickup location.

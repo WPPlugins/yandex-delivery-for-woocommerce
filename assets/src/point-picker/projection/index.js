@@ -23,6 +23,7 @@ export function createPointPickerProjection({
 	getState,
 	selectPoint,
 	filters = [],
+	filterPanelId = null,
 	labels = {},
 	searchText = defaultSearchText,
 	matchesSearch = (text, query) => text.includes(query),
@@ -112,6 +113,20 @@ export function createPointPickerProjection({
 	});
 	clearFilters.hidden = true;
 	const filterButtons = new Map();
+	const filterToggle = filterPanelId && element('button', {
+		type: 'button',
+		className: 'point-picker-projection__filter-toggle',
+	});
+	let filtersOpen = false;
+	if (filterToggle) {
+		filterGroup.id = filterPanelId;
+		filterGroup.classList.add('point-picker-projection__checklist');
+		filterToggle.setAttribute('aria-controls', filterPanelId);
+		filterToggle.addEventListener('click', () => {
+			filtersOpen = !filtersOpen;
+			updateFilterControls();
+		});
+	}
 	const close = element('button', {
 		className: 'point-picker-projection__close',
 		type: 'button',
@@ -165,7 +180,31 @@ export function createPointPickerProjection({
 			filters.push(filter);
 			grouped.set(filter.group, filters);
 		}
-		const createFilterButton = (filter) => {
+		const createFilterButton = (filter, siblings) => {
+			if (filterToggle) {
+				const label = element('label', { className: 'point-picker-projection__choice' });
+				const input = element('input', { type: 'checkbox' });
+				input.dataset.filterId = filter.id;
+				filterButtons.set(filter.id, input);
+				input.addEventListener('change', () => {
+					if (siblings.length > 1) {
+						// Store only restrictions. Checking every option clears this group.
+						const chosen = siblings.filter(({ id }) => filterButtons.get(id).checked);
+						if (chosen.length) {
+							for (const { id } of siblings) activeFilters.delete(id);
+							if (chosen.length < siblings.length) {
+								for (const { id } of chosen) activeFilters.add(id);
+							}
+						}
+					} else if (input.checked) activeFilters.add(filter.id);
+					else activeFilters.delete(filter.id);
+					page = 0;
+					onFilterChange(Object.freeze([...activeFilters]));
+					renderResults();
+				});
+				label.append(input, filter.shortLabel);
+				return label;
+			}
 			const button = element('button', {
 				className: 'point-picker-projection__filter',
 				type: 'button',
@@ -187,7 +226,7 @@ export function createPointPickerProjection({
 		};
 		for (const [groupId, filters] of grouped) {
 			if (filters.length === 1 && filters[0].groupLabel === '') {
-				filterGroup.append(createFilterButton(filters[0]));
+				filterGroup.append(createFilterButton(filters[0], filters));
 				continue;
 			}
 			const set = element('div', {
@@ -196,21 +235,35 @@ export function createPointPickerProjection({
 				ariaLabel: filters[0].groupLabel || filters[0].label,
 			});
 			set.dataset.filterGroup = groupId;
-			set.append(...filters.map(createFilterButton));
+			if (filterToggle) {
+				set.append(element('strong', { textContent: filters[0].groupLabel }));
+			}
+			set.append(...filters.map((filter) => createFilterButton(filter, filters)));
 			filterGroup.append(set);
 		}
 	}
 	renderFilterButtons();
 
-	const updateClearFiltersVisibility = () => {
-		clearFilters.hidden = query.trim() === '' && activeFilters.size === 0;
-	};
+	function updateFilterControls() {
+		clearFilters.hidden = query.trim() === '' && (activeFilters.size === 0 || (filterToggle && !filtersOpen));
+		if (!filterToggle) return;
+		filterToggle.hidden = supportedFilters.length === 0;
+		filterToggle.setAttribute('aria-expanded', String(filtersOpen));
+		const label = __('Filters', 'yandex-delivery-for-woocommerce');
+		filterToggle.textContent = activeFilters.size ? `${label} · ${activeFilters.size}` : label;
+		filterGroup.hidden = filterToggle.hidden || !filtersOpen;
+		for (const filter of supportedFilters) {
+			const siblings = supportedFilters.filter(({ group }) => group === filter.group);
+			const unrestricted = siblings.length > 1 && !siblings.some(({ id }) => activeFilters.has(id));
+			filterButtons.get(filter.id).checked = unrestricted || activeFilters.has(filter.id);
+		}
+	}
 	clearFilters.addEventListener('click', () => {
 		page = 0;
 		query = '';
 		search.value = '';
 		activeFilters.clear();
-		for (const button of filterButtons.values()) button.setAttribute('aria-pressed', 'false');
+		if (!filterToggle) for (const button of filterButtons.values()) button.setAttribute('aria-pressed', 'false');
 		onFilterChange(Object.freeze([]));
 		renderResults();
 	});
@@ -231,7 +284,12 @@ export function createPointPickerProjection({
 		}
 	});
 
-	toolbar.append(search, filterGroup, clearFilters);
+	if (filterToggle) {
+		const row = element('div', { className: 'point-picker-projection__search-row' });
+		row.append(search, filterToggle);
+		toolbar.append(row, filterGroup, clearFilters);
+		updateFilterControls();
+	} else toolbar.append(search, filterGroup, clearFilters);
 	if (showClose) toolbar.append(close);
 	shell.append(toolbar, results, pagination);
 	root.replaceChildren(shell);
@@ -278,7 +336,7 @@ export function createPointPickerProjection({
 
 	function renderResults() {
 		shell.dataset.layout = pointPickerLayout(getViewportWidth());
-		updateClearFiltersVisibility();
+		updateFilterControls();
 		projectedState = projectState();
 		const points = Array.isArray(projectedState) ? projectedState : projectedState.points;
 		const pageCount = listPageSize === null ? 1 : Math.max(1, Math.ceil(points.length / listPageSize));
@@ -295,6 +353,10 @@ export function createPointPickerProjection({
 
 	return {
 		render: renderResults,
+		collapseFilters() {
+			filtersOpen = false;
+			updateFilterControls();
+		},
 		focusSearch() {
 			search.focus();
 		},
@@ -316,7 +378,7 @@ export function createPointPickerProjection({
 					activeFilters.delete(filter.id);
 				}
 			}
-			for (const [filterId, button] of filterButtons) {
+			if (!filterToggle) for (const [filterId, button] of filterButtons) {
 				button.setAttribute('aria-pressed', String(activeFilters.has(filterId)));
 			}
 			onFilterChange(Object.freeze([...activeFilters]));

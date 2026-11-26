@@ -1,5 +1,6 @@
 import { __, _n, sprintf } from '../../i18n.js';
-import { projectCustomerPointCard } from '../projection/customer-point.js';
+import { pinKind, pinOptions } from './pins.js';
+import { pointTypeLabel, projectCustomerPointCard } from '../projection/customer-point.js';
 
 const loaderByDocument = new WeakMap();
 
@@ -124,6 +125,7 @@ export const createYandexMapView = ({
 	container,
 	previewHost = container,
 	apiKey,
+	pinBaseUrl,
 	onSelect,
 	onPreview = null,
 	loadMaps = loadYandexMaps,
@@ -262,10 +264,43 @@ export const createYandexMapView = ({
 		positionCard(openingPoint);
 	};
 
-	const objectProperties = (point) => ({
+	const prices = new Map();
+	let priceLayout;
+	const markerOptions = (point, selected) => {
+		const hasPrice = prices.has(point.id);
+		if (hasPrice && pinBaseUrl && !priceLayout) {
+			priceLayout = maps.templateLayoutFactory.createClass(
+				'<span class="ydwc-map-pin-price">$[properties.iconContent]</span>',
+			);
+		}
+		return pinOptions(pinBaseUrl, pinKind(point), selected, hasPrice, priceLayout);
+	};
+	const markerProperties = (point) => ({
 		pointId: point.id,
-		hintContent: escapeHtml(point.name),
+		hintContent: [point.name, pointTypeLabel(point.type), point.operator_id === '5post' ? '5Post' : '']
+			.filter(Boolean).map(escapeHtml).join(' · '),
+		iconContent: escapeHtml(prices.get(point.id) || ''),
 	});
+	const featureFor = (point, selected) => ({
+		type: 'Feature',
+		id: point.id,
+		geometry: { type: 'Point', coordinates: [point.lat, point.long] },
+		properties: markerProperties(point),
+		options: markerOptions(point, selected),
+	});
+	const setPrice = (id, label) => {
+		if (prices.get(id) === label) return;
+		if (label === undefined) prices.delete(id);
+		else prices.set(id, label);
+		const point = pointsById.get(id);
+		if (!point) return;
+		// Replacing a feature with the same ID can leave its old overlay on the map.
+		objectManager.objects.setObjectProperties(id, markerProperties(point));
+		objectManager.objects.setObjectOptions(id, markerOptions(point, id === highlightedPointId));
+	};
+	const clearPrices = () => {
+		for (const id of prices.keys()) setPrice(id, undefined);
+	};
 
 	const previewPoint = async (pointId) => {
 		const point = pointsById.get(String(pointId));
@@ -276,13 +311,16 @@ export const createYandexMapView = ({
 		}
 		previewPointId = point.id;
 		const currentRevision = previewRevision += 1;
+		setPrice(point.id, undefined);
 		showPreview(point, { phase: 'loading' });
 		try {
 			const value = await onPreview(point);
 			if (destroyed || currentRevision !== previewRevision || !pointsById.has(point.id)) return;
-			if (!value || value.pickup_point_id !== point.id || typeof value.preview_reference !== 'string') {
+			if (!value || value.pickup_point_id !== point.id || typeof value.preview_reference !== 'string'
+				|| typeof value.price_label !== 'string' || !value.price_label.trim()) {
 				throw new Error('checkout_preview_invalid');
 			}
+			setPrice(point.id, value.price_label);
 			showPreview(point, { phase: 'ready', value });
 		} catch (_error) {
 			if (!destroyed && currentRevision === previewRevision && pointsById.has(point.id)) {
@@ -408,7 +446,9 @@ export const createYandexMapView = ({
 			}
 		},
 		closePreview,
+		clearPrices,
 		invalidatePreviews(available) {
+			clearPrices();
 			const point = pointsById.get(previewPointId);
 			if (!point) return;
 			if (available) void previewPoint(point.id);
@@ -451,25 +491,20 @@ export const createYandexMapView = ({
 					const selected = point.id === selectedPointId;
 					const previous = pointsById.get(point.id);
 					pointsById.set(point.id, point);
-					const preset = selected ? 'islands#redDotIcon' : 'islands#blueDotIcon';
 					if (previous && previous.lat === point.lat && previous.long === point.long) {
 						if (previous !== point) {
 							if (point.id === previewPointId) renderDetails(point);
-							objectManager.objects.setObjectProperties(point.id, objectProperties(point));
+							if (previous.name !== point.name || previous.type !== point.type || previous.operator_id !== point.operator_id) {
+								objectManager.objects.setObjectProperties(point.id, markerProperties(point));
+							}
 						}
-						if ((point.id === highlightedPointId) !== selected) {
-							objectManager.objects.setObjectOptions(point.id, { preset });
+						if ((point.id === highlightedPointId) !== selected || pinKind(previous) !== pinKind(point)) {
+							objectManager.objects.setObjectOptions(point.id, markerOptions(point, selected));
 						}
 						continue;
 					}
 					if (previous) objectManager.remove(objectManager.objects.getById(point.id));
-					features.push({
-						type: 'Feature',
-						id: point.id,
-						geometry: { type: 'Point', coordinates: [point.lat, point.long] },
-						properties: objectProperties(point),
-						options: { preset },
-					});
+					features.push(featureFor(point, selected));
 				}
 				highlightedPointId = selectedPointId;
 				if (features.length) objectManager.add({ type: 'FeatureCollection', features });
