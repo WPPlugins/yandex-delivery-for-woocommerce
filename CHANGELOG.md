@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.14 — 2026-11-28
+
+- Show the lowest available pickup delivery price after the shopper enters a city. Compare Yandex Market pickup points, parcel lockers and partner pickup points for the current cart.
+- Update the delivery price to the rate for the selected pickup point.
+
 ## 1.0.13 — 2026-11-26
 
 - Filter pickup points and parcel lockers by type, operator and fitting room availability. The Other operators group includes 5Post.

@@ -1491,13 +1491,13 @@ msgstr "Выбранный пункт выдачи не соответствуе
 
 #. translators: 1: shipment number, 2: total shipment count.
 #: src/Customer/Delivery/CustomerDeliveryRenderer.php:33
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressCheckoutRuntime.php:1234
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressCheckoutRuntime.php:1273
 #, php-format
 msgid "Shipment %1$d of %2$d"
 msgstr "Отправление %1$d из %2$d"
 
 #. translators: 1: first product names, 2: number of additional products.
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressCheckoutRuntime.php:1333
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressCheckoutRuntime.php:1372
 #, php-format
 msgid "%1$s and %2$d more"
 msgstr "%1$s и ещё %2$d"

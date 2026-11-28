@@ -40,6 +40,8 @@ final class PickupPoint
     private $dayOffs;
     /** @var PickupPointServices|null */
     private $services;
+    /** @var bool */
+    private $marketPartner = false;
 
     /**
      * @param string[] $paymentMethods
@@ -59,7 +61,8 @@ final class PickupPoint
         ?string $operatorId = null,
         ?PickupPointSchedule $schedule = null,
         array $dayOffs = [],
-        ?PickupPointServices $services = null
+        ?PickupPointServices $services = null,
+        bool $marketPartner = false
     ) {
         /*
          * Existing selection snapshots contain the former four-field point
@@ -114,6 +117,7 @@ final class PickupPoint
         $this->schedule            = $schedule;
         $this->dayOffs             = array_values($dayOffs);
         $this->services            = $services;
+        $this->marketPartner       = $marketPartner;
     }
 
     public function getId(): string
@@ -153,6 +157,11 @@ final class PickupPoint
     public function getOperatorId(): ?string
     {
         return $this->operatorId;
+    }
+
+    public function isMarketPartner(): bool
+    {
+        return $this->marketPartner;
     }
 
     public function getSchedule(): ?PickupPointSchedule

@@ -110,7 +110,10 @@ final class WordPressCheckoutRuntime implements
     DeliveryLegPostpayResolver,
     PickupPointApi
 {
-    private const TEST_CHECKOUT_PICKUP_OPERATOR = 'market_l4g';
+    private const MARKET_PICKUP_OPERATOR = 'market_l4g';
+    private const CITY_PICKUP_MARKET_PRIORITY = 0;
+    private const CITY_PICKUP_TERMINAL_PRIORITY = 1;
+    private const CITY_PICKUP_PARTNER_PRIORITY = 2;
 
     /** @var PackageIdentityFactory */ private $identities;
     /** @var PackageIdentity|null */ private $claimed;
@@ -591,18 +594,49 @@ final class WordPressCheckoutRuntime implements
                 new AggregateQuotePolicy(),
                 $this->clock,
             );
+            $prices = [];
             foreach ($candidates->getPoints() as $point) {
+                $priority = self::cityPickupPriority($point);
+                if (null === $priority || isset($prices[$priority])) {
+                    continue;
+                }
+                $prices[$priority] = null;
                 try {
-                    return $quotes->select($group, $point->getId())->getAggregateQuote()->getTotalPrice();
+                    $selection = $quotes->select($group, $point->getId());
+                    if ($priority === self::cityPickupPriority($selection->getPickupPoint())) {
+                        $prices[$priority] = $selection->getAggregateQuote()->getTotalPrice()->getMinorUnits();
+                    }
                 } catch (InvalidArgumentException | DeliveryApiErrorException | SelectionException $unavailable) {
                     // A point may have stopped accepting this delivery since the city search.
                 }
+            }
+            // An unresolved group could be cheaper than the priced groups.
+            if ([] !== $prices && ! in_array(null, $prices, true)) {
+                return MoneyRUB::fromMinorUnits(min($prices));
             }
         } catch (\Throwable $unavailable) {
             // The unpriced native rate still lets the customer request an exact point quote.
         }
 
         return null;
+    }
+
+    private static function cityPickupPriority(PickupPoint $point): ?int
+    {
+        if ($point->isPostamat()) {
+            return self::CITY_PICKUP_TERMINAL_PRIORITY;
+        }
+        if (PickupPoint::TYPE_PICKUP_POINT !== $point->getType()) {
+            return null;
+        }
+        if ($point->isMarketPartner()) {
+            return self::CITY_PICKUP_PARTNER_PRIORITY;
+        }
+
+        // Older list responses can omit the operator on staffed pickup points.
+        return self::MARKET_PICKUP_OPERATOR === $point->getOperatorId()
+            ? self::CITY_PICKUP_MARKET_PRIORITY
+            : self::CITY_PICKUP_PARTNER_PRIORITY;
     }
 
     public function pickupEstimate(CustomerDeliveryGroup $group): ?PreparedGroupSelection
@@ -1137,10 +1171,15 @@ final class WordPressCheckoutRuntime implements
             [$fitting, $refusal] = $this->requiredItemServices();
             return $api->cityCandidates(
                 $argument,
-                static function (PickupPoint $point) use ($contour, $fitting, $refusal): bool {
-                    return $point->isCustomerSelectable()
-                        && self::isPickupPointAllowedInContour($contour, $point)
-                        && $point->supportsItemServices($fitting, $refusal);
+                static function (PickupPoint $point) use ($contour, $fitting, $refusal): ?int {
+                    if (
+                        ! self::isPickupPointAllowedInContour($contour, $point)
+                        || ! $point->supportsItemServices($fitting, $refusal)
+                    ) {
+                        return null;
+                    }
+
+                    return self::cityPickupPriority($point);
                 },
             );
         }
@@ -1159,7 +1198,7 @@ final class WordPressCheckoutRuntime implements
     public static function isPickupPointAllowedInContour(string $contour, PickupPoint $point): bool
     {
         return ContourRegistry::TEST !== strtolower(trim($contour))
-            || self::TEST_CHECKOUT_PICKUP_OPERATOR === $point->getOperatorId();
+            || self::MARKET_PICKUP_OPERATOR === $point->getOperatorId();
     }
 
     public static function filterPickupPointsForContour(string $contour, PickupPointPage $page): PickupPointPage

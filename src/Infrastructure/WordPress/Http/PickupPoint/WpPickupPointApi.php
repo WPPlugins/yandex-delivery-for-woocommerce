@@ -33,6 +33,7 @@ final class WpPickupPointApi implements PickupPointApi
     private const MAX_RESPONSE_BYTES = 16777216;
     private const MAX_CATALOG_RESPONSE_BYTES = 8388608;
     private const MAX_CATALOG_POINTS = 10000;
+    private const MAX_CITY_CANDIDATES_PER_GROUP = 3;
     private const DROPOFF_CACHE_TTL = 300;
 
     /** @var ContourRegistry */ private $contours;
@@ -123,10 +124,10 @@ final class WpPickupPointApi implements PickupPointApi
         }
     }
 
-    /** Read only the first eligible candidates from a potentially large city response. */
-    public function cityCandidates(PickupPointSearchQuery $query, callable $eligible): PickupPointPage
+    /** @param callable(PickupPoint): ?int $priorityForPoint Null excludes a point. */
+    public function cityCandidates(PickupPointSearchQuery $query, callable $priorityForPoint): PickupPointPage
     {
-        return $this->requestPage($query->toPayload(), $eligible);
+        return $this->requestPage($query->toPayload(), $priorityForPoint);
     }
 
     public function findById(string $pickupPointId): PickupPoint
@@ -149,7 +150,7 @@ final class WpPickupPointApi implements PickupPointApi
     }
 
     /** @param array<string, mixed> $payload */
-    private function requestPage(array $payload, ?callable $eligible = null): PickupPointPage
+    private function requestPage(array $payload, ?callable $priorityForPoint = null): PickupPointPage
     {
         // Bound the body before WordPress buffers it; never retry without the city.
         $maxResponseBytes = $this->isCityCatalog($payload)
@@ -186,7 +187,7 @@ final class WpPickupPointApi implements PickupPointApi
             throw DeliveryApiErrorMapper::transport(self::ENDPOINT, 'response_too_large');
         }
 
-        return $this->mapPage($responseBody, $this->isCityCatalog($payload), $eligible);
+        return $this->mapPage($responseBody, $this->isCityCatalog($payload), $priorityForPoint);
     }
 
     /** @param array<string, mixed> $payload */
@@ -196,10 +197,10 @@ final class WpPickupPointApi implements PickupPointApi
             && ['available_for_dropoff' => true, 'geo_id' => $payload['geo_id']] === $payload;
     }
 
-    private function mapPage(string $body, bool $catalog, ?callable $eligible): PickupPointPage
+    private function mapPage(string $body, bool $catalog, ?callable $priorityForPoint): PickupPointPage
     {
         try {
-            if ($catalog || null !== $eligible) {
+            if ($catalog || null !== $priorityForPoint) {
                 [$payload, $wirePoints] = (new PickupPointCatalogDecoder())->decode($body);
             } else {
                 $payload = json_decode($body, false, 512, JSON_BIGINT_AS_STRING | JSON_THROW_ON_ERROR);
@@ -219,21 +220,32 @@ final class WpPickupPointApi implements PickupPointApi
             throw DeliveryApiErrorMapper::transport(self::ENDPOINT, 'invalid_payload');
         }
         $points = [];
+        $candidatesByPriority = [];
         try {
             foreach ($wirePoints ?? $payload->points as $wirePoint) {
                 if ($catalog && count($points) >= self::MAX_CATALOG_POINTS) {
                     throw DeliveryApiErrorMapper::transport(self::ENDPOINT, 'response_too_large');
                 }
                 $point = $this->mapPoint($wirePoint, $catalog);
-                if (null === $eligible || $eligible($point)) {
+                if (null === $priorityForPoint) {
                     $points[] = $point;
-                    if (null !== $eligible && 3 === count($points)) {
-                        break;
-                    }
+                    continue;
+                }
+                $priority = $priorityForPoint($point);
+                if (
+                    null !== $priority
+                    && count($candidatesByPriority[$priority] ?? []) < self::MAX_CITY_CANDIDATES_PER_GROUP
+                ) {
+                    $candidatesByPriority[$priority][$point->getId()] = $point;
                 }
             }
         } catch (JsonException | InvalidArgumentException $exception) {
             throw DeliveryApiErrorMapper::transport(self::ENDPOINT, 'invalid_payload');
+        }
+
+        ksort($candidatesByPriority, SORT_NUMERIC);
+        foreach ($candidatesByPriority as $candidates) {
+            $points = array_merge($points, array_values($candidates));
         }
 
         return new PickupPointPage($points);
@@ -271,6 +283,7 @@ final class WpPickupPointApi implements PickupPointApi
                 $catalog ? null : $this->schedule($wirePoint),
                 $catalog ? [] : $this->dayOffs($wirePoint),
                 $catalog ? null : $this->services($wirePoint),
+                $catalog ? false : ($this->optionalBoolean($wirePoint, 'is_market_partner') ?? false),
             );
         } catch (InvalidArgumentException $exception) {
             // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Domain error mapping is not output.
