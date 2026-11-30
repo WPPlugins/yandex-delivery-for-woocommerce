@@ -10,7 +10,7 @@ namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database;
 final class SchemaVersion
 {
     public const OPTION_NAME = 'ydwc_schema_version';
-    public const CURRENT     = 2;
+    public const CURRENT     = 3;
 
     private function __construct()
     {

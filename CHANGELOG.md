@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.15 — 2026-11-30
+
+- Continue a paused shipment from the WooCommerce order screen after a payment refusal. Review any changed delivery price or time window before confirming a replacement offer.
+- Look up the existing shipment after an uncertain confirmation to avoid creating a duplicate.
+- Retry temporary shipment status errors in the background and show when the first status is pending.
+
 ## 1.0.14 — 2026-11-28
 
 - Show the lowest available pickup delivery price after the shopper enters a city. Compare Yandex Market pickup points, parcel lockers and partner pickup points for the current cart.

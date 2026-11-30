@@ -152,6 +152,7 @@ class ComposerStaticInit6745dd43216596bb3a0c152e89165ac6
         'Yandex\\Delivery\\WooCommerce\\Application\\Shipment\\Cancel\\ShipmentCancellationStore' => __DIR__ . '/../..' . '/src/Application/Shipment/Cancel/ShipmentCancellationStore.php',
         'Yandex\\Delivery\\WooCommerce\\Application\\Shipment\\Concurrency\\ShipmentLock' => __DIR__ . '/../..' . '/src/Application/Shipment/Concurrency/ShipmentLock.php',
         'Yandex\\Delivery\\WooCommerce\\Application\\Shipment\\Confirm\\ConfirmShipmentGateway' => __DIR__ . '/../..' . '/src/Application/Shipment/Confirm/ConfirmShipmentGateway.php',
+        'Yandex\\Delivery\\WooCommerce\\Application\\Shipment\\Confirm\\ConfirmationRejected' => __DIR__ . '/../..' . '/src/Application/Shipment/Confirm/ConfirmationRejected.php',
         'Yandex\\Delivery\\WooCommerce\\Application\\Shipment\\Confirm\\ConfirmationResponse' => __DIR__ . '/../..' . '/src/Application/Shipment/Confirm/ConfirmationResponse.php',
         'Yandex\\Delivery\\WooCommerce\\Application\\Shipment\\Confirm\\DeliveryApiConfirmShipmentGateway' => __DIR__ . '/../..' . '/src/Application/Shipment/Confirm/DeliveryApiConfirmShipmentGateway.php',
         'Yandex\\Delivery\\WooCommerce\\Application\\Shipment\\Create\\CreateShipmentOffer' => __DIR__ . '/../..' . '/src/Application/Shipment/Create/CreateShipmentOffer.php',

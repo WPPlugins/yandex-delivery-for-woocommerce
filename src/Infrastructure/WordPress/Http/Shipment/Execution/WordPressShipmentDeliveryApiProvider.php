@@ -108,6 +108,17 @@ final class WordPressShipmentDeliveryApiProvider implements
         return $this->api;
     }
 
+    public function accountFingerprint(): string
+    {
+        $this->initialize();
+        $configuration = $this->configuration;
+        if (null === $configuration) {
+            throw new RuntimeException('Shipment execution provider configuration is unavailable.');
+        }
+
+        return hash('sha256', $configuration->getEnvironment() . ':' . $configuration->getAccountFingerprint());
+    }
+
     public function fetchLabels(LabelDocumentRequest $request): DocumentPayload
     {
         return $this->documents()->fetchLabels($request);

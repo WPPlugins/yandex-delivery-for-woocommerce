@@ -6,6 +6,7 @@ namespace Yandex\Delivery\WooCommerce\Application\Shipment\Create;
 
 use LogicException;
 use Yandex\Delivery\WooCommerce\Domain\Dto\CreateShipmentRequest;
+use Yandex\Delivery\WooCommerce\Domain\Dto\Offer;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ShipmentExecutionResult;
 use Yandex\Delivery\WooCommerce\Domain\Model\Shipment;
 use Yandex\Delivery\WooCommerce\Domain\Model\ShipmentState;
@@ -28,7 +29,8 @@ final class CreateShipmentOffer
         $this->gateway   = $gateway;
     }
 
-    public function execute(CreateShipmentRequest $request): Shipment
+    /** @param callable(string, ?Offer): void|null $beforeSaveOffer */
+    public function execute(CreateShipmentRequest $request, ?callable $beforeSaveOffer = null): Shipment
     {
         $shipment = new Shipment(
             $request->getShipmentKey(),
@@ -54,7 +56,8 @@ final class CreateShipmentOffer
             $this->persistManualAction($pending, $response);
             throw new LogicException('A create shipment offer response was not observed.');
         }
-        if (null === $response->getOfferId()) {
+        $offerId = $response->getOfferId();
+        if (null === $offerId) {
             $this->persistManualAction(
                 $pending,
                 ShipmentExecutionResult::unknown($response->getEventType(), $response->getEvidence()),
@@ -63,6 +66,9 @@ final class CreateShipmentOffer
         }
 
         $offered = $pending->transitionTo(ShipmentState::fromString(ShipmentState::OFFER_RECEIVED), $response);
+        if (null !== $beforeSaveOffer) {
+            $beforeSaveOffer($offerId, $response->getOffer());
+        }
         $this->shipments->save($offered);
 
         return $offered;

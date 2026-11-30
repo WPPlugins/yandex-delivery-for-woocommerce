@@ -12,7 +12,7 @@ use Yandex\Delivery\WooCommerce\Domain\ValueObject\ProviderStatus;
  */
 final class ShipmentStatus
 {
-    /** @var ProviderStatus */
+    /** @var ProviderStatus|null */
     private $value;
 
     /** @var bool */
@@ -22,25 +22,31 @@ final class ShipmentStatus
     private $history;
 
     /** @param string[] $history */
-    public function __construct(string $value, bool $terminal, array $history = [])
+    public function __construct(?string $value, bool $terminal, array $history = [])
     {
-        try {
-            $value = ProviderStatus::fromRaw($value);
-        } catch (InvalidArgumentException $exception) {
-            throw new InvalidArgumentException('Shipment status is required.');
+        if (null === $value && ($terminal || [] !== $history)) {
+            throw new InvalidArgumentException('Shipment status is required for an observed history.');
         }
 
-        $this->value    = $value;
+        $this->value    = null === $value ? null : ProviderStatus::fromRaw($value);
         $this->terminal = $terminal;
-        $this->history  = [] === $history ? [ $value ] : ProviderStatus::normalizeList($history, $value);
+        $this->history = ProviderStatus::normalizeList($history, $this->value);
+        if ([] === $this->history && null !== $this->value) {
+            $this->history = [$this->value];
+        }
     }
 
-    public function getValue(): string
+    public static function awaitingFirstStatus(): self
     {
-        return $this->value->value();
+        return new self(null, false);
     }
 
-    public function getProviderStatus(): ProviderStatus
+    public function getValue(): ?string
+    {
+        return null === $this->value ? null : $this->value->value();
+    }
+
+    public function getProviderStatus(): ?ProviderStatus
     {
         return $this->value;
     }

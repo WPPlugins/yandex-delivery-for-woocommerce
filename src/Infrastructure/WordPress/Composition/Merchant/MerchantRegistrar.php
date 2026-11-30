@@ -141,6 +141,7 @@ final class MerchantRegistrar
         add_action('add_meta_boxes', [ $this, 'addHposShipmentPanel' ], 10, 2);
         add_action('admin_enqueue_scripts', [ $this, 'enqueueAssets' ], 10, 1);
         add_action('rest_api_init', [ $this, 'registerRestRoutes' ], 10, 0);
+        add_action('wp_ajax_yandex_delivery_shipment_continue', [ $this, 'continueShipment' ], 10, 0);
         add_action('wp_ajax_yandex_delivery_shipment_create', [ $this, 'createShipment' ], 10, 0);
         add_action('wp_ajax_yandex_delivery_shipment_retry', [ $this, 'retryShipment' ], 10, 0);
         add_action('wp_ajax_yandex_delivery_shipment_cancel', [ $this, 'cancelShipment' ], 10, 0);
@@ -359,6 +360,45 @@ final class MerchantRegistrar
     public function createShipment(): void
     {
         $this->shipmentMutation('create');
+    }
+
+    public function continueShipment(): void
+    {
+        $request = $this->post();
+        if (! $this->authorized('yandex_delivery_shipment_continue', $request['nonce'] ?? null)) {
+            $this->failure('forbidden', 403);
+            return;
+        }
+        try {
+            $key = $this->shipmentKey($this->requiredString($request, 'shipment_key', 255));
+            $version = $this->requiredInteger($request, 'version');
+        } catch (Throwable $exception) {
+            $this->failure('invalid_request', 400);
+            return;
+        }
+
+        $now = new DateTimeImmutable('now');
+        $result = $this->shipmentExecution->continueShipment($key, $version, $now);
+        if (ShipmentExecutionRuntimeResult::COMPLETED === $result->getStatus()) {
+            $this->shipmentStatuses->start($key->getSiteId(), $key->toKey(), (string) $key->getOrderId(), $now);
+            $this->success(['reload' => true]);
+            return;
+        }
+
+        $code = $result->getErrorCode();
+        $reloadOn = ['offer_review', 'state_conflict', 'insufficient_balance', 'invalid_payment_method'];
+        if (in_array($code, $reloadOn, true)) {
+            $this->success(['reload' => true]);
+            return;
+        }
+        $response = ['error_code' => $code];
+        if ('provider_outcome_unknown' === $code) {
+            $record = $this->shipmentExecution->continuation($this->shipments->find($key));
+            if (null !== $record && $record->getRowVersion() === $version + 1) {
+                $response['version'] = $record->getRowVersion();
+            }
+        }
+        $this->success($response);
     }
 
     public function retryShipment(): void
@@ -927,6 +967,7 @@ final class MerchantRegistrar
             'rest_nonce'     => $this->nonce('wp_rest'),
             'action_nonces'  => [
                 'create'    => $this->nonce('yandex_delivery_shipment_create'),
+                'continue'  => $this->nonce('yandex_delivery_shipment_continue'),
                 'retry'     => $this->nonce('yandex_delivery_shipment_retry'),
                 'cancel'    => $this->nonce('yandex_delivery_shipment_cancel'),
                 'refresh'   => $this->nonce('yandex_delivery_shipment_refresh'),

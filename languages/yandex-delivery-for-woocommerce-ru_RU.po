@@ -50,7 +50,7 @@ msgstr "Подробности заказа:"
 msgid "Tracking number:"
 msgstr "Номер для отслеживания:"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:982
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:1075
 msgid "Copy tracking number"
 msgstr "Скопировать трек-номер"
 
@@ -92,7 +92,7 @@ msgstr "Интеграция Яндекс Доставки с WooCommerce."
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:82
 #: src/Infrastructure/WordPress/Composition/Admin/AdminRegistrar.php:427
 #: src/Infrastructure/WordPress/Composition/Admin/AdminRegistrar.php:428
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:861
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:901
 #: src/Privacy/PrivacyRegistrar.php:137
 #: src/Privacy/PrivacyRegistrar.php:351
 msgid "Yandex Delivery"
@@ -109,7 +109,7 @@ msgstr "Данные Яндекс Доставки, необходимые дл�
 msgid "Order"
 msgstr "Заказ"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:245
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:253
 #: src/Privacy/PrivacyRegistrar.php:322
 #: assets/src/point-picker/projection/customer-point.js:164
 #: assets/src/point-picker/render/index.js:171
@@ -197,7 +197,7 @@ msgstr "Название этого способа доставки, котор�
 #: src/Customer/Delivery/CustomerDeliveryViewReader.php:68
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:688
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:815
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:246
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:254
 msgid "Courier delivery"
 msgstr "Курьерская доставка"
 
@@ -479,15 +479,15 @@ msgid "Shipment state"
 msgstr "Состояние отправления"
 
 #: src/Admin/Shipment/Panel/ShipmentPanel.php:40
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:259
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:267
 msgid "Delivery status"
 msgstr "Статус доставки"
 
 #: src/Admin/Shipment/Panel/ShipmentPanel.php:46
 #: src/Infrastructure/WooCommerce/Email/templates/emails/plain/yandex-delivery-tracking.php:21
 #: src/Infrastructure/WooCommerce/Email/templates/emails/yandex-delivery-tracking.php:24
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:356
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:632
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:366
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:725
 msgid "Track shipment"
 msgstr "Отследить отправление"
 
@@ -545,7 +545,7 @@ msgstr "%s — укажите адрес, чтобы рассчитать сто
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:593
 #: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:787
 #: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:821
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:444
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:454
 #, php-format
 msgid "%d day"
 msgid_plural "%d days"
@@ -557,7 +557,7 @@ msgstr[3] "%d дня"
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:510
 #: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:790
 #: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:824
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:439
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:449
 msgid "Delivery time to be confirmed"
 msgstr "Срок уточняется"
 
@@ -589,145 +589,141 @@ msgstr "Токен доставки"
 msgid "Refresh Yandex Delivery and confirm your delivery option before placing the order."
 msgstr "Обновите Яндекс Доставку и подтвердите вариант доставки перед оформлением заказа."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:392
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:432
 msgid "Warehouses synchronized."
 msgstr "Адреса забора синхронизированы."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:405
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:445
 msgid "Default warehouse updated."
 msgstr "Основной адрес забора обновлён."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:413
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:453
 msgid "Local warehouse deleted."
 msgstr "Адрес удалён из магазина."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:441
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:481
 msgid "Warehouse settings saved."
 msgstr "Настройки адреса забора сохранены."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:451
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:491
 msgid "Warehouse status loaded."
 msgstr "Состояние адреса забора загружено."
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:194
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1192
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1233
 msgid "Shipment updated."
 msgstr "Отправление обновлено."
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:195
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1193
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1234
 msgid "Shipment was not changed."
 msgstr "Отправление не изменилось."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1214
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1255
 msgid "Document queued."
 msgstr "Документ поставлен в очередь."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1215
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1256
 msgid "Document status updated."
 msgstr "Статус документа обновлён."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1243
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1284
 msgid "No custom shipment places are saved."
 msgstr "Дополнительные грузовые места не сохранены."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1244
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1285
 msgid "Shipment places saved."
 msgstr "Грузовые места сохранены."
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:197
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1293
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1334
 msgid "You do not have permission to manage this delivery."
 msgstr "У вас нет прав на управление этой доставкой."
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:196
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1296
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1337
 msgid "This action is not available for the current shipment state."
 msgstr "Это действие недоступно в текущем состоянии отправления."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1299
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1340
 msgid "The shipment could not be created from the current order data."
 msgstr "Не удалось создать отправление из текущих данных заказа."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1302
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1343
 msgid "Another shipment operation is already in progress. Refresh the order and try again."
 msgstr "Другая операция с отправлением уже выполняется. Обновите заказ и повторите попытку."
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:204
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1304
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1345
 msgid "Yandex Delivery did not accept the cancellation."
 msgstr "Яндекс Доставка не приняла отмену."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1307
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1348
 msgid "The delivery result is uncertain and must be reviewed manually."
 msgstr "Результат операции с доставкой неясен и требует ручной проверки."
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:200
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1310
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1351
 msgid "Yandex Delivery could not complete the shipment action. Try again later."
 msgstr "Яндекс Доставке не удалось выполнить действие с отправлением. Повторите попытку позже."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1316
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1357
 msgid "Choose another default warehouse before deleting this one."
 msgstr "Перед удалением выберите другой основной адрес."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1331
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1372
 msgid "The document could not be opened. Prepare it again and retry."
 msgstr "Не удалось открыть документ. Подготовьте его заново и повторите попытку."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1334
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1375
 msgid "Shipment places could not be saved. Check the data and try again."
 msgstr "Не удалось сохранить грузовые места. Проверьте данные и повторите попытку."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1337
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1378
 msgid "The warehouse request could not be completed. Check the data and try again."
 msgstr "Не удалось выполнить запрос для адреса забора. Проверьте данные и повторите попытку."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1339
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1380
 msgid "Drop-off points could not be loaded. Try again later."
 msgstr "Не удалось загрузить пункты приёма. Повторите попытку позже."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1346
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1387
 msgid "The request is invalid. Refresh the order and try again."
 msgstr "Некорректный запрос. Обновите заказ и повторите попытку."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1351
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1392
 msgid "The delivery request could not be completed. Try again."
 msgstr "Не удалось выполнить запрос к доставке. Повторите попытку."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:115
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:122
 msgid "This order does not use Yandex Delivery."
 msgstr "Для этого заказа не используется Яндекс Доставка."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:128
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:135
 msgid "Yandex Delivery shipment"
 msgstr "Отправление Яндекс Доставки"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:511
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:537
 msgid "The delivery result is uncertain. Do not repeat the action; review the shipment manually."
 msgstr "Результат операции с доставкой неясен. Не повторяйте действие; проверьте отправление вручную."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:518
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:544
 msgid "Yandex Delivery did not accept the cancellation. Review the status before another action."
 msgstr "Яндекс Доставка не приняла отмену. Перед следующим действием проверьте статус."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:529
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:555
 msgid "Create shipment"
 msgstr "Создать отправление"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:535
-msgid "Refresh status again"
-msgstr "Обновить статус ещё раз"
-
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:557
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:581
 msgid "Cancel shipment"
 msgstr "Отменить отправление"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:637
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:730
 msgid "Final delivery status:"
 msgstr "Итоговый статус доставки:"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:655
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:748
 msgid "Delivery status history"
 msgstr "История статусов доставки"
 
@@ -735,21 +731,21 @@ msgstr "История статусов доставки"
 msgid "Active"
 msgstr "Активен"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:748
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:841
 msgid "Documents"
 msgstr "Документы"
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:272
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:761
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:854
 msgid "Prepare labels"
 msgstr "Подготовить этикетки"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:340
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:350
 msgid "Review the latest delivery status."
 msgstr "Проверьте последний статус доставки."
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:543
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:344
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:354
 msgid "No action is required."
 msgstr "Действий не требуется."
 
@@ -984,7 +980,7 @@ msgstr "Не удалось обновить выбранный пункт вы�
 msgid "Pickup point selected."
 msgstr "Пункт выдачи выбран."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1160
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1201
 msgid "Courier pickup updated."
 msgstr "Параметры забора курьером обновлены."
 
@@ -992,43 +988,43 @@ msgstr "Параметры забора курьером обновлены."
 msgid "Request in progress…"
 msgstr "Выполняется запрос…"
 
-#: assets/src/merchant/runtime/messages.js:59
+#: assets/src/merchant/runtime/messages.js:74
 msgid "The requested action is unavailable or invalid. Refresh the order state."
 msgstr "Запрошенное действие недоступно или некорректно. Обновите состояние заказа."
 
-#: assets/src/merchant/runtime/messages.js:64
+#: assets/src/merchant/runtime/messages.js:79
 msgid "Document generation is in progress."
 msgstr "Документ создаётся."
 
-#: assets/src/merchant/runtime/messages.js:65
+#: assets/src/merchant/runtime/messages.js:80
 msgid "Document is ready."
 msgstr "Документ готов."
 
-#: assets/src/merchant/runtime/messages.js:66
+#: assets/src/merchant/runtime/messages.js:81
 #: src/Infrastructure/WordPress/Composition/Admin/warehouse-setup-adapter.js:325
 #: src/Infrastructure/WordPress/Composition/Admin/warehouse-setup-adapter.js:407
 #: src/Infrastructure/WordPress/Composition/Admin/warehouse-setup-adapter.js:465
 msgid "Request could not be completed."
 msgstr "Не удалось выполнить запрос."
 
-#: assets/src/merchant/runtime/messages.js:78
+#: assets/src/merchant/runtime/messages.js:93
 #: src/Infrastructure/WordPress/Composition/Admin/warehouse-setup-adapter.js:324
 msgid "Saved."
 msgstr "Сохранено."
 
-#: assets/src/merchant/runtime/messages.js:87
+#: assets/src/merchant/runtime/messages.js:102
 msgid "Download PDF"
 msgstr "Скачать PDF"
 
-#: assets/src/merchant/runtime/messages.js:89
+#: assets/src/merchant/runtime/messages.js:104
 msgid "Open print view"
 msgstr "Открыть версию для печати"
 
-#: assets/src/merchant/runtime/messages.js:92
+#: assets/src/merchant/runtime/messages.js:107
 msgid "Choose drop-off point"
 msgstr "Выбрать пункт приёма"
 
-#: assets/src/merchant/runtime/messages.js:97
+#: assets/src/merchant/runtime/messages.js:112
 msgid "Reset drop-off point"
 msgstr "Сбросить пункт приёма"
 
@@ -1205,112 +1201,112 @@ msgid "Leave the token empty to keep the saved credential."
 msgstr "Оставьте поле токена пустым, чтобы сохранить текущие данные подключения."
 
 #. translators: 1: shipment position in this order, 2: total Yandex Delivery shipments.
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:131
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:138
 #, php-format
 msgid "Yandex Delivery shipment %1$d of %2$d"
 msgstr "Отправление Яндекс Доставки %1$d из %2$d"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:306
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:475
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:319
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:486
 msgid "Not created"
 msgstr "Не создано"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:524
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:550
 msgid "Shipment actions"
 msgstr "Действия с отправлением"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:553
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:577
 msgid "Cancel this shipment? This action cannot be undone."
 msgstr "Отменить это отправление? Это действие нельзя отменить."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:626
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:719
 msgid "Current delivery status:"
 msgstr "Текущий статус доставки:"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:676
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:769
 msgid "Package details are unavailable. Refresh the order before editing shipment packages."
 msgstr "Сведения о местах недоступны. Обновите заказ перед редактированием мест отправления."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:692
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:785
 msgid "No shippable order items are available for package editing."
 msgstr "В заказе нет товаров, доступных для распределения по местам."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:707
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:800
 msgid "Saved package details could not be loaded. Refresh the order before editing shipment packages."
 msgstr "Не удалось загрузить сохранённые сведения о местах. Обновите заказ перед редактированием мест отправления."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:714
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:807
 msgid "Check each parcel and assign every shippable order item before creating the shipment."
 msgstr "Проверьте каждое место и распределите все доставляемые товары перед созданием отправления."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:719
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:812
 msgid "Package"
 msgstr "Место"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:720
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:813
 msgid "Shipment package editor"
 msgstr "Редактор мест отправления"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:732
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:825
 msgid "Add another package"
 msgstr "Добавить место"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:734
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:827
 msgid "Save shipment packages"
 msgstr "Сохранить места отправления"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:753
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:846
 msgid "Shipment documents"
 msgstr "Документы отправления"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:799
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:892
 msgid "New package"
 msgstr "Новое место"
 
 #. translators: %d: package position in the shipment.
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:802
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:895
 #, php-format
 msgid "Package %d"
 msgstr "Место %d"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:808
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:901
 msgid "Package barcode"
 msgstr "Штрихкод места"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:814
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:907
 msgid "Length (mm)"
 msgstr "Длина (мм)"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:820
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:913
 msgid "Width (mm)"
 msgstr "Ширина (мм)"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:826
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:919
 msgid "Height (mm)"
 msgstr "Высота (мм)"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:832
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:925
 msgid "Weight (g)"
 msgstr "Вес (г)"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:838
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:931
 msgid "Order items in this package"
 msgstr "Товары заказа в этом месте"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:846
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:939
 msgid "Add order item"
 msgstr "Добавить товар заказа"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:849
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:942
 msgid "Remove package"
 msgstr "Удалить место"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:873
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:966
 msgid "Order item"
 msgstr "Товар заказа"
 
 #. translators: 1: order item name, 2: item quantity in the order.
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:878
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:971
 #, php-format
 msgid "%1$s — %2$d unit"
 msgid_plural "%1$s — %2$d units"
@@ -1319,11 +1315,11 @@ msgstr[1] "%1$s — %2$d единицы"
 msgstr[2] "%1$s — %2$d единиц"
 msgstr[3] "%1$s — %2$d единицы"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:885
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:978
 msgid "Quantity in package"
 msgstr "Количество в месте"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:892
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:985
 msgid "Remove order item"
 msgstr "Удалить товар заказа"
 
@@ -1331,23 +1327,23 @@ msgstr "Удалить товар заказа"
 msgid "Shipment packages saved."
 msgstr "Места отправления сохранены."
 
-#: assets/src/merchant/runtime/messages.js:51
+#: assets/src/merchant/runtime/messages.js:66
 msgid "Shipment action accepted. Refresh the order to see the latest state."
 msgstr "Действие с отправлением принято. Обновите заказ, чтобы увидеть актуальное состояние."
 
-#: assets/src/merchant/runtime/messages.js:53
+#: assets/src/merchant/runtime/messages.js:68
 msgid "Update submitted"
 msgstr "Обновление отправлено"
 
-#: assets/src/merchant/runtime/messages.js:55
+#: assets/src/merchant/runtime/messages.js:70
 msgid "Refresh the order before taking another shipment action."
 msgstr "Обновите заказ перед следующим действием с отправлением."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1328
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1369
 msgid "The document could not be prepared. Try again later."
 msgstr "Не удалось подготовить документ. Повторите попытку позже."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1341
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1382
 msgid "Courier pickup could not be updated. Refresh the order and try again."
 msgstr "Не удалось обновить вызов курьера. Обновите заказ и повторите попытку."
 
@@ -1377,16 +1373,16 @@ msgstr "Отменён"
 #: src/Admin/Warehouse/CourierPickup/CourierPickupPageRenderer.php:659
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1116
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1129
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:314
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:327
 msgid "Completed"
 msgstr "Завершён"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:755
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:848
 msgid "Prepare shipping labels or the handover act for this confirmed shipment."
 msgstr "Подготовьте этикетки или акт приёма-передачи для подтверждённого отправления."
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:274
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:764
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:857
 msgid "Prepare handover act"
 msgstr "Подготовить акт приёма-передачи"
 
@@ -1394,7 +1390,7 @@ msgstr "Подготовить акт приёма-передачи"
 msgid "Courier pickup could not be updated. Refresh the order before trying again."
 msgstr "Не удалось обновить вызов курьера. Обновите заказ перед повторной попыткой."
 
-#: assets/src/merchant/runtime/messages.js:75
+#: assets/src/merchant/runtime/messages.js:90
 msgid "Pickup slots loaded. Confirm the totals and choose a slot before calling the courier."
 msgstr "Интервалы загружены. Проверьте итоговые значения и выберите интервал перед вызовом курьера."
 
@@ -1979,7 +1975,7 @@ msgid "Retry"
 msgstr "Повторить"
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:370
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:547
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:571
 msgid "Refresh"
 msgstr "Обновить"
 
@@ -2067,7 +2063,7 @@ msgstr "Результат отмены неизвестен"
 msgid "Error details unavailable"
 msgstr "Сведения об ошибке недоступны"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1322
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1363
 msgid "Choose an active replacement before changing the default warehouse."
 msgstr "Выберите активный адрес на замену основному."
 
@@ -2628,7 +2624,7 @@ msgid "The shipment selection belongs to another session. Reload the pickup page
 msgstr "Выбор отправлений относится к другой сессии. Обновите страницу заборок."
 
 #. translators: 1: number of shipments, 2: total weight in grams, 3: total volume in cubic metres.
-#: assets/src/merchant/runtime/messages.js:120
+#: assets/src/merchant/runtime/messages.js:135
 #, js-format
 msgid "%1$d shipment; %2$d g; %3$s m³"
 msgid_plural "%1$d shipments; %2$d g; %3$s m³"
@@ -2637,115 +2633,111 @@ msgstr[1] "%1$d отправления; %2$d г; %3$s м³"
 msgstr[2] "%1$d отправлений; %2$d г; %3$s м³"
 msgstr[3] "%1$d отправления; %2$d г; %3$s м³"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:155
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:163
 msgid "Shipments"
 msgstr "Отправления"
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:284
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:238
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:246
 msgid "Delivery"
 msgstr "Доставка"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:247
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:255
 msgid "Method"
 msgstr "Способ"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:250
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:258
 msgid "Destination"
 msgstr "Место доставки"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:254
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:262
 msgid "Price and delivery time"
 msgstr "Стоимость и срок доставки"
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:287
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:263
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:272
 msgid "Next step"
 msgstr "Следующий шаг"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:275
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:285
 msgid "Open manual review"
 msgstr "Открыть ручную проверку"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:289
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:302
 msgid "Needs manual review"
 msgstr "Требуется ручная проверка"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:317
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:330
 msgid "In progress"
 msgstr "Выполняется"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:327
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:340
 msgid "Review the saved shipment state; do not create it again."
 msgstr "Проверьте сохранённое состояние отправления; не создавайте его повторно."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:330
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:343
 msgid "Fix the readiness items below before creating the shipment."
 msgstr "Перед созданием отправления исправьте указанные ниже проблемы."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:333
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:346
 msgid "Create the next shipment."
 msgstr "Создайте следующее отправление."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:336
-msgid "Update the delivery status."
-msgstr "Обновите статус доставки."
-
 #. translators: %d: shipment position.
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:359
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:369
 #, php-format
 msgid "Track shipment %d"
 msgstr "Отследить отправление %d"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:371
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:381
 msgid "Tracking:"
 msgstr "Отслеживание:"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:379
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:389
 msgid "Package data is incomplete."
 msgstr "Данные об упаковке заполнены не полностью."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:383
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:393
 msgid "The courier address or pickup point evidence is incomplete."
 msgstr "Не хватает сохранённых данных курьерского адреса или пункта выдачи."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:387
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:397
 msgid "The frozen source warehouse is unavailable."
 msgstr "Сохранённый адрес забора недоступен."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:391
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:401
 msgid "The order payment method is not ready for handoff."
 msgstr "Способ оплаты заказа не готов к передаче отправления."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:395
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:405
 msgid "Frozen delivery evidence is missing or invalid."
 msgstr "Сохранённые данные доставки отсутствуют или недействительны."
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:400
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:410
 msgid "Before creating the shipment"
 msgstr "Перед созданием отправления"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:407
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:417
 msgid "Fix this"
 msgstr "Исправить"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:498
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:518
 msgid "Frozen price and delivery time"
 msgstr "Сохранённые стоимость и срок доставки"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:505
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:525
 msgid "Delivery status:"
 msgstr "Статус доставки:"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:562
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:586
 msgid "Status history"
 msgstr "История статусов"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:577
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:601
 msgid "Technical details"
 msgstr "Технические сведения"
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:673
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:766
 msgid "Packaging"
 msgstr "Упаковка"
 
@@ -3052,11 +3044,11 @@ msgstr "Сведения о заборке недоступны"
 msgid "Open courier pickups"
 msgstr "Открыть заборы курьером"
 
-#: assets/src/merchant/runtime/messages.js:95
+#: assets/src/merchant/runtime/messages.js:110
 msgid "Self drop-off assigned; validate before using this route."
 msgstr "Пункт самостоятельной сдачи назначен; проверьте его перед использованием."
 
-#: assets/src/merchant/runtime/messages.js:96
+#: assets/src/merchant/runtime/messages.js:111
 msgid "Drop-off point not selected."
 msgstr "Пункт сдачи не выбран."
 
@@ -3215,63 +3207,63 @@ msgstr "Сбросить поиск и фильтры пунктов выдач�
 msgid "Opening hours: %s"
 msgstr "Часы работы: %s"
 
-#: assets/src/merchant/runtime/messages.js:93
+#: assets/src/merchant/runtime/messages.js:108
 msgid "Change drop-off point"
 msgstr "Изменить пункт приёма"
 
-#: assets/src/merchant/runtime/messages.js:94
+#: assets/src/merchant/runtime/messages.js:109
 msgid "Selected drop-off point"
 msgstr "Выбранный пункт приёма"
 
-#: assets/src/merchant/runtime/messages.js:98
+#: assets/src/merchant/runtime/messages.js:113
 msgid "Loading drop-off points…"
 msgstr "Загрузка пунктов приёма…"
 
-#: assets/src/merchant/runtime/messages.js:99
+#: assets/src/merchant/runtime/messages.js:114
 msgid "No drop-off points found."
 msgstr "Пункты приёма не найдены."
 
-#: assets/src/merchant/runtime/messages.js:100
+#: assets/src/merchant/runtime/messages.js:115
 msgid "No drop-off points match the current search or filters."
 msgstr "Нет пунктов приёма, соответствующих поиску или фильтрам."
 
-#: assets/src/merchant/runtime/messages.js:101
+#: assets/src/merchant/runtime/messages.js:116
 msgid "Saving drop-off point…"
 msgstr "Сохранение пункта приёма…"
 
-#: assets/src/merchant/runtime/messages.js:102
+#: assets/src/merchant/runtime/messages.js:117
 msgid "Resetting drop-off point…"
 msgstr "Сброс пункта приёма…"
 
-#: assets/src/merchant/runtime/messages.js:103
+#: assets/src/merchant/runtime/messages.js:118
 msgid "Drop-off points could not be loaded."
 msgstr "Не удалось загрузить пункты приёма."
 
-#: assets/src/merchant/runtime/messages.js:104
+#: assets/src/merchant/runtime/messages.js:119
 msgid "Drop-off point action failed. Please try again."
 msgstr "Не удалось выполнить действие с пунктом приёма. Повторите попытку."
 
-#: assets/src/merchant/runtime/messages.js:105
+#: assets/src/merchant/runtime/messages.js:120
 msgid "Drop-off point could not be reset."
 msgstr "Не удалось сбросить пункт приёма."
 
-#: assets/src/merchant/runtime/messages.js:106
+#: assets/src/merchant/runtime/messages.js:121
 msgid "Choose a drop-off point"
 msgstr "Выберите пункт приёма"
 
-#: assets/src/merchant/runtime/messages.js:107
+#: assets/src/merchant/runtime/messages.js:122
 msgid "Search and filter drop-off points"
 msgstr "Поиск и фильтры пунктов приёма"
 
-#: assets/src/merchant/runtime/messages.js:109
+#: assets/src/merchant/runtime/messages.js:124
 msgid "Drop-off point filters"
 msgstr "Фильтры пунктов приёма"
 
-#: assets/src/merchant/runtime/messages.js:112
+#: assets/src/merchant/runtime/messages.js:127
 msgid "Close drop-off point picker"
 msgstr "Закрыть окно выбора пункта приёма"
 
-#: assets/src/merchant/runtime/messages.js:113
+#: assets/src/merchant/runtime/messages.js:128
 msgid "Drop-off points"
 msgstr "Пункты приёма"
 
@@ -3471,15 +3463,15 @@ msgstr "Города не найдены. Уточните название."
 msgid "Cities could not be loaded. Try again."
 msgstr "Не удалось загрузить города. Повторите поиск."
 
-#: assets/src/merchant/runtime/messages.js:108
+#: assets/src/merchant/runtime/messages.js:123
 msgid "Street or house number"
 msgstr "Улица или номер дома"
 
-#: assets/src/merchant/runtime/messages.js:110
+#: assets/src/merchant/runtime/messages.js:125
 msgid "Clear search"
 msgstr "Сбросить поиск"
 
-#: assets/src/merchant/runtime/messages.js:111
+#: assets/src/merchant/runtime/messages.js:126
 msgid "Clear drop-off point search"
 msgstr "Сбросить поиск пунктов приёма"
 
@@ -3571,23 +3563,23 @@ msgstr "Заявки на забор курьером"
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:195
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:225
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:653
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:493
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:513
 #: assets/src/admin/onboarding/warehouse/index.js:240
 msgid "Pickup location"
 msgstr "Адрес забора"
 
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:90
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1312
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1353
 msgid "The pickup location could not be found."
 msgstr "Не удалось найти адрес."
 
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:91
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1314
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1355
 msgid "The pickup location identifier cannot be changed."
 msgstr "Идентификатор адреса нельзя изменить."
 
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:94
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1325
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1366
 msgid "This pickup location is used by an order or shipment and cannot be deleted."
 msgstr "Этот адрес используется в заказе или отправлении, поэтому удалить его нельзя."
 
@@ -3680,7 +3672,7 @@ msgstr "Основной адрес изменён. Обновите заказ,
 msgid "Pickup location deleted. Refresh the order to confirm the latest list."
 msgstr "Адрес удалён. Обновите заказ, чтобы проверить актуальный список."
 
-#: assets/src/merchant/runtime/messages.js:71
+#: assets/src/merchant/runtime/messages.js:86
 msgid "Pickup location updated. Refresh the order to confirm the latest details."
 msgstr "Адрес обновлён. Обновите заказ, чтобы проверить актуальные сведения."
 
@@ -3939,3 +3931,77 @@ msgstr "Яндекс Маркет"
 msgctxt "pickup point operators"
 msgid "Others"
 msgstr "Другие"
+
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:674
+msgid "Continue shipment"
+msgstr "Продолжить отправку"
+
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:299
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:497
+msgid "Shipment paused"
+msgstr "Отправка приостановлена"
+
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:503
+msgid "Waiting for the first status"
+msgstr "Ожидаем первый статус"
+
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:529
+msgid "The shipment was created. Its status will update automatically."
+msgstr "Отправление создано. Статус обновится автоматически."
+
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:618
+msgid "Review the new terms below. Continuing confirms this offer."
+msgstr "Проверьте новые условия. Нажмите «Продолжить отправку», чтобы подтвердить предложение."
+
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:623
+msgid "Insufficient funds. Top up your Yandex Delivery account. Continuing requests a new offer."
+msgstr "Недостаточно средств. Пополните счёт в Яндекс Доставке. При продолжении модуль запросит новое предложение."
+
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:627
+msgid "Insufficient funds. Top up your Yandex Delivery account. Continuing retries confirmation."
+msgstr "Недостаточно средств. Пополните счёт в Яндекс Доставке. При продолжении модуль повторит подтверждение."
+
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:632
+msgid "Yandex Delivery rejected the payment method. Check payment in your account before continuing."
+msgstr "Яндекс Доставка отклонила способ оплаты. Проверьте оплату в личном кабинете перед продолжением."
+
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:614
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:637
+msgid "The offer expired. Continuing requests a new offer using the saved shipment."
+msgstr "Срок предложения истёк. При продолжении модуль запросит новое предложение по сохранённым данным."
+
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:642
+msgid "Continuing checks whether Yandex Delivery already created the shipment."
+msgstr "При продолжении модуль проверит, создалось ли отправление в Яндекс Доставке."
+
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:658
+msgid "New delivery cost"
+msgstr "Новая стоимость доставки"
+
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:665
+msgid "New pickup window (UTC)"
+msgstr "Новый интервал забора (UTC)"
+
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:666
+msgid "New delivery window (UTC)"
+msgstr "Новый интервал доставки (UTC)"
+
+#: assets/src/merchant/runtime/messages.js:54
+msgid "Yandex Delivery has not confirmed the shipment yet. You can check again later."
+msgstr "Подтверждение отправления в Яндекс Доставке пока не найдено. Повторите проверку позже."
+
+#: assets/src/merchant/runtime/messages.js:56
+msgid "Reconnect the Yandex Delivery account originally used for this shipment."
+msgstr "Подключите аккаунт Яндекс Доставки, который использовался для этого отправления."
+
+#: assets/src/merchant/runtime/messages.js:58
+msgid "Yandex Delivery did not return the full price and delivery window. Try again later."
+msgstr "Яндекс Доставка не вернула полную стоимость и интервал доставки. Попробуйте позже."
+
+#: assets/src/merchant/runtime/messages.js:60
+msgid "The saved shipment no longer matches the order. Check the order details before continuing."
+msgstr "Сохранённые данные отправления отличаются от заказа. Проверьте заказ перед продолжением."
+
+#: assets/src/merchant/runtime/messages.js:62
+msgid "Could not continue the shipment. Refresh the order and try again."
+msgstr "Не удалось продолжить отправку. Обновите карточку заказа и попробуйте снова."

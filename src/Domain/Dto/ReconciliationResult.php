@@ -23,14 +23,18 @@ final class ReconciliationResult
     /** @var ConfirmedShipment|null */
     private $confirmedShipment;
 
+    private ?string $sourceStationId;
+
     private function __construct(
         string $outcome,
         ?Offer $offer,
-        ?ConfirmedShipment $confirmedShipment
+        ?ConfirmedShipment $confirmedShipment,
+        ?string $sourceStationId = null
     ) {
         $this->outcome           = $outcome;
         $this->offer             = $offer;
         $this->confirmedShipment = $confirmedShipment;
+        $this->sourceStationId = $sourceStationId;
     }
 
     public static function notFound(): self
@@ -43,9 +47,14 @@ final class ReconciliationResult
         return new self(self::OFFER_RECOVERED, $offer, null);
     }
 
-    public static function confirmed(ConfirmedShipment $shipment): self
+    public static function confirmed(ConfirmedShipment $shipment, ?string $sourceStationId = null): self
     {
-        return new self(self::CONFIRMED, null, $shipment);
+        return new self(self::CONFIRMED, null, $shipment, $sourceStationId);
+    }
+
+    public function getSourceStationId(): ?string
+    {
+        return $this->sourceStationId;
     }
 
     public static function manualActionRequired(): self

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http;
 
 use JsonException;
+use Yandex\Delivery\WooCommerce\Application\Shipment\Confirm\ConfirmationRejected;
 use Yandex\Delivery\WooCommerce\Domain\Dto\CancellationAccepted;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ConfirmedShipment;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ConfirmShipmentRequest;
@@ -160,18 +161,23 @@ final class WpHttpYandexClient implements DeliveryApi
         );
     }
 
-    /**
-     * Recovery is intentionally evidence-gated. The adapter never guesses an
-     * endpoint for an ambiguous create/confirm operation.
-     */
     public function reconcileByOperatorRequestId(string $operatorRequestId): ReconciliationResult
     {
-        if ('' === trim($operatorRequestId)) {
-            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The mapper returns a typed API exception, not an HTML response.
-            throw DeliveryApiErrorMapper::api(self::ENDPOINT_CREATE, 'missing_operator_request_id');
-        }
+        $wireEndpoint = self::queryEndpoint(
+            self::ENDPOINT_INFO,
+            'request_code',
+            self::requiredId($operatorRequestId, self::ENDPOINT_INFO, 'reconciliation'),
+        );
 
-        return ReconciliationResult::manualActionRequired();
+        try {
+            $payload = $this->send('GET', $wireEndpoint, [], self::ENDPOINT_INFO);
+        } catch (DeliveryApiHttpException $exception) {
+            if (404 === $exception->getStatusCode()) {
+                return ReconciliationResult::notFound();
+            }
+            throw $exception;
+        }
+        return $this->mapper->reconciliation($payload, $operatorRequestId);
     }
 
     /** @param array<string, mixed> $payload
@@ -214,6 +220,13 @@ final class WpHttpYandexClient implements DeliveryApi
         $body         = '';
         $response     = $this->transport->request($request);
         if (200 > $response->getStatusCode() || 299 < $response->getStatusCode()) {
+            if (self::ENDPOINT_CONFIRM === $endpoint) {
+                $reason = $this->mapper->confirmationRejection($response->getBody(), $response->getStatusCode());
+                if (null !== $reason) {
+                    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Reason is a fixed internal code.
+                    throw new ConfirmationRejected($reason);
+                }
+            }
             // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The mapper returns a typed API exception, not an HTML response.
             throw DeliveryApiErrorMapper::http($endpoint, $response->getStatusCode());
         }

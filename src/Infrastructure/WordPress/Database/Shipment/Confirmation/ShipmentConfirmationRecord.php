@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\Shipment\Confirmation;
 
 use InvalidArgumentException;
+use Yandex\Delivery\WooCommerce\Domain\Dto\Offer;
 
 /** Immutable snapshot of the confirmation CAS row. */
 final class ShipmentConfirmationRecord
@@ -13,6 +14,11 @@ final class ShipmentConfirmationRecord
     public const REQUEST_SENT = 'request_sent';
     public const CONFIRMED = 'confirmed';
     public const MANUAL_ACTION_REQUIRED = 'manual_action_required';
+    public const REJECTED = 'rejected';
+    public const REVIEW = 'review';
+
+    private ?string $accountFingerprint;
+    private ?Offer $offer;
 
     /** @var string */
     private $shipmentKey;
@@ -36,13 +42,22 @@ final class ShipmentConfirmationRecord
         string $state,
         ?string $requestId,
         ?string $evidenceCode,
-        int $rowVersion
+        int $rowVersion,
+        ?string $accountFingerprint = null,
+        ?Offer $offer = null
     ) {
         if ('' === trim($shipmentKey) || '' === trim($operatorRequestId) || '' === trim($offerId)) {
             throw new InvalidArgumentException('Confirmation identity and persisted offer are required.');
         }
         if (
-            ! in_array($state, [ self::READY, self::REQUEST_SENT, self::CONFIRMED, self::MANUAL_ACTION_REQUIRED ], true)
+            ! in_array($state, [
+                self::READY,
+                self::REQUEST_SENT,
+                self::CONFIRMED,
+                self::MANUAL_ACTION_REQUIRED,
+                self::REJECTED,
+                self::REVIEW,
+            ], true)
             || $rowVersion < 1
         ) {
             throw new InvalidArgumentException('Confirmation persistence state is invalid.');
@@ -57,6 +72,8 @@ final class ShipmentConfirmationRecord
         $this->requestId = $requestId;
         $this->evidenceCode = $evidenceCode;
         $this->rowVersion = $rowVersion;
+        $this->accountFingerprint = $accountFingerprint;
+        $this->offer = $offer;
     }
 
     public function getShipmentKey(): string
@@ -83,6 +100,16 @@ final class ShipmentConfirmationRecord
     {
         return $this->evidenceCode;
     }
+    public function getAccountFingerprint(): ?string
+    {
+        return $this->accountFingerprint;
+    }
+
+    public function getOffer(): ?Offer
+    {
+        return $this->offer;
+    }
+
     public function getRowVersion(): int
     {
         return $this->rowVersion;

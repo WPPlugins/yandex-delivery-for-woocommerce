@@ -47,8 +47,8 @@ final class InitialSchemaInstaller
         if (SchemaVersion::CURRENT === $version) {
             return;
         }
-        if (1 === $version) {
-            // dbDelta adds the tracking URL column without rebuilding or clearing existing rows.
+        if (in_array($version, [1, 2], true)) {
+            // dbDelta adds columns in place and preserves existing shipment evidence.
             $this->initialSchema->install();
             $this->storeVersion(SchemaVersion::CURRENT);
             return;

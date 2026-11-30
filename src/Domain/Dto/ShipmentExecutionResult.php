@@ -33,6 +33,8 @@ final class ShipmentExecutionResult
     /** @var string|null */
     private $logisticsStatus;
 
+    private ?Offer $offer;
+
     public function __construct(
         string $eventType,
         string $outcome,
@@ -40,7 +42,8 @@ final class ShipmentExecutionResult
         ?string $offerId = null,
         ?string $requestId = null,
         ?string $trackingUrl = null,
-        ?string $logisticsStatus = null
+        ?string $logisticsStatus = null,
+        ?Offer $offer = null
     ) {
         if ('' === trim($eventType)) {
             throw new InvalidArgumentException('Shipment execution event type is required.');
@@ -52,6 +55,7 @@ final class ShipmentExecutionResult
             throw new InvalidArgumentException('Shipment execution evidence is required.');
         }
 
+        $this->offer = $offer;
         $this->eventType       = $eventType;
         $this->outcome         = $outcome;
         $this->evidence        = $evidence;
@@ -67,7 +71,8 @@ final class ShipmentExecutionResult
         ?string $offerId = null,
         ?string $requestId = null,
         ?string $trackingUrl = null,
-        ?string $logisticsStatus = null
+        ?string $logisticsStatus = null,
+        ?Offer $offer = null
     ): self {
         return new self(
             $eventType,
@@ -77,6 +82,7 @@ final class ShipmentExecutionResult
             $requestId,
             $trackingUrl,
             $logisticsStatus,
+            $offer,
         );
     }
 
@@ -103,6 +109,11 @@ final class ShipmentExecutionResult
     public function isUnknownOutcome(): bool
     {
         return self::OUTCOME_UNKNOWN === $this->outcome;
+    }
+
+    public function getOffer(): ?Offer
+    {
+        return $this->offer;
     }
 
     public function getOfferId(): ?string

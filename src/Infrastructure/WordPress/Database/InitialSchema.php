@@ -161,6 +161,8 @@ final class InitialSchema
 				state varchar(32) NOT NULL,
 				request_id varchar(128) NULL,
 				evidence_code varchar(64) NULL,
+				account_fingerprint char(64) NULL,
+				offer_terms_json text NULL,
 				row_version bigint(20) unsigned NOT NULL DEFAULT 1,
 				created_at_utc datetime NOT NULL,
 				updated_at_utc datetime NOT NULL,

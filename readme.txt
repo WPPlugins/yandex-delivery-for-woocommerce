@@ -5,7 +5,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 7.3.0
 WC tested up to: 11.2.2
-Stable tag: 1.0.14
+Stable tag: 1.0.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,12 @@ This plugin is distributed under the GNU General Public License, version 2 or, a
 See LICENSE for the complete terms. Yandex Delivery and Yandex Maps services are subject to their separate terms.
 
 == Changelog ==
+
+= 1.0.15 =
+
+* Continue a paused shipment from the WooCommerce order screen after a payment refusal. Review any changed delivery price or time window before confirming a replacement offer.
+* Look up the existing shipment after an uncertain confirmation to avoid creating a duplicate.
+* Retry temporary shipment status errors in the background and show when the first status is pending.
 
 = 1.0.14 =
 

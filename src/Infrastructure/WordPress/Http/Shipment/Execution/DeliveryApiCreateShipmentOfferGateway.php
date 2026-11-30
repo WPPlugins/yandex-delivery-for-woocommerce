@@ -32,6 +32,10 @@ final class DeliveryApiCreateShipmentOfferGateway implements CreateShipmentOffer
             'CREATE_RESPONSE_OBSERVED',
             'CREATE_RESPONSE_OBSERVED',
             $offer->getOfferId(),
+            null,
+            null,
+            null,
+            $offer,
         );
     }
 }

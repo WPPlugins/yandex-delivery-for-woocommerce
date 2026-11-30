@@ -49,6 +49,13 @@ final class ShipmentExecutionRuntimeResult
                     'provider_failure_before_send',
                     'provider_outcome_unknown',
                     'persistence_failure',
+                    'account_changed',
+                    'offer_review',
+                    'offer_refresh_failed',
+                    'offer_terms_unavailable',
+                    'offer_was_not_found',
+                    'insufficient_balance',
+                    'invalid_payment_method',
                 ],
                 true,
             )

@@ -15,6 +15,7 @@ import {
   merchantOperationState,
   merchantPickupTotals,
   merchantPendingMessage,
+  merchantShipmentContinuationMessage,
   merchantShipmentPendingRefreshState,
   merchantShipmentPendingRefreshStep,
   merchantShipmentUpdatedMessage,
@@ -26,6 +27,7 @@ import './merchant.css';
 
 const ACTIONS = Object.freeze({
   create: 'yandex_delivery_shipment_create',
+  continue: 'yandex_delivery_shipment_continue',
   retry: 'yandex_delivery_shipment_retry',
   cancel: 'yandex_delivery_shipment_cancel',
   refresh: 'yandex_delivery_shipment_refresh',
@@ -57,7 +59,7 @@ const validateConfig = (value, locationRef = window.location) => {
     throw new TypeError('Merchant configuration is invalid.');
   }
   const actionNonces = Object.freeze({ ...value.action_nonces });
-  if (!nonBlank(value.rest_nonce) || Object.keys(ACTIONS).some((name) => !nonBlank(actionNonces[name]))) {
+  if (!nonBlank(value.rest_nonce) || Object.keys(ACTIONS).some((name) => name !== 'continue' && !nonBlank(actionNonces[name]))) {
     throw new TypeError('Merchant nonces are incomplete.');
   }
   const dropoffRoutes = value.dropoff_routes;
@@ -408,14 +410,28 @@ const bindShipmentActions = (root, config, fetchImpl, confirmImpl) => {
   root.querySelectorAll('[data-ydwc-shipment-action]').forEach((button) => {
     button.addEventListener('click', async () => {
       const operation = button.dataset.ydwcShipmentAction;
-      if (!['create', 'retry', 'cancel', 'refresh'].includes(operation)) return;
+      if (!['create', 'retry', 'cancel', 'refresh', 'continue'].includes(operation) || button.disabled) return;
       const confirmation = button.dataset.ydwcConfirm;
       if (nonBlank(confirmation) && !confirmImpl(confirmation)) return;
       setBusy(root, true);
       renderResult(root, 'pending', merchantPendingMessage());
       let accepted = false;
       try {
-        const response = await ajax(config, operation, { shipment_key: root.dataset.shipmentKey, order_id: root.dataset.orderId }, fetchImpl);
+        const response = await ajax(config, operation, {
+          shipment_key: root.dataset.shipmentKey,
+          order_id: root.dataset.orderId,
+          version: button.dataset.ydwcVersion,
+        }, fetchImpl);
+        if (operation === 'continue') {
+          if (response.reload === true) {
+            root.ownerDocument.defaultView.location.reload();
+            return;
+          }
+          if (Number.isSafeInteger(response.version)) button.dataset.ydwcVersion = String(response.version);
+          renderResult(root, 'recoverable', merchantShipmentContinuationMessage(response.error_code));
+          accepted = true;
+          return;
+        }
         applyAvailability(root, response.availability);
         markShipmentRefreshRequired(root);
         renderResult(root, 'complete', merchantShipmentUpdatedMessage());

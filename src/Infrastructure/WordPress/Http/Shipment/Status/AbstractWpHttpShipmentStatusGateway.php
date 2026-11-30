@@ -61,12 +61,16 @@ abstract class AbstractWpHttpShipmentStatusGateway
         try {
             $payload = $this->client->getRequestHistory($requestId);
             $history = $payload->getProviderStatusHistory();
-            $outcome = $this->terminalOutcome($payload->getProviderStatus());
+            $current = $payload->getProviderStatus();
+            if (null === $current) {
+                return new ShipmentStatusData(null, null);
+            }
+            $outcome = $this->terminalOutcome($current);
             if (StatusPolicy::CANCELLED !== $outcome && ! $payload->isTerminal()) {
                 $outcome = null;
             }
             if (
-                null === $outcome && $this->returnLifecycleObservedCancellation($payload->getProviderStatus(), $history)
+                null === $outcome && $this->returnLifecycleObservedCancellation($current, $history)
             ) {
                 // Cancellation is the first durable outcome while the provider
                 // continues the physical return. Keep polling, but apply the

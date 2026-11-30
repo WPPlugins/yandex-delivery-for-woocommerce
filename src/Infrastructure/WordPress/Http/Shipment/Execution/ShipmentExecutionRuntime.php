@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\Shipment\Execution;
 
+use DateTimeImmutable;
 use Throwable;
 use Yandex\Delivery\WooCommerce\Application\Shipment\Concurrency\ShipmentLock;
+use Yandex\Delivery\WooCommerce\Application\Shipment\Confirm\ConfirmationRejected;
 use Yandex\Delivery\WooCommerce\Application\Shipment\Confirm\ConfirmationResponse;
 use Yandex\Delivery\WooCommerce\Application\Shipment\Confirm\ConfirmShipmentGateway;
 use Yandex\Delivery\WooCommerce\Application\Shipment\Create\CreateShipmentOffer;
 use Yandex\Delivery\WooCommerce\Application\Shipment\Create\ShipmentCreateInputLoader;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ConfirmShipmentRequest;
+use Yandex\Delivery\WooCommerce\Domain\Dto\Offer;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ShipmentExecutionResult;
 use Yandex\Delivery\WooCommerce\Domain\Model\Shipment;
 use Yandex\Delivery\WooCommerce\Domain\Model\ShipmentState;
@@ -46,6 +49,8 @@ final class ShipmentExecutionRuntime
     /** @var ErrorLogger|null */
     private $logger;
 
+    private ?LazyDeliveryApi $api;
+
     public function __construct(
         ShipmentCreateInputLoader $inputs,
         CreateShipmentOffer $createOffer,
@@ -53,7 +58,8 @@ final class ShipmentExecutionRuntime
         WpdbShipmentConfirmationStore $confirmations,
         ConfirmShipmentGateway $confirmationGateway,
         ?ShipmentLock $createLock = null,
-        ?ErrorLogger $logger = null
+        ?ErrorLogger $logger = null,
+        ?LazyDeliveryApi $api = null
     ) {
         $this->inputs              = $inputs;
         $this->createOffer         = $createOffer;
@@ -62,6 +68,7 @@ final class ShipmentExecutionRuntime
         $this->confirmationGateway = $confirmationGateway;
         $this->createLock          = $createLock;
         $this->logger              = $logger;
+        $this->api                 = $api;
     }
 
     public function create(string $shipmentKey, string $operatorRequestId): ShipmentExecutionRuntimeResult
@@ -71,33 +78,33 @@ final class ShipmentExecutionRuntime
             return new ShipmentExecutionRuntimeResult(ShipmentExecutionRuntimeResult::REJECTED, 'input_rejected');
         }
 
-        if (null !== $this->createLock) {
-            try {
-                if (! $this->createLock->acquire($key)) {
-                    return new ShipmentExecutionRuntimeResult(
-                        ShipmentExecutionRuntimeResult::RETRYABLE_FAILURE,
-                        'claim_conflict',
-                    );
-                }
-            } catch (Throwable $exception) {
-                $this->report('shipment_execution.create_lock_failed', 'create_lock', $exception);
+        return $this->underLock($key, function () use ($key, $shipmentKey, $operatorRequestId) {
+            return $this->createOwned($key, $shipmentKey, $operatorRequestId);
+        });
+    }
+
+    private function underLock(ShipmentKey $key, callable $operation): ShipmentExecutionRuntimeResult
+    {
+        $lock = $this->createLock;
+        $locked = false;
+        try {
+            if (null !== $lock && ! ($locked = $lock->acquire($key))) {
                 return new ShipmentExecutionRuntimeResult(
                     ShipmentExecutionRuntimeResult::RETRYABLE_FAILURE,
-                    'persistence_failure',
+                    'claim_conflict',
                 );
             }
-        }
 
-        try {
-            return $this->createOwned($key, $shipmentKey, $operatorRequestId);
+            return $operation();
+        } catch (Throwable $exception) {
+            $this->report('shipment_execution.operation_failed', 'execution', $exception);
+            return $this->failure('persistence_failure');
         } finally {
-            if (null !== $this->createLock) {
+            if ($locked && null !== $lock) {
                 try {
-                    $this->createLock->release($key);
-                } catch (Throwable $ignored) {
-                    $this->report('shipment_execution.create_lock_release_failed', 'create_lock_release', $ignored);
-                    // The provider result and durable shipment state remain
-                    // authoritative; the bounded lease will expire safely.
+                    $lock->release($key);
+                } catch (Throwable $exception) {
+                    $this->report('shipment_execution.lock_release_failed', 'lock_release', $exception);
                 }
             }
         }
@@ -117,7 +124,14 @@ final class ShipmentExecutionRuntime
         }
 
         try {
-            $created = $this->createOffer->execute($this->inputs->load($shipmentKey, $operatorRequestId));
+            $input = $this->inputs->load($shipmentKey, $operatorRequestId);
+            $account = null === $this->api ? null : $this->api->accountFingerprint();
+            $created = $this->createOffer->execute(
+                $input,
+                function (string $offerId, ?Offer $offer) use ($shipmentKey, $operatorRequestId, $account): void {
+                    $this->confirmations->ensureReady($shipmentKey, $operatorRequestId, $offerId, $account, $offer);
+                },
+            );
             return $this->completeCreate($created);
         } catch (ShipmentInputException $exception) {
             return new ShipmentExecutionRuntimeResult(ShipmentExecutionRuntimeResult::REJECTED, 'input_rejected');
@@ -149,6 +163,16 @@ final class ShipmentExecutionRuntime
             return new ShipmentExecutionRuntimeResult(ShipmentExecutionRuntimeResult::REJECTED, 'input_rejected');
         }
 
+        return $this->underLock($key, function () use ($key, $shipmentKey, $operatorRequestId) {
+            return $this->confirmOwned($key, $shipmentKey, $operatorRequestId);
+        });
+    }
+
+    private function confirmOwned(
+        ShipmentKey $key,
+        string $shipmentKey,
+        string $operatorRequestId
+    ): ShipmentExecutionRuntimeResult {
         try {
             $record = $this->confirmations->find($shipmentKey, $operatorRequestId);
             if (null === $record) {
@@ -183,10 +207,7 @@ final class ShipmentExecutionRuntime
             if (ShipmentConfirmationRecord::CONFIRMED === $record->getState()) {
                 return $this->completedConfirmation($record);
             }
-            if (
-                ShipmentConfirmationRecord::REQUEST_SENT === $record->getState()
-                || ShipmentConfirmationRecord::MANUAL_ACTION_REQUIRED === $record->getState()
-            ) {
+            if (ShipmentConfirmationRecord::READY !== $record->getState()) {
                 return new ShipmentExecutionRuntimeResult(
                     ShipmentExecutionRuntimeResult::MANUAL_ACTION_REQUIRED,
                     'claim_conflict',
@@ -200,8 +221,171 @@ final class ShipmentExecutionRuntime
             );
         }
 
+        $account = null === $this->api ? null : $this->api->accountFingerprint();
+        if (null !== $record->getAccountFingerprint() && $account !== $record->getAccountFingerprint()) {
+            return $this->failure('account_changed');
+        }
+        return $this->sendConfirmation($key, $record, false, $account);
+    }
+
+    public function continuation(?Shipment $shipment): ?ShipmentConfirmationRecord
+    {
+        if (
+            null === $shipment || null === $shipment->getOperatorRequestId() || null === $shipment->getOfferId()
+            || ! in_array($shipment->getState()->getValue(), [
+                ShipmentState::MANUAL_ACTION_REQUIRED,
+                ShipmentState::CONFIRM_SENT,
+            ], true)
+        ) {
+            return null;
+        }
+        $record = $this->confirmations->find($shipment->getKey()->toKey(), $shipment->getOperatorRequestId());
+        if (null === $record || $record->getOfferId() !== $shipment->getOfferId()) {
+            return null;
+        }
+        return in_array($record->getState(), [
+            ShipmentConfirmationRecord::REJECTED,
+            ShipmentConfirmationRecord::REVIEW,
+            ShipmentConfirmationRecord::REQUEST_SENT,
+            ShipmentConfirmationRecord::MANUAL_ACTION_REQUIRED,
+        ], true) ? $record : null;
+    }
+
+    public function continueShipment(
+        ShipmentKey $key,
+        int $version,
+        DateTimeImmutable $now
+    ): ShipmentExecutionRuntimeResult {
+        return $this->underLock($key, function () use ($key, $version, $now) {
+            $shipment = $this->shipments->find($key);
+            $record = $this->continuation($shipment);
+            $api = $this->api;
+            if (null === $shipment || null === $record || null === $api || $version !== $record->getRowVersion()) {
+                return $this->failure('state_conflict');
+            }
+
+            $account = $api->accountFingerprint();
+            if (null !== $record->getAccountFingerprint() && $account !== $record->getAccountFingerprint()) {
+                return $this->failure('account_changed');
+            }
+
+            if (
+                in_array($record->getState(), [
+                    ShipmentConfirmationRecord::REQUEST_SENT,
+                    ShipmentConfirmationRecord::MANUAL_ACTION_REQUIRED,
+                ], true)
+            ) {
+                return $this->reconcile($shipment, $record, $api);
+            }
+
+            $offer = $record->getOffer();
+            $expiresAt = null === $offer ? null : $offer->getExpiresAt();
+            if (
+                ConfirmationRejected::EXPIRED === $record->getEvidenceCode()
+                || (null !== $expiresAt && $expiresAt <= $now->getTimestamp())
+            ) {
+                return $this->refreshOffer($key, $record, $account, $api);
+            }
+            if (ShipmentConfirmationRecord::REVIEW === $record->getState() && ! $this->hasOfferTerms($offer)) {
+                return $this->failure('offer_terms_unavailable');
+            }
+            $result = $this->sendConfirmation($key, $record, true, $account);
+            if (ConfirmationRejected::EXPIRED !== $result->getErrorCode()) {
+                return $result;
+            }
+
+            $rejected = $this->confirmations->find($record->getShipmentKey(), $record->getOperatorRequestId());
+            return null === $rejected
+                ? $this->failure('state_conflict')
+                : $this->refreshOffer($key, $rejected, $account, $api);
+        });
+    }
+
+    private function refreshOffer(
+        ShipmentKey $key,
+        ShipmentConfirmationRecord $record,
+        string $account,
+        LazyDeliveryApi $api
+    ): ShipmentExecutionRuntimeResult {
+        $record = $this->confirmations->claimContinuation($record);
+        if (null === $record) {
+            return $this->failure('claim_conflict');
+        }
         try {
-            $sent = $this->confirmations->claimRequestSent($record);
+            $input = $this->inputs->load($record->getShipmentKey(), $record->getOperatorRequestId());
+            $offer = $api->createOffer($input);
+        } catch (ShipmentInputException $exception) {
+            return $this->failure('input_rejected');
+        } catch (Throwable $exception) {
+            $this->report('shipment_execution.refresh_offer_failed', 'refresh_offer', $exception);
+            return $this->failure('offer_refresh_failed');
+        }
+
+        if (! $this->hasOfferTerms($offer)) {
+            return $this->failure('offer_terms_unavailable');
+        }
+        $replacement = $this->confirmations->replaceRejectedOffer($record, $offer);
+        if (null === $replacement) {
+            return $this->failure('claim_conflict');
+        }
+        $previous = $record->getOffer();
+        $previousPrice = null === $previous ? null : $previous->getPrice();
+        $newPrice = $offer->getPrice();
+        if (
+            ShipmentConfirmationRecord::REVIEW === $record->getState()
+            || null === $previous || null === $previousPrice || null === $newPrice
+            || ! $newPrice->equals($previousPrice)
+            || $offer->getIntervals() !== $previous->getIntervals()
+        ) {
+            return $this->failure('offer_review');
+        }
+
+        return $this->sendConfirmation($key, $replacement, true, $account);
+    }
+
+    private function hasOfferTerms(?Offer $offer): bool
+    {
+        return null !== $offer && null !== $offer->getPrice() && isset($offer->getIntervals()['delivery_interval']);
+    }
+
+    private function reconcile(
+        Shipment $shipment,
+        ShipmentConfirmationRecord $record,
+        LazyDeliveryApi $api
+    ): ShipmentExecutionRuntimeResult {
+        $station = $shipment->getWarehouseStationId();
+        $legacy = null === $record->getAccountFingerprint();
+        if ($legacy && null === $station) {
+            // Older records have no account fingerprint. Require the saved source station as additional evidence.
+            return $this->failure('provider_outcome_unknown');
+        }
+        $record = $this->confirmations->claimContinuation($record);
+        if (null === $record) {
+            return $this->failure('claim_conflict');
+        }
+        try {
+            $result = $api->reconcileByOperatorRequestId($record->getOperatorRequestId());
+        } catch (Throwable $exception) {
+            $this->report('shipment_execution.reconciliation_failed', 'reconciliation', $exception);
+            return $this->failure('provider_outcome_unknown');
+        }
+        $match = $result->getConfirmedShipment();
+        if (null === $match || ($legacy && $station !== $result->getSourceStationId())) {
+            return $this->failure('provider_outcome_unknown');
+        }
+        $response = new ConfirmationResponse($match->getRequestId(), 'REQUEST_CODE_MATCHED');
+        $confirmed = $this->confirmations->confirm($record, $response);
+        return null === $confirmed ? $this->failure('claim_conflict') : $this->completedConfirmation($confirmed);
+    }
+
+    private function sendConfirmation(
+        ShipmentKey $key,
+        ShipmentConfirmationRecord $record,
+        bool $merchantContinuation,
+        ?string $account
+    ): ShipmentExecutionRuntimeResult {
+        try {
+            $sent = $this->confirmations->claimRequestSent($record, $merchantContinuation, $account);
             if (null === $sent) {
                 return new ShipmentExecutionRuntimeResult(
                     ShipmentExecutionRuntimeResult::MANUAL_ACTION_REQUIRED,
@@ -226,7 +410,11 @@ final class ShipmentExecutionRuntime
             );
         } catch (ProviderFailureBeforeSend $exception) {
             try {
-                if (null !== $this->confirmations->releaseProvenPreIoFailure($sent)) {
+                $restored = $this->confirmations->releaseProvenPreIoFailure(
+                    $sent,
+                    $merchantContinuation ? $record : null,
+                );
+                if (null !== $restored) {
                     return new ShipmentExecutionRuntimeResult(
                         ShipmentExecutionRuntimeResult::RETRYABLE_FAILURE,
                         'provider_failure_before_send',
@@ -243,6 +431,13 @@ final class ShipmentExecutionRuntime
                 ShipmentExecutionRuntimeResult::MANUAL_ACTION_REQUIRED,
                 'claim_conflict',
             );
+        } catch (ConfirmationRejected $exception) {
+            $reason = $exception->getMessage();
+            if (in_array($reason, ConfirmationRejected::reasons(), true)) {
+                $this->confirmations->requireManualAction($sent, $reason, true);
+                return $this->failure($reason);
+            }
+            return $this->manualAfterSent($sent, 'MANUAL_ACTION_REQUIRED', 'provider_outcome_unknown');
         } catch (Throwable $exception) {
             $this->report('shipment_execution.confirm_failed', 'confirm', $exception);
             return $this->manualAfterSent(
@@ -387,6 +582,11 @@ final class ShipmentExecutionRuntime
                 'persistence_failure',
             );
         }
+        return new ShipmentExecutionRuntimeResult(ShipmentExecutionRuntimeResult::MANUAL_ACTION_REQUIRED, $code);
+    }
+
+    private function failure(string $code): ShipmentExecutionRuntimeResult
+    {
         return new ShipmentExecutionRuntimeResult(ShipmentExecutionRuntimeResult::MANUAL_ACTION_REQUIRED, $code);
     }
 

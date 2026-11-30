@@ -61,4 +61,9 @@ final class LazyDeliveryApi implements DeliveryApi
     {
         return $this->provider->get()->reconcileByOperatorRequestId($operatorRequestId);
     }
+
+    public function accountFingerprint(): string
+    {
+        return $this->provider->accountFingerprint();
+    }
 }

@@ -114,7 +114,7 @@ final class Plugin
         }
 
         // WordPress updates do not run the activation hook.
-        if (1 === (int) get_option(SchemaVersion::OPTION_NAME, 0)) {
+        if (in_array((int) get_option(SchemaVersion::OPTION_NAME, 0), [1, 2], true)) {
             try {
                 self::installSchema();
             } catch (Throwable $exception) {

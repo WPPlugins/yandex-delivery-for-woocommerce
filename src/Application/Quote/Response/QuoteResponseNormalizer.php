@@ -44,7 +44,7 @@ final class QuoteResponseNormalizer
     }
 
     /** @param mixed $value */
-    private static function pricingTotal($value): MoneyRUB
+    public static function pricingTotal($value): MoneyRUB
     {
         if (! is_string($value) || ! preg_match('/^(0|[1-9][0-9]*)(?:\.([0-9]{1,2}))? RUB$/D', $value, $matches)) {
             throw new InvalidArgumentException('Pricing total must be a canonical RUB decimal.');

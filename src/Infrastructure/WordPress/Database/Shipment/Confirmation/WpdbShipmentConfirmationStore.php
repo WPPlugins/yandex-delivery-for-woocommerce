@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\Shipment\Confirmation;
 
 use Yandex\Delivery\WooCommerce\Application\Shipment\Confirm\ConfirmationResponse;
+use Yandex\Delivery\WooCommerce\Domain\Dto\Offer;
+use Yandex\Delivery\WooCommerce\Domain\Model\ShipmentState;
+use Yandex\Delivery\WooCommerce\Domain\ValueObject\MoneyRUB;
 use Yandex\Delivery\WooCommerce\Domain\ValueObject\ShipmentKey;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\TableNames;
 
@@ -22,11 +25,16 @@ final class WpdbShipmentConfirmationStore
     /** @var string */
     private $shipments;
 
-    public function __construct(\wpdb $wpdb, TableNames $tableNames)
+    /** @var callable(ShipmentKey): void|null */
+    private $initializePolling;
+
+    /** @param callable(ShipmentKey): void|null $initializePolling Writes the cursor in the confirmation transaction. */
+    public function __construct(\wpdb $wpdb, TableNames $tableNames, ?callable $initializePolling = null)
     {
         $this->wpdb = $wpdb;
         $this->confirmations = $tableNames->shipmentConfirmations();
         $this->shipments = $tableNames->shipments();
+        $this->initializePolling = $initializePolling;
     }
 
     public function find(string $shipmentKey, string $operatorRequestId): ?ShipmentConfirmationRecord
@@ -52,7 +60,9 @@ final class WpdbShipmentConfirmationStore
     public function ensureReady(
         string $shipmentKey,
         string $operatorRequestId,
-        string $offerId
+        string $offerId,
+        ?string $accountFingerprint = null,
+        ?Offer $offer = null
     ): ShipmentConfirmationRecord {
         $existing = $this->find($shipmentKey, $operatorRequestId);
         if (null !== $existing) {
@@ -75,6 +85,8 @@ final class WpdbShipmentConfirmationStore
             'state' => ShipmentConfirmationRecord::READY,
             'request_id' => null,
             'evidence_code' => null,
+            'account_fingerprint' => $accountFingerprint,
+            'offer_terms_json' => null === $offer ? null : $this->encodeTerms($offer),
             'row_version' => 1,
             'created_at_utc' => $now,
             'updated_at_utc' => $now,
@@ -96,6 +108,8 @@ final class WpdbShipmentConfirmationStore
             null,
             null,
             1,
+            $accountFingerprint,
+            $offer,
         );
     }
 
@@ -103,19 +117,33 @@ final class WpdbShipmentConfirmationStore
      * Claims the sole external call. A failed compare-and-swap returns null and
      * therefore never permits this caller to send the provider request.
      */
-    public function claimRequestSent(ShipmentConfirmationRecord $record): ?ShipmentConfirmationRecord
-    {
-        if (ShipmentConfirmationRecord::READY !== $record->getState()) {
+    public function claimRequestSent(
+        ShipmentConfirmationRecord $record,
+        bool $merchantContinuation = false,
+        ?string $accountFingerprint = null
+    ): ?ShipmentConfirmationRecord {
+        $states = $merchantContinuation
+            ? [ShipmentConfirmationRecord::REJECTED, ShipmentConfirmationRecord::REVIEW]
+            : [ShipmentConfirmationRecord::READY];
+        if (! in_array($record->getState(), $states, true)) {
             return null;
         }
+        $from = $merchantContinuation ? ShipmentState::MANUAL_ACTION_REQUIRED : ShipmentState::OFFER_RECEIVED;
         $key = $this->key($record->getShipmentKey());
         $this->begin();
         try {
-            if (! $this->compareAndSwap($record, ShipmentConfirmationRecord::REQUEST_SENT, 'CONFIRM_REQUEST_SENT')) {
+            if (
+                ! $this->compareAndSwap(
+                    $record,
+                    ShipmentConfirmationRecord::REQUEST_SENT,
+                    'CONFIRM_REQUEST_SENT',
+                    ['account_fingerprint' => $accountFingerprint ?? $record->getAccountFingerprint()],
+                )
+            ) {
                 $this->rollback();
                 return null;
             }
-            $this->updateShipmentState($key, 'OFFER_RECEIVED', 'CONFIRM_SENT', []);
+            $this->updateShipmentState($key, $from, ShipmentState::CONFIRM_SENT, []);
             $this->commit();
         } catch (\Throwable $exception) {
             $this->rollback();
@@ -131,6 +159,8 @@ final class WpdbShipmentConfirmationStore
             null,
             'CONFIRM_REQUEST_SENT',
             $record->getRowVersion() + 1,
+            $accountFingerprint ?? $record->getAccountFingerprint(),
+            $record->getOffer(),
         );
     }
 
@@ -138,7 +168,11 @@ final class WpdbShipmentConfirmationStore
         ShipmentConfirmationRecord $record,
         ConfirmationResponse $response
     ): ?ShipmentConfirmationRecord {
-        if (ShipmentConfirmationRecord::REQUEST_SENT !== $record->getState()) {
+        $from = [
+            ShipmentConfirmationRecord::REQUEST_SENT => ShipmentState::CONFIRM_SENT,
+            ShipmentConfirmationRecord::MANUAL_ACTION_REQUIRED => ShipmentState::MANUAL_ACTION_REQUIRED,
+        ][$record->getState()] ?? null;
+        if (null === $from) {
             return null;
         }
         $key = $this->key($record->getShipmentKey());
@@ -149,18 +183,21 @@ final class WpdbShipmentConfirmationStore
                     $record,
                     ShipmentConfirmationRecord::CONFIRMED,
                     $response->getEvidence(),
-                    $response->getRequestId(),
+                    ['request_id' => $response->getRequestId()],
                 )
             ) {
                 $this->rollback();
                 return null;
             }
-            $this->updateShipmentState($key, 'CONFIRM_SENT', 'CONFIRMED', [
+            $this->updateShipmentState($key, $from, ShipmentState::CONFIRMED, [
                 'request_id' => $response->getRequestId(),
                 'tracking_url' => $response->getTrackingUrl(),
                 'logistics_status' => $response->getLogisticsStatus(),
                 'recovery_evidence' => null,
             ]);
+            if (null !== $this->initializePolling) {
+                ($this->initializePolling)(ShipmentKey::fromKey($record->getShipmentKey()));
+            }
             $this->commit();
         } catch (\Throwable $exception) {
             $this->rollback();
@@ -187,21 +224,26 @@ final class WpdbShipmentConfirmationStore
      * A generic provider exception must instead remain REQUEST_SENT and be
      * handled as an unknown outcome.
      */
-    public function releaseProvenPreIoFailure(ShipmentConfirmationRecord $record): ?ShipmentConfirmationRecord
-    {
+    public function releaseProvenPreIoFailure(
+        ShipmentConfirmationRecord $record,
+        ?ShipmentConfirmationRecord $merchantRecord = null
+    ): ?ShipmentConfirmationRecord {
         if (ShipmentConfirmationRecord::REQUEST_SENT !== $record->getState()) {
             return null;
         }
         $key = $this->key($record->getShipmentKey());
+        $next = null === $merchantRecord ? ShipmentConfirmationRecord::READY : $merchantRecord->getState();
+        $evidence = null === $merchantRecord ? 'CONFIRM_PROVIDER_PRE_IO_FAILURE' : $merchantRecord->getEvidenceCode();
         $this->begin();
         try {
             if (
-                ! $this->compareAndSwap($record, ShipmentConfirmationRecord::READY, 'CONFIRM_PROVIDER_PRE_IO_FAILURE')
+                ! $this->compareAndSwap($record, $next, $evidence)
             ) {
                 $this->rollback();
                 return null;
             }
-            $this->updateShipmentState($key, 'CONFIRM_SENT', 'OFFER_RECEIVED', []);
+            $to = null === $merchantRecord ? ShipmentState::OFFER_RECEIVED : ShipmentState::MANUAL_ACTION_REQUIRED;
+            $this->updateShipmentState($key, ShipmentState::CONFIRM_SENT, $to, []);
             $this->commit();
         } catch (\Throwable $exception) {
             $this->rollback();
@@ -216,23 +258,30 @@ final class WpdbShipmentConfirmationStore
             $record->getShipmentKey(),
             $record->getOperatorRequestId(),
             $record->getOfferId(),
-            ShipmentConfirmationRecord::READY,
+            $next,
             null,
-            'CONFIRM_PROVIDER_PRE_IO_FAILURE',
+            $evidence,
             $record->getRowVersion() + 1,
+            $record->getAccountFingerprint(),
+            $record->getOffer(),
         );
     }
 
-    public function requireManualAction(ShipmentConfirmationRecord $record, string $evidence): void
-    {
+    public function requireManualAction(
+        ShipmentConfirmationRecord $record,
+        string $evidence,
+        bool $rejected = false
+    ): void {
         $key = $this->key($record->getShipmentKey());
         $this->begin();
         try {
             if (
                 ! $this->compareAndSwap(
                     $record,
-                    ShipmentConfirmationRecord::MANUAL_ACTION_REQUIRED,
-                    'MANUAL_ACTION_REQUIRED',
+                    $rejected
+                        ? ShipmentConfirmationRecord::REJECTED
+                        : ShipmentConfirmationRecord::MANUAL_ACTION_REQUIRED,
+                    $rejected ? $evidence : 'MANUAL_ACTION_REQUIRED',
                 )
             ) {
                 throw new ShipmentConfirmationPersistenceException(
@@ -253,11 +302,71 @@ final class WpdbShipmentConfirmationStore
         }
     }
 
+    /** Consume the version submitted by the merchant before a read or an offer refresh. */
+    public function claimContinuation(ShipmentConfirmationRecord $record): ?ShipmentConfirmationRecord
+    {
+        if (! $this->compareAndSwap($record, $record->getState(), $record->getEvidenceCode())) {
+            return null;
+        }
+        return $this->find($record->getShipmentKey(), $record->getOperatorRequestId());
+    }
+
+    public function replaceRejectedOffer(ShipmentConfirmationRecord $record, Offer $offer): ?ShipmentConfirmationRecord
+    {
+        if (
+            ShipmentConfirmationRecord::REJECTED !== $record->getState()
+            && ShipmentConfirmationRecord::REVIEW !== $record->getState()
+        ) {
+            return null;
+        }
+
+        $key = $this->key($record->getShipmentKey());
+        $this->begin();
+        try {
+            if (
+                ! $this->compareAndSwap($record, ShipmentConfirmationRecord::REVIEW, 'REPLACEMENT_OFFER', [
+                    'offer_id' => $offer->getOfferId(),
+                    'offer_terms_json' => $this->encodeTerms($offer),
+                ])
+            ) {
+                $this->rollback();
+                return null;
+            }
+            $this->updateShipmentState(
+                $key,
+                ShipmentState::MANUAL_ACTION_REQUIRED,
+                ShipmentState::MANUAL_ACTION_REQUIRED,
+                [
+                    'offer_id' => $offer->getOfferId(),
+                    'recovery_evidence' => 'REPLACEMENT_OFFER',
+                ],
+                $record->getOfferId(),
+            );
+            $this->commit();
+        } catch (\Throwable $exception) {
+            $this->rollback();
+            throw $exception;
+        }
+
+        return $this->find($record->getShipmentKey(), $record->getOperatorRequestId());
+    }
+
+    private function encodeTerms(Offer $offer): string
+    {
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Typed scalar data must fail on encoding errors.
+        return json_encode([
+            'price' => null === $offer->getPrice() ? null : $offer->getPrice()->getMinorUnits(),
+            'expires_at' => $offer->getExpiresAt(),
+            'intervals' => $offer->getIntervals(),
+        ], JSON_THROW_ON_ERROR);
+    }
+
+    /** @param array<string, string|null> $values */
     private function compareAndSwap(
         ShipmentConfirmationRecord $record,
         string $state,
-        string $evidence,
-        ?string $requestId = null
+        ?string $evidence,
+        array $values = []
     ): bool {
         $data = [
             'state' => $state,
@@ -265,11 +374,8 @@ final class WpdbShipmentConfirmationStore
             'updated_at_utc' => gmdate('Y-m-d H:i:s'),
             'row_version' => $record->getRowVersion() + 1,
         ];
-        $formats = ['%s', '%s', '%s', '%d'];
-        if (null !== $requestId) {
-            $data['request_id'] = $requestId;
-            $formats[] = '%s';
-        }
+        $data += $values;
+        $formats = array_merge(['%s', '%s', '%s', '%d'], array_fill(0, count($values), '%s'));
 
         return 1 === (int) $this->wpdb->update(
             $this->confirmations,
@@ -288,29 +394,35 @@ final class WpdbShipmentConfirmationStore
      * @param array{site_id: string, order_id: int, shipping_item_id: int} $key
      * @param array<string, string|null> $values
      */
-    private function updateShipmentState(array $key, string $from, string $to, array $values): void
-    {
+    private function updateShipmentState(
+        array $key,
+        string $from,
+        string $to,
+        array $values,
+        ?string $previousOfferId = null
+    ): void {
         $data = [
             'state' => $to,
             'is_terminal' => 'CONFIRMED' === $to || 'MANUAL_ACTION_REQUIRED' === $to ? 1 : 0,
             'updated_at_utc' => gmdate('Y-m-d H:i:s'),
         ];
         $formats = ['%s', '%d', '%s'];
+        $allowed = ['request_id', 'tracking_url', 'logistics_status', 'recovery_evidence', 'offer_id'];
         foreach ($values as $column => $value) {
-            if (! in_array($column, ['request_id', 'tracking_url', 'logistics_status', 'recovery_evidence'], true)) {
+            if (! in_array($column, $allowed, true)) {
                 throw new ShipmentConfirmationPersistenceException('Shipment confirmation column is invalid.');
             }
             $data[$column] = '' === $value ? null : $value;
             $formats[] = '%s';
         }
+        $where = $key + ['state' => $from];
+        $whereFormats = ['%s', '%d', '%d', '%s'];
+        if (null !== $previousOfferId) {
+            $where['offer_id'] = $previousOfferId;
+            $whereFormats[] = '%s';
+        }
         if (
-            1 !== (int) $this->wpdb->update(
-                $this->shipments,
-                $data,
-                $key + ['state' => $from],
-                $formats,
-                ['%s', '%d', '%d', '%s'],
-            )
+            1 !== (int) $this->wpdb->update($this->shipments, $data, $where, $formats, $whereFormats)
         ) {
             throw new ShipmentConfirmationPersistenceException('Shipment aggregate state changed during confirmation.');
         }
@@ -340,6 +452,16 @@ final class WpdbShipmentConfirmationStore
                 throw new ShipmentConfirmationPersistenceException('Confirmation row is incomplete.');
             }
         }
+        $offer = null;
+        if (isset($row['offer_terms_json'])) {
+            $terms = json_decode((string) $row['offer_terms_json'], true, 512, JSON_THROW_ON_ERROR);
+            $offer = new Offer(
+                (string) $row['offer_id'],
+                isset($terms['price']) ? MoneyRUB::fromMinorUnits($terms['price']) : null,
+                $terms['expires_at'] ?? null,
+                $terms['intervals'] ?? [],
+            );
+        }
         return new ShipmentConfirmationRecord(
             $shipmentKey,
             (string) $row['operator_request_id'],
@@ -351,6 +473,8 @@ final class WpdbShipmentConfirmationStore
                 ? (string) $row['evidence_code']
                 : null,
             (int) $row['row_version'],
+            $row['account_fingerprint'] ?? null,
+            $offer,
         );
     }
 

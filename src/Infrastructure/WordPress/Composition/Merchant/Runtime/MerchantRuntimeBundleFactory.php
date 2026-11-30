@@ -251,6 +251,7 @@ final class MerchantRuntimeBundleFactory
             new WpdbPickupMembershipReader($wpdb, $tables),
             null,
             new OrderDeliveryWorkspaceReader($warehouses, [new HandoffSettings(), 'migratedPointId']),
+            $execution,
         );
         $orderPaymentSave = new OrderPaymentSaveHandler(
             static function (\WC_Order $order) use ($inputs, $shipments): bool {

@@ -17,12 +17,15 @@ use Yandex\Delivery\WooCommerce\Application\CourierPickup\ReadModel\{
 };
 use Yandex\Delivery\WooCommerce\Application\Shipment\Cancel\ShipmentCancellationRecord;
 use Yandex\Delivery\WooCommerce\Application\Shipment\Cancel\ShipmentCancellationStore;
+use Yandex\Delivery\WooCommerce\Application\Shipment\Confirm\ConfirmationRejected;
 use Yandex\Delivery\WooCommerce\Application\Shipment\PlacePlan\MerchantPlacePlanRuntime;
 use Yandex\Delivery\WooCommerce\Application\Shipment\Status\ShipmentStatusPollingAttempt;
 use Yandex\Delivery\WooCommerce\Application\Shipment\Status\ShipmentStatusPollingStore;
 use Yandex\Delivery\WooCommerce\Checkout\Package\Snapshot\ResolvedPackageSnapshotCodec;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ResolvedPackageSnapshot;
 use Yandex\Delivery\WooCommerce\Domain\Model\Shipment;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\Shipment\Confirmation\ShipmentConfirmationRecord;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\Shipment\Execution\ShipmentExecutionRuntime;
 use Yandex\Delivery\WooCommerce\Domain\Policy\StatusPolicy;
 use Yandex\Delivery\WooCommerce\Domain\ValueObject\ShipmentKey;
 use Yandex\Delivery\WooCommerce\Module\Checkout\PreparedEvidence;
@@ -36,7 +39,7 @@ final class MerchantOrderPanel
     {
         $attributes = [
             'class' => true, 'id' => true, 'role' => true, 'data-*' => true,
-            'aria-label' => true, 'aria-labelledby' => true, 'aria-busy' => true,
+            'aria-label' => true, 'aria-labelledby' => true, 'aria-describedby' => true, 'aria-busy' => true,
             'aria-live' => true, 'aria-atomic' => true, 'tabindex' => true, 'hidden' => true,
         ];
         $allowed = [];
@@ -71,6 +74,8 @@ final class MerchantOrderPanel
     /** @var PickupMembershipLink */ private $pickupMembershipLink;
     /** @var OrderDeliveryWorkspaceReader */ private $workspaceReader;
 
+    private ?ShipmentExecutionRuntime $execution;
+
     public function __construct(
         ShipmentRepository $shipments,
         ShipmentPanel $shipmentPanel,
@@ -82,7 +87,8 @@ final class MerchantOrderPanel
         ?callable $placePlanLoader = null,
         ?PickupMembershipReader $pickupMemberships = null,
         ?PickupMembershipLink $pickupMembershipLink = null,
-        ?OrderDeliveryWorkspaceReader $workspaceReader = null
+        ?OrderDeliveryWorkspaceReader $workspaceReader = null,
+        ?ShipmentExecutionRuntime $execution = null
     ) {
         $this->shipments        = $shipments;
         $this->shipmentPanel    = $shipmentPanel;
@@ -94,6 +100,7 @@ final class MerchantOrderPanel
         $this->pickupMemberships = $pickupMemberships;
         $this->pickupMembershipLink = $pickupMembershipLink ?? new PickupMembershipLink();
         $this->workspaceReader = $workspaceReader ?? new OrderDeliveryWorkspaceReader();
+        $this->execution = $execution;
     }
 
     public function render(\WC_Order $order): string
@@ -143,6 +150,7 @@ final class MerchantOrderPanel
                 'status'       => $status,
                 'cancellation' => $cancellation,
                 'membership'   => $this->pickupMembership($key),
+                'continuation' => null === $this->execution ? null : $this->execution->continuation($shipment),
                 'actions'      => $this->actions($shipment, $status, $cancellation),
             ];
         }
@@ -167,6 +175,7 @@ final class MerchantOrderPanel
                 $primary['index'] === $index ? $primary['action'] : null,
                 $workspace->isReady() ? ($workspace->legs()[ $index ] ?? null) : null,
                 $workspace->hasMultipleWarehouses(),
+                $row['continuation'],
             );
         }
 
@@ -204,6 +213,11 @@ final class MerchantOrderPanel
     private function primaryAction(array $rows, OrderDeliveryWorkspace $workspace): array
     {
         foreach ($rows as $index => $row) {
+            if (null !== $row['continuation']) {
+                return ['index' => $index, 'action' => 'continue'];
+            }
+        }
+        foreach ($rows as $index => $row) {
             if ($row['actions']['manual']) {
                 return [ 'index' => $index, 'action' => 'manual' ];
             }
@@ -215,12 +229,6 @@ final class MerchantOrderPanel
                 }
             }
         }
-        foreach ($rows as $index => $row) {
-            if ($row['actions']['retry']) {
-                return [ 'index' => $index, 'action' => 'retry' ];
-            }
-        }
-
         return [ 'index' => -1, 'action' => null ];
     }
 
@@ -259,11 +267,13 @@ final class MerchantOrderPanel
             __('Delivery status', 'yandex-delivery-for-woocommerce'),
             $this->workspaceStatus($rows),
         );
-        $html .= $this->definition(
-            __('Next step', 'yandex-delivery-for-woocommerce'),
-            $this->workspaceNextStep($workspace, $rows, $primary),
-            'data-ydwc-next-step',
-        );
+        if ('continue' !== $primary['action']) {
+            $html .= $this->definition(
+                __('Next step', 'yandex-delivery-for-woocommerce'),
+                $this->workspaceNextStep($workspace, $rows, $primary),
+                'data-ydwc-next-step',
+            );
+        }
         $html .= '</dl>' . $this->trackingSummary($rows);
         if (! $workspace->isReady() && $this->hasCreateAction($rows)) {
             $html .= $this->readinessChecklist($workspace);
@@ -285,6 +295,9 @@ final class MerchantOrderPanel
         $allTerminal = [] !== $rows;
         $terminalOutcomes = [];
         foreach ($rows as $row) {
+            if (null !== $row['continuation']) {
+                return __('Shipment paused', 'yandex-delivery-for-woocommerce');
+            }
             if ($row['actions']['manual']) {
                 return __('Needs manual review', 'yandex-delivery-for-woocommerce');
             }
@@ -331,9 +344,6 @@ final class MerchantOrderPanel
         }
         if ('create' === $primary['action']) {
             return __('Create the next shipment.', 'yandex-delivery-for-woocommerce');
-        }
-        if ('retry' === $primary['action']) {
-            return __('Update the delivery status.', 'yandex-delivery-for-woocommerce');
         }
         foreach ($rows as $row) {
             if ($row['actions']['rejected']) {
@@ -467,7 +477,8 @@ final class MerchantOrderPanel
         array $actions,
         ?string $primaryAction,
         ?OrderDeliveryLeg $deliveryLeg,
-        bool $showWarehouse
+        bool $showWarehouse,
+        ?ShipmentConfirmationRecord $continuation = null
     ): string {
         $shipmentKey  = $this->escape($key->toKey());
         $sectionId    = 'ydwc-shipment-' . $orderId . '-' . $key->getShippingItemId();
@@ -481,6 +492,15 @@ final class MerchantOrderPanel
             $currentState = $this->labels->providerStatus($history[count($history) - 1] ?? 'cancelled');
         } elseif (null !== $cancellation && $cancellation->isConfirmed()) {
             $currentState = $this->labels->terminalOutcome(StatusPolicy::CANCELLED);
+        }
+        if (null !== $continuation) {
+            $currentState = __('Shipment paused', 'yandex-delivery-for-woocommerce');
+        } elseif (
+            null !== $shipment && $shipment->getState()->isConfirmed()
+            && (null === $status || ([] === $status->getProviderStatusHistory() && ! $status->isTerminal()))
+            && (null === $cancellation || ! $cancellation->isConfirmed())
+        ) {
+            $currentState = __('Waiting for the first status', 'yandex-delivery-for-woocommerce');
         }
         $html         = '<section class="ydwc-merchant-section ydwc-merchant-shipment" data-ydwc-merchant-panel';
         $html        .= ' data-shipment-key="' . $shipmentKey . '" data-order-id="' . $orderId . '"';
@@ -505,8 +525,14 @@ final class MerchantOrderPanel
         $html        .= esc_html__('Delivery status:', 'yandex-delivery-for-woocommerce') . '</strong> ';
         $html        .= '<span data-ydwc-current-state>' . $this->escape($currentState) . '</span></p>';
         $html        .= $this->statusOverview($status);
+        if (null !== $status && ! $status->isTerminal() && $status->getRetryCount() > 0) {
+            $html .= '<p>' . esc_html__(
+                'The shipment was created. Its status will update automatically.',
+                'yandex-delivery-for-woocommerce',
+            ) . '</p>';
+        }
         $html        .= $this->pickupMembershipMarkup($pickupMembership) . '</div>';
-        if ($actions['manual']) {
+        if ($actions['manual'] && null === $continuation) {
             $html .= '<div class="notice notice-warning inline" data-ydwc-manual-action><p>';
             $html .= esc_html__(
                 'The delivery result is uncertain. Do not repeat the action; review the shipment manually.',
@@ -528,12 +554,10 @@ final class MerchantOrderPanel
             $html .= ' data-ydwc-shipment-action="create">';
             $html .= esc_html__('Create shipment', 'yandex-delivery-for-woocommerce') . '</button>';
         }
-        $html .= '</div><div class="ydwc-merchant-actions__secondary">';
-        if ('retry' === $primaryAction && $actions['retry']) {
-            $html .= '<button type="button" class="button button-primary"';
-            $html .= ' data-ydwc-shipment-action="retry">';
-            $html .= esc_html__('Refresh status again', 'yandex-delivery-for-woocommerce') . '</button>';
+        if ('continue' === $primaryAction && null !== $continuation) {
+            $html .= $this->continuationButton($continuation, $sectionId);
         }
+        $html .= '</div><div class="ydwc-merchant-actions__secondary">';
         if (
             null !== $status
             && ! $status->isTerminal()
@@ -579,6 +603,75 @@ final class MerchantOrderPanel
         }
 
         return $html . '</section>';
+    }
+
+    private function continuationHint(ShipmentConfirmationRecord $record): string
+    {
+        $expiresAt = null === $record->getOffer() ? null : $record->getOffer()->getExpiresAt();
+        $expired = null !== $expiresAt && $expiresAt <= time();
+        if (ShipmentConfirmationRecord::REVIEW === $record->getState()) {
+            return $expired
+                ? __(
+                    'The offer expired. Continuing requests a new offer using the saved shipment.',
+                    'yandex-delivery-for-woocommerce',
+                )
+                : __('Review the new terms below. Continuing confirms this offer.', 'yandex-delivery-for-woocommerce');
+        }
+        switch ($record->getEvidenceCode()) {
+            case ConfirmationRejected::BALANCE:
+                return $expired
+                    ? __(
+                        'Insufficient funds. Top up your Yandex Delivery account. Continuing requests a new offer.',
+                        'yandex-delivery-for-woocommerce',
+                    )
+                    : __(
+                        'Insufficient funds. Top up your Yandex Delivery account. Continuing retries confirmation.',
+                        'yandex-delivery-for-woocommerce',
+                    );
+            case ConfirmationRejected::PAYMENT:
+                return __(
+                    'Yandex Delivery rejected the payment method. Check payment in your account before continuing.',
+                    'yandex-delivery-for-woocommerce',
+                );
+            case ConfirmationRejected::EXPIRED:
+                return __(
+                    'The offer expired. Continuing requests a new offer using the saved shipment.',
+                    'yandex-delivery-for-woocommerce',
+                );
+            default:
+                return __(
+                    'Continuing checks whether Yandex Delivery already created the shipment.',
+                    'yandex-delivery-for-woocommerce',
+                );
+        }
+    }
+
+    private function continuationButton(ShipmentConfirmationRecord $record, string $sectionId): string
+    {
+        $hintId = $this->escape($sectionId . '-continuation');
+        $html = '<p id="' . $hintId . '">' . $this->escape($this->continuationHint($record)) . '</p>';
+        $offer = $record->getOffer();
+        if (ShipmentConfirmationRecord::REVIEW === $record->getState() && null !== $offer) {
+            $html .= '<dl>';
+            if (null !== $offer->getPrice()) {
+                $html .= $this->definition(
+                    __('New delivery cost', 'yandex-delivery-for-woocommerce'),
+                    $this->money($offer->getPrice()->getMinorUnits()),
+                );
+            }
+            foreach ($offer->getIntervals() as $kind => [$min, $max]) {
+                $html .= $this->definition(
+                    'pickup_interval' === $kind
+                        ? __('New pickup window (UTC)', 'yandex-delivery-for-woocommerce')
+                        : __('New delivery window (UTC)', 'yandex-delivery-for-woocommerce'),
+                    gmdate('d.m.Y H:i', $min) . ' – ' . gmdate('d.m.Y H:i', $max),
+                );
+            }
+            $html .= '</dl>';
+        }
+        $html .= '<button type="button" class="button button-primary" aria-describedby="' . $hintId . '"';
+        $html .= ' data-ydwc-shipment-action="continue" data-ydwc-version="' . $record->getRowVersion() . '">';
+        return $html . esc_html__('Continue shipment', 'yandex-delivery-for-woocommerce') . '</button>';
     }
 
     private function pickupMembership(ShipmentKey $key): ?PickupMembership

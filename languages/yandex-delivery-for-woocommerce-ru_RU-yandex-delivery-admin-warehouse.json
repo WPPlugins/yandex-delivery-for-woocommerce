@@ -148,6 +148,9 @@
             "Copy the selected tracking number manually.": [
                 "Скопируйте выделенный трек-номер вручную."
             ],
+            "Could not continue the shipment. Refresh the order and try again.": [
+                "Не удалось продолжить отправку. Обновите карточку заказа и попробуйте снова."
+            ],
             "Country code": [
                 "Код страны"
             ],
@@ -439,6 +442,9 @@
             "Previous page": [
                 "Предыдущая страница"
             ],
+            "Reconnect the Yandex Delivery account originally used for this shipment.": [
+                "Подключите аккаунт Яндекс Доставки, который использовался для этого отправления."
+            ],
             "Refresh the order before taking another shipment action.": [
                 "Обновите заказ перед следующим действием с отправлением."
             ],
@@ -571,6 +577,9 @@
             "The result could not be confirmed. The last saved delivery state was kept. Do not repeat creation; refresh the order and open manual review.": [
                 "Не удалось подтвердить результат. Последнее сохранённое состояние доставки не изменилось. Не создавайте отправление повторно; обновите заказ и откройте ручную проверку."
             ],
+            "The saved shipment no longer matches the order. Check the order details before continuing.": [
+                "Сохранённые данные отправления отличаются от заказа. Проверьте заказ перед продолжением."
+            ],
             "The selected pickup location is inactive. Reload the pickup page.": [
                 "Выбранный адрес неактивен. Обновите страницу заборок."
             ],
@@ -621,6 +630,12 @@
             ],
             "Yandex Delivery could not complete the action. The last saved delivery state was kept. Refresh the order before trying again.": [
                 "Яндекс Доставке не удалось выполнить действие. Последнее сохранённое состояние доставки не изменилось. Обновите заказ перед повторной попыткой."
+            ],
+            "Yandex Delivery did not return the full price and delivery window. Try again later.": [
+                "Яндекс Доставка не вернула полную стоимость и интервал доставки. Попробуйте позже."
+            ],
+            "Yandex Delivery has not confirmed the shipment yet. You can check again later.": [
+                "Подтверждение отправления в Яндекс Доставке пока не найдено. Повторите проверку позже."
             ],
             "Yandex Delivery is temporarily unavailable. The local pickup state was preserved.": [
                 "Яндекс Доставка временно недоступна. Локальное состояние вызова сохранено."

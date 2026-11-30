@@ -8,6 +8,8 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use Throwable;
 use Yandex\Delivery\WooCommerce\Domain\Dto\CancellationAccepted;
+use Yandex\Delivery\WooCommerce\Application\Quote\Response\QuoteResponseNormalizer;
+use Yandex\Delivery\WooCommerce\Application\Shipment\Confirm\ConfirmationRejected;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ConfirmedShipment;
 use Yandex\Delivery\WooCommerce\Domain\Dto\DeliveryQuote;
 use Yandex\Delivery\WooCommerce\Domain\Dto\Offer;
@@ -16,6 +18,7 @@ use Yandex\Delivery\WooCommerce\Domain\Dto\ShipmentStatus;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ShipmentTrackingInfo;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\Quote\QuoteResponseMapper;
 use Yandex\Delivery\WooCommerce\Ports\ErrorLogger;
+use Yandex\Delivery\WooCommerce\Security\Input\PlainTextIdentifier;
 
 /** Validates literal API JSON and maps only its documented success fields. */
 final class DeliveryApiResponseMapper
@@ -167,7 +170,29 @@ final class DeliveryApiResponseMapper
                 throw new InvalidArgumentException('Offers are missing.');
             }
 
-            return new Offer(self::stringValue($offers[0], [ 'offer_id' ]));
+            $offer = $offers[0];
+            $details = $offer['offer_details'] ?? [];
+            $price = $details['pricing_total'] ?? $details['pricing'] ?? null;
+            try {
+                $money = QuoteResponseNormalizer::pricingTotal($price);
+            } catch (InvalidArgumentException $exception) {
+                $money = null;
+            }
+            $intervals = [];
+            foreach (['delivery_interval', 'pickup_interval'] as $key) {
+                $min = self::offerTimestamp($details[$key]['min'] ?? null);
+                $max = self::offerTimestamp($details[$key]['max'] ?? null);
+                if (null !== $min && null !== $max && $max >= $min) {
+                    $intervals[$key] = [$min, $max];
+                }
+            }
+
+            return new Offer(
+                self::providerIdentifier($offer, 'offer_id'),
+                $money,
+                self::offerTimestamp($offer['expires_at'] ?? null),
+                $intervals,
+            );
         } catch (Throwable $exception) {
             $this->report('provider_response.invalid_offer', 'offer', $exception);
             $payload = [];
@@ -176,12 +201,46 @@ final class DeliveryApiResponseMapper
         }
     }
 
+    /** @param mixed $value */
+    private static function offerTimestamp($value): ?int
+    {
+        if (is_int($value) && $value > 0) {
+            return $value;
+        }
+        if (is_string($value) && 1 === preg_match('/^\d{4}-\d{2}-\d{2}T[0-9:.]+Z$/D', $value)) {
+            $timestamp = strtotime($value);
+            return false === $timestamp ? null : $timestamp;
+        }
+        return null;
+    }
+
+    public function confirmationRejection(string $body, int $status): ?string
+    {
+        // Cargo API proxies these two definitive pre-creation responses from the offers service.
+        if (404 !== $status) {
+            return null;
+        }
+        $payload = json_decode($body, true);
+        $code = $payload['code'] ?? null;
+        if (ConfirmationRejected::EXPIRED === $code) {
+            return ConfirmationRejected::EXPIRED;
+        }
+        if (ConfirmationRejected::PAYMENT !== $code) {
+            return null;
+        }
+        return in_array(
+            $payload['message'] ?? null,
+            ['На корпоративном счёте недостаточно денег', 'Недостаточно средств на балансе', 'insufficient_balance'],
+            true,
+        ) ? ConfirmationRejected::BALANCE : ConfirmationRejected::PAYMENT;
+    }
+
     /** Confirm success requires request_id only. */
     /** @param array<string, mixed> $payload */
     public function confirmedShipment(array $payload, string $endpoint): ConfirmedShipment
     {
         try {
-            return new ConfirmedShipment(self::stringValue($payload, [ 'request_id' ]));
+            return new ConfirmedShipment(self::providerIdentifier($payload, 'request_id'));
         } catch (Throwable $exception) {
             $this->report('provider_response.invalid_confirmation', 'confirmation', $exception);
             $payload = [];
@@ -195,8 +254,11 @@ final class DeliveryApiResponseMapper
     {
         try {
             $history = $payload['state_history'] ?? null;
-            if (! is_array($history) || [] === $history) {
+            if (! is_array($history)) {
                 throw new InvalidArgumentException('State history is missing.');
+            }
+            if ([] === $history) {
+                return ShipmentStatus::awaitingFirstStatus();
             }
 
             $statuses = [];
@@ -286,10 +348,26 @@ final class DeliveryApiResponseMapper
     }
 
     /** @param array<string, mixed> $payload */
-    public function reconciliation(array $payload, string $endpoint): ReconciliationResult
-    {
-        // Recovery is deliberately evidence-gated; no synthetic lookup is attempted.
-        return ReconciliationResult::manualActionRequired();
+    public function reconciliation(
+        array $payload,
+        string $operatorRequestId
+    ): ReconciliationResult {
+        $matchedCode = $payload['request']['info']['operator_request_id'] ?? null;
+        $matchedStation = $payload['request']['source']['platform_station']['platform_id'] ?? null;
+        $requestId = $payload['request_id'] ?? null;
+        if (
+            ! is_string($matchedCode) || $matchedCode !== $operatorRequestId
+            || ! is_string($requestId)
+            || trim($requestId) !== $requestId
+            || ! PlainTextIdentifier::isValid($requestId, 128)
+        ) {
+            return ReconciliationResult::manualActionRequired();
+        }
+
+        return ReconciliationResult::confirmed(
+            new ConfirmedShipment($requestId),
+            is_string($matchedStation) ? $matchedStation : null,
+        );
     }
 
     /**
@@ -362,6 +440,17 @@ final class DeliveryApiResponseMapper
         }
 
         return $value;
+    }
+
+    /** @param array<string,mixed> $payload */
+    private static function providerIdentifier(array $payload, string $field): string
+    {
+        $id = self::stringValue($payload, [$field]);
+        if (! PlainTextIdentifier::isValid($id, 128)) {
+            throw new InvalidArgumentException('Provider identifier is invalid.');
+        }
+
+        return $id;
     }
 
     private function report(string $code, string $operation, Throwable $failure): void

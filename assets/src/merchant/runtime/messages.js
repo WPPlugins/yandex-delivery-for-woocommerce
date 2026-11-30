@@ -48,6 +48,21 @@ const WAREHOUSE_MESSAGES = Object.freeze({
 
 export const merchantPendingMessage = () => __('Request in progress…', 'yandex-delivery-for-woocommerce');
 
+export const merchantShipmentContinuationMessage = (code) => {
+  switch (code) {
+    case 'provider_outcome_unknown':
+      return __('Yandex Delivery has not confirmed the shipment yet. You can check again later.', 'yandex-delivery-for-woocommerce');
+    case 'account_changed':
+      return __('Reconnect the Yandex Delivery account originally used for this shipment.', 'yandex-delivery-for-woocommerce');
+    case 'offer_terms_unavailable':
+      return __('Yandex Delivery did not return the full price and delivery window. Try again later.', 'yandex-delivery-for-woocommerce');
+    case 'input_rejected':
+      return __('The saved shipment no longer matches the order. Check the order details before continuing.', 'yandex-delivery-for-woocommerce');
+    default:
+      return __('Could not continue the shipment. Refresh the order and try again.', 'yandex-delivery-for-woocommerce');
+  }
+};
+
 export const merchantShipmentUpdatedMessage = () => __('Shipment action accepted. Refresh the order to see the latest state.', 'yandex-delivery-for-woocommerce');
 
 export const merchantShipmentPendingRefreshState = () => __('Update submitted', 'yandex-delivery-for-woocommerce');
