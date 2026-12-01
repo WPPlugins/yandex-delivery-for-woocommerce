@@ -362,11 +362,7 @@ final class AdminRegistrar
                 ) {
                     throw new InvalidArgumentException('Quick Setup form has an invalid shape.');
                 }
-                $updated = $current;
-                $updated['delivery_profile'] = QuickSetupFormCodec::merge(
-                    $current['delivery_profile'],
-                    $value['quick_setup'],
-                );
+                $updated = QuickSetupFormCodec::mergeSettings($current, $value['quick_setup']);
             } elseif (self::SETTINGS_FORM_DELIVERY_PROFILE === $form) {
                 $keys = [ 'settings_form_version', 'settings_form', 'delivery_profile' ];
                 if (

@@ -354,6 +354,7 @@ return array(
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Composition\\Merchant\\Runtime\\MerchantOrderPanel' => $baseDir . '/src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Composition\\Merchant\\Runtime\\MerchantRuntimeBundle' => $baseDir . '/src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantRuntimeBundle.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Composition\\Merchant\\Runtime\\MerchantRuntimeBundleFactory' => $baseDir . '/src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantRuntimeBundleFactory.php',
+    'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Composition\\Merchant\\Runtime\\PackingControls' => $baseDir . '/src/Infrastructure/WordPress/Composition/Merchant/Runtime/PackingControls.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Concurrency\\QuoteConcurrencyGuard' => $baseDir . '/src/Infrastructure/WordPress/Concurrency/QuoteConcurrencyGuard.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Concurrency\\QuoteConcurrencyLimitExceeded' => $baseDir . '/src/Infrastructure/WordPress/Concurrency/QuoteConcurrencyLimitExceeded.php',
     'Yandex\\Delivery\\WooCommerce\\Infrastructure\\WordPress\\Concurrency\\SharedCallbackLock' => $baseDir . '/src/Infrastructure/WordPress/Concurrency/SharedCallbackLock.php',

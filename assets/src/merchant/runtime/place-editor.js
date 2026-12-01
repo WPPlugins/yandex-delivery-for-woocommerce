@@ -1,3 +1,5 @@
+import { bindPackingControls } from './packing-controls.js';
+
 const EDITOR_SELECTOR = '[data-ydwc-place-editor]';
 const PLACE_SELECTOR = '[data-ydwc-place]';
 const ALLOCATION_SELECTOR = '[data-ydwc-allocation]';
@@ -120,7 +122,7 @@ const syncRemoveControls = (editor) => {
         '[data-ydwc-remove-allocation]',
         'Shipment place allocation remove action is unavailable.',
       );
-      nativeButton(removeAllocation).disabled = allocations.length <= 1;
+      nativeButton(removeAllocation).disabled = allocations.length <= 1 && !editor.querySelector('[data-ydwc-product]');
     });
   });
 };
@@ -151,7 +153,13 @@ const appendPlace = (editor) => {
   list.append(cloneEntry(template, PLACE_SELECTOR, 'Shipment place template is invalid.'));
   const places = placesIn(editor);
   const place = places[places.length - 1];
-  if (allocationsIn(place).length === 0) appendAllocation(place);
+  if (editor.querySelector('[data-ydwc-product]')) {
+    allocationsIn(place).forEach((row) => row.remove());
+    const barcodes = new Set(places.map((box) => placeField(box, 'barcode').value));
+    let index = places.length;
+    while (barcodes.has(`BOX-${index}`)) index += 1;
+    placeField(place, 'barcode').value = `BOX-${index}`;
+  } else if (allocationsIn(place).length === 0) appendAllocation(place);
   return place;
 };
 
@@ -219,6 +227,11 @@ export const placePlanPayload = (container) => {
 export const bindPlaceEditor = (root) => {
   const editor = editorFrom(root);
   if (bindings.has(editor)) return bindings.get(editor);
+  const packing = bindPackingControls(editor, {
+    places: () => placesIn(editor), allocations: allocationsIn,
+    addPlace: () => appendPlace(editor), addRow: appendAllocation,
+    syncHeadings: () => syncRemoveControls(editor),
+  });
   const onClick = (event) => {
     const button = typeof event.target?.closest === 'function' ? event.target.closest(CONTROL_SELECTOR) : null;
     if (!button || !editor.contains(button)) return;
@@ -254,8 +267,9 @@ export const bindPlaceEditor = (root) => {
         const allocation = button.closest(ALLOCATION_SELECTOR);
         const index = allocations.indexOf(allocation);
         const remaining = allocations[index - 1] || allocations[index + 1];
-        if (allocations.length > 1) {
+        if (allocations.length > 1 || packing) {
           allocation?.remove();
+          packing?.recalculate(place);
           focusAfterSync = () => focusFirst([
             remaining?.querySelector('[data-ydwc-remove-allocation]'),
             firstEditableField(remaining),
@@ -265,6 +279,7 @@ export const bindPlaceEditor = (root) => {
       }
     }
     syncRemoveControls(editor);
+    packing?.refresh();
     focusAfterSync?.();
   };
   editor.addEventListener('click', onClick);
@@ -272,6 +287,7 @@ export const bindPlaceEditor = (root) => {
   const binding = Object.freeze({
     destroy: () => {
       editor.removeEventListener('click', onClick);
+      packing?.destroy();
       bindings.delete(editor);
     },
   });

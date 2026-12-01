@@ -45,7 +45,7 @@ final class MerchantOrderPanel
         $allowed = [];
         foreach (
             ['section', 'div', 'p', 'span', 'strong', 'h3', 'h4', 'h5', 'dl', 'dt', 'dd', 'ol', 'ul', 'li',
-                'details', 'summary', 'label', 'fieldset', 'legend', 'template', 'br'] as $tag
+                'dialog', 'details', 'summary', 'label', 'fieldset', 'legend', 'template', 'br'] as $tag
         ) {
             $allowed[$tag] = $attributes;
         }
@@ -788,6 +788,7 @@ final class MerchantOrderPanel
                 ) . '</p></div></details>';
         }
 
+        $manual = null;
         $places = $resolved->getPlaces();
         if (null !== $this->placePlanLoader) {
             try {
@@ -815,15 +816,14 @@ final class MerchantOrderPanel
             . $this->escape($shipmentKey->toKey())
             . '">';
         $html .= '<input type="hidden" data-ydwc-payload-field="operation" value="save">';
-        $html .= '<div class="ydwc-place-list" data-ydwc-place-list>';
+        $html .= PackingControls::render($lines);
+        $html .= '<div class="ydwc-place-list" data-ydwc-place-list data-ydwc-saved="'
+            . (null === $manual ? '0' : '1') . '">';
         foreach ($places as $index => $place) {
             $html .= $this->placeFields($place, $lines, $index + 1);
         }
         $html .= '</div><template data-ydwc-place-template>' . $this->placeFields(null, $lines, null) . '</template>';
-        $html .= '<p class="ydwc-place-plan__add"><button type="button" class="button button-secondary"'
-            . ' data-ydwc-add-place>';
-        $html .= esc_html__('Add another package', 'yandex-delivery-for-woocommerce') . '</button></p>';
-        $html .= '<p><button type="button" data-ydwc-submit class="button button-secondary">';
+        $html .= '<p><button type="button" data-ydwc-submit class="button">';
         $html .= esc_html__(
             'Save shipment packages',
             'yandex-delivery-for-woocommerce',
@@ -922,12 +922,14 @@ final class MerchantOrderPanel
             null === $parcel ? '' : (string) $parcel->getHeightMillimeters(),
         );
         $html       .= $this->placeInput(
-            __('Weight (g)', 'yandex-delivery-for-woocommerce'),
+            __('Packed weight (g)', 'yandex-delivery-for-woocommerce'),
             'number',
             'weight_g',
             null === $parcel ? '' : (string) $parcel->getWeightGrams(),
         );
-        $html       .= '</div><div class="ydwc-place__allocations">';
+        $html .= '</div><button type="button" class="button-link" data-ydwc-recalculate>'
+            . esc_html__('Use item dimensions and weight', 'yandex-delivery-for-woocommerce') . '</button>';
+        $html .= '<div class="ydwc-place__allocations">';
         $html       .= '<h5>' . esc_html__('Order items in this package', 'yandex-delivery-for-woocommerce') . '</h5>';
         $html       .= '<div data-ydwc-allocation-list>';
         foreach ($allocations as $allocation) {
@@ -935,8 +937,7 @@ final class MerchantOrderPanel
         }
         $html .= '</div><template data-ydwc-allocation-template>';
         $html .= $this->allocationFields(null, $lines) . '</template>';
-        $html .= '<p><button type="button" class="button button-small" data-ydwc-add-allocation>';
-        $html .= esc_html__('Add order item', 'yandex-delivery-for-woocommerce') . '</button></p></div>';
+        $html .= '</div>';
         $html .= '<p class="ydwc-place__remove"><button type="button" class="button-link-delete"'
             . ' data-ydwc-remove-place>';
         $html .= esc_html__('Remove package', 'yandex-delivery-for-woocommerce') . '</button></p></fieldset>';
@@ -962,7 +963,8 @@ final class MerchantOrderPanel
     {
         $selected = null === $allocation ? null : $allocation->getItemIndex();
         $quantity = null === $allocation ? '' : (string) $allocation->getQuantity();
-        $html     = '<div class="ydwc-allocation" data-ydwc-allocation><label><span>';
+        $html = '<div class="ydwc-allocation" data-ydwc-allocation>'
+            . '<span class="ydwc-packing-grip" data-ydwc-grip>⠿</span><label><span>';
         $html    .= esc_html__('Order item', 'yandex-delivery-for-woocommerce') . '</span>';
         $html    .= '<select data-ydwc-allocation-field="item_index">';
         foreach ($lines as $index => $line) {
@@ -981,6 +983,8 @@ final class MerchantOrderPanel
         );
         $html .= '</span><input type="number" class="small-text" min="1" step="1" inputmode="numeric"';
         $html .= ' data-ydwc-allocation-field="quantity" value="' . $this->escape($quantity) . '"></label>';
+        $html .= '<button type="button" class="button-link" data-ydwc-move>'
+            . esc_html__('Move', 'yandex-delivery-for-woocommerce') . '</button>';
         $html .= '<button type="button" class="button-link-delete" data-ydwc-remove-allocation>';
         $html .= esc_html__('Remove order item', 'yandex-delivery-for-woocommerce') . '</button></div>';
 

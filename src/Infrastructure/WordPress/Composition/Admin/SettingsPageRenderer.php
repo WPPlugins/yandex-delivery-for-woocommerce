@@ -10,6 +10,7 @@ use Yandex\Delivery\WooCommerce\Admin\Warehouse\CourierPickup\CourierPickupPageR
 use Yandex\Delivery\WooCommerce\Checkout\Policy\PaymentMethodMapping;
 use Yandex\Delivery\WooCommerce\Admin\Settings\DeliveryProfileCodec;
 use Yandex\Delivery\WooCommerce\Admin\Settings\SettingsSchema;
+use Yandex\Delivery\WooCommerce\Admin\Settings\QuickSetupFormCodec;
 use Yandex\Delivery\WooCommerce\Admin\Settings\SettingsOverview;
 use Yandex\Delivery\WooCommerce\Admin\Settings\ShippingInstanceOverview;
 use Yandex\Delivery\WooCommerce\Application\Shipment\Runtime\ShipmentRuntimeConfiguration;
@@ -114,6 +115,7 @@ final class SettingsPageRenderer
         $this->renderWarehouses($overview, $warehouseRegistryUrl, $handoffNonce);
         $this->renderQuickProfile(
             $profile,
+            $settings,
             $pageUrls[ self::PAGE_DELIVERY_PROFILE ],
             $overview->isConnectionConfigured()
                 && $overview->hasDeliverySource()
@@ -660,8 +662,11 @@ final class SettingsPageRenderer
         echo esc_html__('Save handoff method', 'yandex-delivery-for-woocommerce') . '</button></p></div></details>';
     }
 
-    /** @param array<string,mixed> $profile */
-    private function renderQuickProfile(array $profile, string $deliveryProfileUrl, bool $open): void
+    /**
+     * @param array<string,mixed> $profile
+     * @param array<string,mixed> $settings
+     */
+    private function renderQuickProfile(array $profile, array $settings, string $deliveryProfileUrl, bool $open): void
     {
         $shipping = $profile['shipping'];
         $fallback = $profile['product_physical_fallback'];
@@ -717,6 +722,7 @@ final class SettingsPageRenderer
             $yesNo,
             '',
         );
+        $this->renderQuickCreationMode($settings);
         $this->renderCombineItemsRow(
             'ydwc-quick-combine-order-items',
             'yandex_delivery_settings[quick_setup][combine_order_items]',
@@ -727,6 +733,34 @@ final class SettingsPageRenderer
         echo esc_html__('Save basic delivery settings', 'yandex-delivery-for-woocommerce') . '</button></p></form>';
         echo '<p class="ydwc-card__actions"><a href="' . esc_url($deliveryProfileUrl) . '">';
         echo esc_html__('Open full delivery profile', 'yandex-delivery-for-woocommerce') . '</a></p></div></details>';
+    }
+
+    /** @param array<string,mixed> $settings */
+    private function renderQuickCreationMode(array $settings): void
+    {
+        try {
+            $runtime = (new ShipmentRuntimeSettingsCodec())->fromSettings($settings);
+        } catch (InvalidArgumentException $exception) {
+            // Keep the other Quick Setup controls available if automation settings cannot be read.
+            return;
+        }
+        $statusLabels = $this->createTriggerLabels();
+        $manual = ShipmentRuntimeConfiguration::MANUAL_CREATE;
+        $this->renderSelectRow(
+            'ydwc-quick-shipment-creation-mode',
+            'yandex_delivery_settings[quick_setup][shipment_creation_mode]',
+            __('How should shipments be created in Yandex Delivery?', 'yandex-delivery-for-woocommerce'),
+            $manual === $runtime->createTrigger() ? $manual : 'automatic',
+            [
+                $manual => __('Manually from the order page', 'yandex-delivery-for-woocommerce'),
+                'automatic' => sprintf(
+                    /* translators: %s: WooCommerce order status. */
+                    __('Automatically when the order status changes to “%s”', 'yandex-delivery-for-woocommerce'),
+                    $statusLabels[ QuickSetupFormCodec::automaticTrigger($runtime) ],
+                ),
+            ],
+            '',
+        );
     }
 
     private function renderShippingInstances(SettingsOverview $overview, string $shippingSettingsUrl): void
@@ -1110,6 +1144,7 @@ final class SettingsPageRenderer
     private function createTriggerLabels(): array
     {
         $labels = [
+            ShipmentRuntimeConfiguration::MANUAL_CREATE => __('Manual only (from the order page)', 'yandex-delivery-for-woocommerce'),
             'pending' => __('Pending payment', 'yandex-delivery-for-woocommerce'),
             'processing' => __('Processing', 'yandex-delivery-for-woocommerce'),
             'on-hold' => __('On hold', 'yandex-delivery-for-woocommerce'),

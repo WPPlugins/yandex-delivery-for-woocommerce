@@ -18,7 +18,13 @@ final class ShipmentRuntimeSettingsCodec
     public const SECTION_TECHNICAL = 'technical';
     public const SECTION_RETENTION = 'retention';
 
-    private const CREATE_TRIGGERS = [ 'processing', 'completed', 'pending', 'on-hold' ];
+    private const CREATE_TRIGGERS = [
+        'processing',
+        'completed',
+        'pending',
+        'on-hold',
+        ShipmentRuntimeConfiguration::MANUAL_CREATE,
+    ];
     private const ORDER_STATUSES = [
         'pending',
         'processing',

@@ -97,7 +97,7 @@
 
     <section id="instances">
       <h2>4. Shipping zones и instance settings</h2>
-      <p><strong>Quick Setup</strong> сохраняет только четыре базовых решения: courier enabled, pickup enabled, map/list и включение product physical fallback. Точные customer-facing names, pickup filters, item services, pricing/payment rules и значения fallback находятся на странице <strong>Delivery profile</strong>; сохранение короткой формы не сбрасывает эти детальные значения.</p>
+      <p>В быстрой настройке выберите способы доставки, отображение ПВЗ, резервные габариты и объединение товаров в коробку. В поле «Как создавать отправления в Яндекс Доставке?» выберите ручное создание из карточки заказа или автоматическое при переходе в указанный статус. Изменить статус можно на странице «Автоматизация».</p>
       <ol>
         <li>Перейдите по next-action из Quick Setup либо откройте <strong>WooCommerce → Настройки → Доставка → Зоны доставки</strong>.</li>
         <li>Добавьте или откройте способ <strong>Яндекс Доставка</strong> в каждой нужной зоне. Цена, доступность, pickup и payment rules принадлежат именно instance, а не глобальной странице плагина.</li>
@@ -179,7 +179,7 @@
       <table>
         <thead><tr><th>Site-wide параметр</th><th>Default 0.1.0</th><th>Допустимый диапазон</th></tr></thead>
         <tbody>
-          <tr data-runtime-default="create_trigger" data-default-value="processing"><td>Create shipment when order becomes</td><td>processing</td><td>pending, processing, on-hold, completed</td></tr>
+          <tr data-runtime-default="create_trigger" data-default-value="processing"><td>Create shipment when order becomes</td><td>processing</td><td>pending, processing, on-hold, completed; manual — только вручную из карточки заказа</td></tr>
           <tr data-runtime-default="payment_gateways" data-default-value="[]"><td>Wait for confirmed payment</td><td>Нет gateway</td><td>Выбранные Woo payment gateways</td></tr>
           <tr data-runtime-default="fallback_enabled" data-default-value="no"><td>Product physical fallback</td><td>Выключен</td><td>Явный opt-in</td></tr>
           <tr data-runtime-default="fallback_weight" data-default-value="1"><td>Fallback weight</td><td>1 kg</td><td>Положительное значение</td></tr>

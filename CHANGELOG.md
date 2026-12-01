@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.16 — 2026-12-01
+
+- Choose manual or automatic shipment creation in Quick Setup or Automation. In manual mode, create the shipment from the WooCommerce order when the parcels are ready.
+- Distribute order items across parcels by dragging them or using the move button. Split quantities between parcels and enter the measured dimensions and gross weight before creating the shipment.
+- Limit the quantity in each parcel to the units available in the order after packing other parcels.
+
 ## 1.0.15 — 2026-11-30
 
 - Continue a paused shipment from the WooCommerce order screen after a payment refusal. Review any changed delivery price or time window before confirming a replacement offer.

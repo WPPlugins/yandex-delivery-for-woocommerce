@@ -9,6 +9,8 @@ namespace Yandex\Delivery\WooCommerce\Application\Shipment\Runtime;
  */
 final class ShipmentRuntimeConfiguration
 {
+    public const MANUAL_CREATE = 'manual';
+
     /** @var int */
     private $schemaVersion;
 

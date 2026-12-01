@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress\ActionScheduler\ShipmentCreate;
 
 use DateTimeImmutable;
+use Yandex\Delivery\WooCommerce\Application\Shipment\Runtime\ShipmentRuntimeConfiguration;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ScheduledTask;
 use Yandex\Delivery\WooCommerce\Domain\ValueObject\ShipmentKey;
 use Yandex\Delivery\WooCommerce\Ports\Scheduler;
@@ -36,10 +37,16 @@ final class ActionSchedulerShipmentCreateEnqueuer
         } : $now;
     }
 
+    public function isTriggeredBy(string $orderStatus): bool
+    {
+        return ShipmentRuntimeConfiguration::MANUAL_CREATE !== $this->configuredStatus
+            && self::normalizeStatus($orderStatus) === $this->configuredStatus;
+    }
+
     /** Returns true only when the configured status caused an enqueue attempt. */
     public function enqueueForOrderStatus(string $orderStatus, ShipmentKey $shipmentKey, string $correlationId): bool
     {
-        if (self::normalizeStatus($orderStatus) !== $this->configuredStatus) {
+        if (! $this->isTriggeredBy($orderStatus)) {
             return false;
         }
 

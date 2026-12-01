@@ -160,7 +160,7 @@ final class MerchantRegistrar
 
     public function onOrderStatusChanged(int $orderId, string $from, string $to, \WC_Order $order): void
     {
-        if ($this->normalizeStatus($to) !== $this->normalizeStatus($this->configuration->createTrigger())) {
+        if (! $this->shipmentCreateEnqueuer->isTriggeredBy($to)) {
             return;
         }
         if ($this->mustWaitForPayment($order)) {
@@ -175,11 +175,8 @@ final class MerchantRegistrar
         if (! $order instanceof \WC_Order || ! method_exists($order, 'get_status')) {
             return;
         }
-        $status = $this->normalizeStatus((string) $order->get_status());
-        if (
-            $status !== $this->normalizeStatus($this->configuration->createTrigger())
-            || $this->mustWaitForPayment($order)
-        ) {
+        $status = (string) $order->get_status();
+        if (! $this->shipmentCreateEnqueuer->isTriggeredBy($status) || $this->mustWaitForPayment($order)) {
             return;
         }
         $this->enqueueAutomaticShipments($order, $status);
@@ -1424,13 +1421,6 @@ final class MerchantRegistrar
         }
 
         return $version;
-    }
-
-    private function normalizeStatus(string $status): string
-    {
-        $normalized = preg_replace('/^wc-/', '', trim($status));
-
-        return strtolower(is_string($normalized) ? $normalized : '');
     }
 
     private function report(string $code, string $operation, Throwable $failure): void

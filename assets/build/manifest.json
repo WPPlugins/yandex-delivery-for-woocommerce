@@ -34,12 +34,12 @@
     {
       "file": "merchant.css",
       "entry": null,
-      "bytes": 32756
+      "bytes": 35139
     },
     {
       "file": "merchant.js",
       "entry": "assets/src/merchant/runtime/index.js",
-      "bytes": 95744
+      "bytes": 101478
     },
     {
       "file": "point-picker.js",

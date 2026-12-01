@@ -5,7 +5,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 7.3.0
 WC tested up to: 11.2.2
-Stable tag: 1.0.15
+Stable tag: 1.0.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,12 @@ This plugin is distributed under the GNU General Public License, version 2 or, a
 See LICENSE for the complete terms. Yandex Delivery and Yandex Maps services are subject to their separate terms.
 
 == Changelog ==
+
+= 1.0.16 =
+
+* Choose manual or automatic shipment creation in Quick Setup or Automation. In manual mode, create the shipment from the WooCommerce order when the parcels are ready.
+* Distribute order items across parcels by dragging them or using the move button. Split quantities between parcels and enter the measured dimensions and gross weight before creating the shipment.
+* Limit the quantity in each parcel to the units available in the order after packing other parcels.
 
 = 1.0.15 =
 
