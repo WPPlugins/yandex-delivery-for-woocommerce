@@ -1144,7 +1144,7 @@ final class CheckoutModule implements FeatureModule
         }
         foreach ($targets as $target) {
             if ($target['write']) {
-                $this->writePreparedItem($target['item'], $target['record'], $aggregate);
+                self::writePreparedItem($target['item'], $target['record'], $aggregate);
             }
         }
         if ($saveItems) {
@@ -1381,7 +1381,7 @@ final class CheckoutModule implements FeatureModule
      * @param object $item
      * @param array<string, mixed> $record
      */
-    private function writePreparedItem(
+    public static function writePreparedItem(
         $item,
         array $record,
         PreparedAggregateEvidence $aggregate
@@ -1390,27 +1390,27 @@ final class CheckoutModule implements FeatureModule
         $selection = $evidence->getDestination()->getSelection();
         if ($selection instanceof SelectionSnapshot) {
             $quote = $evidence->getQuote();
-            $this->writeItemMeta(
+            self::writeItemMeta(
                 $item,
                 InternalShippingItemMeta::PICKUP_POINT_ID,
                 $selection->getPickupPoint()->getId(),
             );
-            $this->writeItemMeta($item, InternalShippingItemMeta::QUOTE_REFERENCE, $quote->getQuoteId());
-            $this->writeItemMeta(
+            self::writeItemMeta($item, InternalShippingItemMeta::QUOTE_REFERENCE, $quote->getQuoteId());
+            self::writeItemMeta(
                 $item,
                 InternalShippingItemMeta::RATE_MINOR_UNITS,
                 $quote->getAdjustedPrice()->getMinorUnits(),
             );
         }
-        foreach ($this->groupItemMetadata($aggregate, $record['identity']) as $key => $value) {
-            $this->writeItemMeta($item, $key, $value);
+        foreach (self::groupItemMetadata($aggregate, $record['identity']) as $key => $value) {
+            self::writeItemMeta($item, $key, $value);
         }
         if ($aggregate->isCanonicalOwner($record['identity'])) {
-            $this->writeItemMeta($item, self::AGGREGATE_META, $aggregate->json());
-            $this->writeItemMeta($item, self::AGGREGATE_HASH_META, $aggregate->sha256());
+            self::writeItemMeta($item, self::AGGREGATE_META, $aggregate->json());
+            self::writeItemMeta($item, self::AGGREGATE_HASH_META, $aggregate->sha256());
         }
-        $this->writeItemMeta($item, self::EVIDENCE_META, $evidence->json());
-        $this->writeItemMeta($item, self::EVIDENCE_HASH_META, $evidence->sha256());
+        self::writeItemMeta($item, self::EVIDENCE_META, $evidence->json());
+        self::writeItemMeta($item, self::EVIDENCE_HASH_META, $evidence->sha256());
     }
 
     /**
@@ -1463,7 +1463,7 @@ final class CheckoutModule implements FeatureModule
     }
 
     /** @return array<string, int|string> */
-    private function groupItemMetadata(
+    private static function groupItemMetadata(
         PreparedAggregateEvidence $aggregate,
         PackageIdentity $identity
     ): array {
@@ -1486,7 +1486,7 @@ final class CheckoutModule implements FeatureModule
         PreparedAggregateEvidence $aggregate,
         bool $hasPersistedEvidence
     ): void {
-        foreach ($this->groupItemMetadata($aggregate, $identity) as $key => $expected) {
+        foreach (self::groupItemMetadata($aggregate, $identity) as $key => $expected) {
             $current = (string) $this->readItemMeta($item, $key);
             if (
                 ('' !== $current && ! hash_equals((string) $expected, $current))
@@ -1580,7 +1580,7 @@ final class CheckoutModule implements FeatureModule
     }
 
     /** @param mixed $value */
-    private function writeItemMeta(object $item, string $key, $value): void
+    private static function writeItemMeta(object $item, string $key, $value): void
     {
         $writer = [ $item, 'update_meta_data' ];
         if (! is_callable($writer)) {

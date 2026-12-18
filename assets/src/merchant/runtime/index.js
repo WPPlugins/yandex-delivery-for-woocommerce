@@ -21,6 +21,7 @@ import {
   merchantShipmentUpdatedMessage,
 } from './messages.js';
 import { bindPlaceEditor, placePlanPayload } from './place-editor.js';
+import { mountOrderPickup } from './order-pickup.js';
 import { bindTrackingCopy } from './tracking-copy.js';
 import '../../point-picker/browser-view.css';
 import './merchant.css';
@@ -35,6 +36,7 @@ const ACTIONS = Object.freeze({
   courier: 'yandex_delivery_courier_pickup',
   document: 'yandex_delivery_document',
   places: 'yandex_delivery_places',
+  order_pickup: 'yandex_delivery_order_pickup',
 });
 
 const nonBlank = (value) => typeof value === 'string' && value.trim() !== '';
@@ -59,7 +61,7 @@ const validateConfig = (value, locationRef = window.location) => {
     throw new TypeError('Merchant configuration is invalid.');
   }
   const actionNonces = Object.freeze({ ...value.action_nonces });
-  if (!nonBlank(value.rest_nonce) || Object.keys(ACTIONS).some((name) => name !== 'continue' && !nonBlank(actionNonces[name]))) {
+  if (!nonBlank(value.rest_nonce) || Object.keys(ACTIONS).some((name) => !['continue', 'order_pickup'].includes(name) && !nonBlank(actionNonces[name]))) {
     throw new TypeError('Merchant nonces are incomplete.');
   }
   const dropoffRoutes = value.dropoff_routes;
@@ -661,6 +663,16 @@ export const mountMerchant = (rawConfig = window.YandexDeliveryMerchant, {
     bindPickupWarehouseSelection(root);
     bindShipmentActions(root, config, fetchImpl, confirmImpl);
     bindOperations(root, config, fetchImpl, confirmImpl, documentLifetime.signal);
+  });
+  documentRef.querySelectorAll('[data-ydwc-order-pickup]').forEach((root) => {
+    pickers.push(mountOrderPickup(root, {
+      findCities: async (location) => (await rest(config, config.dropoffRoutes.cities, { location }, fetchImpl)).variants,
+      request: (data) => ajax(config, 'order_pickup', {
+        order_id: root.dataset.ydwcOrderPickup, ...data,
+      }, fetchImpl, documentLifetime.signal),
+      reload: () => locationRef.reload(),
+      signal: documentLifetime.signal,
+    }));
   });
   documentRef.querySelectorAll('[data-ydwc-merchant-dropoff]').forEach((root) => {
     const picker = mountDropoff(root, config, fetchImpl, storage);

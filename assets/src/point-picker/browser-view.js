@@ -284,8 +284,9 @@ export const createBrowserPointPickerView = ({
     let locationPending = false;
     let locationRevision = 0;
     const filterStateKey = packageFilterKey(host);
-    const mapRequested = mapEnabled === true && searchScope === 'viewport';
+    const mapRequested = mapEnabled === true;
     const mapAvailable = mapRequested && typeof mapsBrowserKey === 'string' && mapsBrowserKey.trim() !== '';
+    if (catalogControls && mapAvailable) panel.classList.add('ydwc-point-picker--city-map');
     if (dialogMode) panel.dataset.mapAvailable = mapAvailable ? 'true' : 'false';
     let previousBodyOverflow = null;
     let mapMessage = '';
@@ -380,7 +381,7 @@ export const createBrowserPointPickerView = ({
           renderMapStatus();
         },
         onBoundsChange: (bounds, { userAction = true } = {}) => {
-          if (!destroyed && state.open) {
+          if (!destroyed && state.open && searchScope === 'viewport') {
             if (locationPending && !userAction) return;
             if (userAction) {
               // Layout changes only load points; a customer gesture also
@@ -447,7 +448,7 @@ export const createBrowserPointPickerView = ({
       showMap: false,
       dialogSemantics: !dialogMode,
       showClose: !dialogMode,
-      showResults: !mapAvailable,
+      showResults: !mapAvailable || searchScope === 'catalog',
       getResultStatus: () => searchPhase,
       listPageSize,
       matchesSearch,
@@ -747,6 +748,16 @@ export const createBrowserPointPickerView = ({
           searchPhase = phase;
           viewportRetry = retry;
           actions.setPoints(points);
+          if (mapView && !mapFailed && points.length) {
+            const lat = points.map((point) => point.lat);
+            const lon = points.map((point) => point.long);
+            void mapView.setViewport({
+              south: Math.max(-90, Math.min(...lat) - 0.002),
+              north: Math.min(90, Math.max(...lat) + 0.002),
+              west: Math.max(-180, Math.min(...lon) - 0.002),
+              east: Math.min(180, Math.max(...lon) + 0.002),
+            }).catch(() => {});
+          }
         },
       });
       listHost.hidden = !catalog.hasSelection();

@@ -16,6 +16,12 @@
                 "%1$d отправлений; %2$d г; %3$s м³",
                 "%1$d отправления; %2$d г; %3$s м³"
             ],
+            "%d day": [
+                "%d день",
+                "%d дня",
+                "%d дней",
+                "%d дня"
+            ],
             "%d pickup point": [
                 "%d пункт выдачи",
                 "%d пункта выдачи",
@@ -58,6 +64,12 @@
             "Calculating delivery price and time…": [
                 "Рассчитываем стоимость и срок доставки…"
             ],
+            "Cancel": [
+                "Отменить"
+            ],
+            "Cannot save. Delivery payable at pickup would change to %s.": [
+                "Нельзя сохранить ПВЗ. При выдаче за доставку пришлось бы взять %s, а в заказе указана другая сумма."
+            ],
             "Change drop-off point": [
                 "Изменить пункт приёма"
             ],
@@ -72,6 +84,9 @@
             ],
             "Choose a city from the results.": [
                 "Выберите город из результатов поиска."
+            ],
+            "Choose a city to see pickup points.": [
+                "Выберите город, чтобы увидеть пункты выдачи."
             ],
             "Choose a drop-off point": [
                 "Выберите пункт приёма"
@@ -148,6 +163,9 @@
             "Copy the selected tracking number manually.": [
                 "Скопируйте выделенный трек-номер вручную."
             ],
+            "Could not confirm the pickup point. Reload the order and check the delivery details.": [
+                "Не удалось подтвердить ПВЗ. Обновите страницу заказа и проверьте данные доставки."
+            ],
             "Could not continue the shipment. Refresh the order and try again.": [
                 "Не удалось продолжить отправку. Обновите карточку заказа и попробуйте снова."
             ],
@@ -169,6 +187,9 @@
             "Default pickup location changed. Refresh the order to confirm the latest settings.": [
                 "Основной адрес изменён. Обновите заказ, чтобы проверить актуальные настройки."
             ],
+            "Delivery in the order (before tax) %s": [
+                "Доставка в заказе без налога — %s"
+            ],
             "Delivery instructions": [
                 "Инструкции по доставке"
             ],
@@ -180,6 +201,9 @@
             ],
             "Delivery price and time is unavailable.": [
                 "Стоимость и срок доставки недоступны."
+            ],
+            "Delivery time to be confirmed": [
+                "Срок уточняется"
             ],
             "Document generation is in progress.": [
                 "Документ создаётся."
@@ -316,6 +340,9 @@
             "No drop-off points match the current search or filters.": [
                 "Нет пунктов приёма, соответствующих поиску или фильтрам."
             ],
+            "No payment at pickup": [
+                "При выдаче платить не нужно"
+            ],
             "No pickup points found.": [
                 "Пункты выдачи не найдены."
             ],
@@ -360,6 +387,9 @@
             ],
             "Partial refusal: %s": [
                 "Частичный отказ: %s"
+            ],
+            "Payment at pickup": [
+                "Оплата при получении"
             ],
             "Pickup creation is blocked because shipment dimensions or weight are incomplete.": [
                 "Создание заборки заблокировано: габариты или вес отправлений указаны не полностью."
@@ -442,6 +472,9 @@
             "Previous page": [
                 "Предыдущая страница"
             ],
+            "Recipient city": [
+                "Город получателя"
+            ],
             "Reconnect the Yandex Delivery account originally used for this shipment.": [
                 "Подключите аккаунт Яндекс Доставки, который использовался для этого отправления."
             ],
@@ -477,6 +510,9 @@
             ],
             "Retry pickup location creation": [
                 "Повторить создание адреса"
+            ],
+            "Save pickup point": [
+                "Сохранить ПВЗ"
             ],
             "Saved.": [
                 "Сохранено."
@@ -565,6 +601,9 @@
             "The order changed while this action was running. The previous saved result was kept. Refresh the order and try again.": [
                 "Заказ изменился во время выполнения действия. Предыдущий сохранённый результат не изменился. Обновите заказ и повторите попытку."
             ],
+            "The order total will not change.": [
+                "Сумма заказа не изменится."
+            ],
             "The previous creation was not found at the provider. You can retry it safely.": [
                 "Служба доставки не нашла предыдущий запрос на создание. Можно безопасно повторить попытку."
             ],
@@ -633,6 +672,9 @@
             ],
             "Yandex Delivery did not return the full price and delivery window. Try again later.": [
                 "Яндекс Доставка не вернула полную стоимость и интервал доставки. Попробуйте позже."
+            ],
+            "Yandex Delivery estimate %s": [
+                "Расчёт Яндекс Доставки — %s"
             ],
             "Yandex Delivery has not confirmed the shipment yet. You can check again later.": [
                 "Подтверждение отправления в Яндекс Доставке пока не найдено. Повторите проверку позже."

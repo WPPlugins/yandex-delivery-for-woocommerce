@@ -69,6 +69,7 @@ final class MerchantRegistrar
     public const WAREHOUSE_NONCE_ACTION = 'yandex_delivery_warehouse';
     public const COURIER_NONCE_ACTION   = 'yandex_delivery_courier_pickup';
     public const DOCUMENT_NONCE_ACTION  = 'yandex_delivery_document';
+    private const ORDER_PICKUP = 'yandex_delivery_order_pickup';
     public const PLACES_NONCE_ACTION    = 'yandex_delivery_places';
 
     private const SCRIPT_HANDLE = 'yandex-delivery-merchant';
@@ -150,6 +151,7 @@ final class MerchantRegistrar
         add_action('wp_ajax_yandex_delivery_courier_pickup', [ $this, 'manageCourierPickup' ], 10, 0);
         add_action('wp_ajax_yandex_delivery_document', [ $this, 'manageDocument' ], 10, 0);
         add_action('wp_ajax_yandex_delivery_document_fetch', [ $this, 'fetchDocument' ], 10, 0);
+        add_action('wp_ajax_yandex_delivery_order_pickup', [$this, 'manageOrderPickup'], 10, 0);
         add_action('wp_ajax_yandex_delivery_places', [ $this, 'managePlaces' ], 10, 0);
         add_action(ActionSchedulerRegistry::ONE_OFF_HOOK, [ $this, 'runOneOffWorker' ], 10, 3);
         add_action('yandex_delivery_woocommerce_warehouse_sync', [ $this, 'syncWarehouses' ], 10, 0);
@@ -758,6 +760,47 @@ final class MerchantRegistrar
         exit;
     }
 
+    public function manageOrderPickup(): void
+    {
+        $request = $this->post();
+        if (! $this->authorized(self::ORDER_PICKUP, $request['nonce'] ?? null)) {
+            $this->failure('forbidden', 403);
+            return;
+        }
+        try {
+            $id = $this->requiredInteger($request, 'order_id');
+            if (! Runtime\OrderPickupEditor::canEdit($id)) {
+                $this->failure('forbidden', 403);
+                return;
+            }
+            $order = wc_get_order($id);
+            if (! $order instanceof \WC_Order || 'shop_order' !== $order->get_type()) {
+                throw new InvalidArgumentException('Invalid order.');
+            }
+            $editor = new Runtime\OrderPickupEditor($this->shipmentInputs);
+            $operation = $this->requiredString($request, 'operation');
+            if ('search' === $operation) {
+                $result = $editor->search($order, $this->requiredInteger($request, 'geo_id'));
+            } elseif ('preview' === $operation) {
+                $result = $editor->preview($order, $this->requiredString($request, 'point_id'));
+            } elseif ('save' === $operation) {
+                $editor->save(
+                    $order,
+                    $this->requiredString($request, 'point_id'),
+                    $this->requiredString($request, 'confirmation'),
+                );
+                $result = ['saved' => true];
+            } else {
+                throw new InvalidArgumentException('Invalid pickup operation.');
+            }
+        } catch (Throwable $failure) {
+            $this->report('merchant.order_pickup_failed', 'order_pickup', $failure);
+            $this->failure('order_pickup_failed', 409);
+            return;
+        }
+        $this->success($result);
+    }
+
     public function managePlaces(): void
     {
         $request = $this->post();
@@ -971,6 +1014,7 @@ final class MerchantRegistrar
                 'warehouse' => $this->nonce(self::WAREHOUSE_NONCE_ACTION),
                 'courier'   => $this->nonce(self::COURIER_NONCE_ACTION),
                 'document'  => $this->nonce(self::DOCUMENT_NONCE_ACTION),
+                'order_pickup' => $this->nonce(self::ORDER_PICKUP),
                 'places'    => $this->nonce(self::PLACES_NONCE_ACTION),
             ],
             'dropoff_routes' => [

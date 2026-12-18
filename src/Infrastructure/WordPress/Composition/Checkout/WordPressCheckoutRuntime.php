@@ -206,6 +206,42 @@ final class WordPressCheckoutRuntime implements
         $this->logger        = $logger ?? new WooCommerceErrorLogger();
     }
 
+    /** @param array<int,array<string,mixed>> $packages */
+    public static function forOrder(int $orderId, array $packages, string $gateway): self
+    {
+        $rates = [];
+        foreach ($packages as $index => $package) {
+            $rates[$index] = array_key_first($package['rates']);
+        }
+        $runtime = new self(
+            null,
+            null,
+            null,
+            static function () use ($packages): array {
+                return $packages;
+            },
+            null,
+            null,
+            static function () use ($rates): array {
+                return $rates;
+            },
+            null,
+            static function () use ($gateway): array {
+                $online = in_array($gateway, ['cod', 'bacs', 'cheque'], true) ? [] : [$gateway];
+                return [
+                    'selected' => $gateway,
+                    'online' => apply_filters('yandex_delivery_checkout_online_gateway_ids', $online),
+                ];
+            },
+        );
+        $runtime->orderCacheIdentity = 'merchant-order:' . $orderId;
+
+        return $runtime;
+    }
+
+    /** @var string|null */
+    private $orderCacheIdentity;
+
     public function claim(PackageIdentity $identity): void
     {
         $this->selectionTarget = false;
@@ -1571,7 +1607,7 @@ final class WordPressCheckoutRuntime implements
         $configuration = $this->apiConfiguration($settings);
         $fetch         = new FetchDeliveryQuote(new WpHttpYandexClient($configuration));
         $cacheKey      = QuoteCacheKey::forRawQuote(
-            $this->customerCacheIdentity(),
+            $this->orderCacheIdentity ?? $this->customerCacheIdentity(),
             $configuration->getAccountFingerprint(),
             function_exists('get_current_blog_id') ? (string) get_current_blog_id() : '1',
             $configuration->getEnvironment(),

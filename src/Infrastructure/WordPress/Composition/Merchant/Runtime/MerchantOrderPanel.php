@@ -158,7 +158,24 @@ final class MerchantOrderPanel
         $workspace = $this->workspace($shippingItems, $order);
         $primary = $this->primaryAction($rows, $workspace);
         $html = '<div class="ydwc-order-workspace" data-ydwc-order-workspace>';
-        $html .= $this->workspaceSummary($workspace, $rows, $primary, $orderId);
+        $editable = OrderPickupEditor::canEdit($orderId)
+            && OrderPickupEditor::eligible($order);
+        foreach ($rows as $row) {
+            if (null !== $row['shipment'] || null !== $row['status'] || null !== $row['cancellation']) {
+                $editable = false;
+            }
+        }
+        $html .= $this->workspaceSummary($workspace, $rows, $primary, $orderId, $editable);
+        if ($editable) {
+            $city = $order->get_shipping_city() ?: $order->get_billing_city();
+            $settings = get_option(\Yandex\Delivery\WooCommerce\Admin\Settings\SettingsSchema::OPTION_NAME, []);
+            $browserKey = (string) ($settings['global']['maps_browser_key'] ?? '');
+            $pins = plugins_url('assets/images/pins', (string) constant('YDWC_PLUGIN_FILE'));
+            $html .= '<div id="ydwc-order-pickup" data-ydwc-order-pickup="' . $orderId . '"'
+                . ' data-city="' . esc_attr($city) . '" data-maps-key="' . esc_attr($browserKey) . '"'
+                . ' data-pins="' . esc_url($pins) . '"'
+                . ' data-selected="' . ('pickup' === $workspace->mode() ? '1' : '0') . '"></div>';
+        }
         $html .= '<div class="ydwc-order-workspace__shipments" aria-label="'
             . esc_attr__('Shipments', 'yandex-delivery-for-woocommerce') . '">';
         foreach ($rows as $index => $row) {
@@ -240,7 +257,8 @@ final class MerchantOrderPanel
         OrderDeliveryWorkspace $workspace,
         array $rows,
         array $primary,
-        int $orderId
+        int $orderId,
+        bool $editable
     ): string {
         $html = '<section class="ydwc-order-workspace__summary" aria-labelledby="ydwc-delivery-summary">';
         $html .= '<h3 id="ydwc-delivery-summary">' . esc_html__(
@@ -276,7 +294,7 @@ final class MerchantOrderPanel
         }
         $html .= '</dl>' . $this->trackingSummary($rows);
         if (! $workspace->isReady() && $this->hasCreateAction($rows)) {
-            $html .= $this->readinessChecklist($workspace);
+            $html .= $this->readinessChecklist($workspace, $editable);
         }
         if ('manual' === $primary['action']) {
             $url = $this->adminUrl('admin.php?page=yandex-delivery-shipments&order_id=' . $orderId);
@@ -382,7 +400,7 @@ final class MerchantOrderPanel
             . '</strong> ' . implode(' · ', $links) . '</p>';
     }
 
-    private function readinessChecklist(OrderDeliveryWorkspace $workspace): string
+    private function readinessChecklist(OrderDeliveryWorkspace $workspace, bool $editable): string
     {
         $labels = [
             OrderDeliveryWorkspaceReader::ISSUE_PACKAGE => [
@@ -408,6 +426,10 @@ final class MerchantOrderPanel
         ];
         $html = '<div class="notice notice-warning inline ydwc-readiness" data-ydwc-order-readiness><p><strong>'
             . esc_html__('Before creating the shipment', 'yandex-delivery-for-woocommerce') . '</strong></p><ul>';
+        if ($editable) {
+            $labels[OrderDeliveryWorkspaceReader::ISSUE_HANDOFF][1] = '#ydwc-order-pickup';
+            $labels[OrderDeliveryWorkspaceReader::ISSUE_DESTINATION][1] = '#ydwc-order-pickup';
+        }
         foreach ($workspace->readinessIssues() as $issue) {
             if (! isset($labels[ $issue ])) {
                 continue;

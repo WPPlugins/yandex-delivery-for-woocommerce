@@ -19,7 +19,7 @@
     {
       "file": "checkout.js",
       "entry": "assets/src/checkout/runtime/index.js",
-      "bytes": 77409
+      "bytes": 77739
     },
     {
       "file": "chunks/point-picker-RA22MMMU.js",
@@ -34,12 +34,12 @@
     {
       "file": "merchant.css",
       "entry": null,
-      "bytes": 35139
+      "bytes": 35906
     },
     {
       "file": "merchant.js",
       "entry": "assets/src/merchant/runtime/index.js",
-      "bytes": 101478
+      "bytes": 105513
     },
     {
       "file": "point-picker.js",

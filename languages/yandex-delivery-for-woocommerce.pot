@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Yandex Delivery for WooCommerce 1.0.16\n"
+"Project-Id-Version: Yandex Delivery for WooCommerce 1.0.17\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/yandex-delivery-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -100,7 +100,7 @@ msgstr ""
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:82
 #: src/Infrastructure/WordPress/Composition/Admin/AdminRegistrar.php:423
 #: src/Infrastructure/WordPress/Composition/Admin/AdminRegistrar.php:424
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:898
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:941
 #: src/Privacy/PrivacyRegistrar.php:137
 #: src/Privacy/PrivacyRegistrar.php:351
 msgid "Yandex Delivery"
@@ -147,7 +147,7 @@ msgstr ""
 #: src/Customer/Delivery/CustomerDeliveryViewReader.php:68
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:693
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:849
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:254
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:272
 msgid "Courier delivery"
 msgstr ""
 
@@ -560,15 +560,15 @@ msgid "Shipment state"
 msgstr ""
 
 #: src/Admin/Shipment/Panel/ShipmentPanel.php:40
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:267
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:285
 msgid "Delivery status"
 msgstr ""
 
 #: src/Admin/Shipment/Panel/ShipmentPanel.php:46
 #: src/Infrastructure/WooCommerce/Email/templates/emails/plain/yandex-delivery-tracking.php:21
 #: src/Infrastructure/WooCommerce/Email/templates/emails/yandex-delivery-tracking.php:24
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:366
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:725
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:384
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:747
 msgid "Track shipment"
 msgstr ""
 
@@ -712,22 +712,22 @@ msgid "Open merchant guide (version 0.1.0)"
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:194
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1230
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1274
 msgid "Shipment updated."
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:195
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1231
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1275
 msgid "Shipment was not changed."
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:196
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1334
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1378
 msgid "This action is not available for the current shipment state."
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:197
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1331
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1375
 msgid "You do not have permission to manage this delivery."
 msgstr ""
 
@@ -740,7 +740,7 @@ msgid "The shipment changed, but its current row could not be loaded."
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:200
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1348
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1392
 msgid "Yandex Delivery could not complete the shipment action. Try again later."
 msgstr ""
 
@@ -757,7 +757,7 @@ msgid "Another request is already updating this shipment."
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:204
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1342
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1386
 msgid "Yandex Delivery did not accept the cancellation."
 msgstr ""
 
@@ -844,12 +844,12 @@ msgid "Documents for selected shipments"
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:272
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:854
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:876
 msgid "Prepare labels"
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:274
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:857
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:879
 msgid "Prepare handover act"
 msgstr ""
 
@@ -869,7 +869,7 @@ msgid "Order"
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:284
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:246
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:264
 msgid "Delivery"
 msgstr ""
 
@@ -884,7 +884,7 @@ msgid "Due / last activity"
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:287
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:272
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:290
 msgid "Next step"
 msgstr ""
 
@@ -934,12 +934,13 @@ msgid "Retry"
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:370
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:571
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:593
 msgid "Refresh"
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:371
 #: src/Infrastructure/WordPress/Composition/Merchant/Runtime/PackingControls.php:53
+#: assets/src/merchant/runtime/order-pickup.js:20
 msgid "Cancel"
 msgstr ""
 
@@ -1028,7 +1029,7 @@ msgid "Wait for or refresh the delivery status."
 msgstr ""
 
 #: src/Admin/Shipment/Registry/ShipmentRegistryPageRenderer.php:543
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:354
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:372
 msgid "No action is required."
 msgstr ""
 
@@ -1241,7 +1242,7 @@ msgstr ""
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:195
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:225
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:655
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:513
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:535
 #: assets/src/admin/onboarding/warehouse/index.js:240
 msgid "Pickup location"
 msgstr ""
@@ -1394,7 +1395,7 @@ msgstr ""
 #: src/Admin/Warehouse/CourierPickup/CourierPickupPageRenderer.php:659
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1151
 #: src/Infrastructure/WordPress/Composition/Admin/SettingsPageRenderer.php:1164
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:327
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:345
 msgid "Completed"
 msgstr ""
 
@@ -1431,12 +1432,12 @@ msgid "The pickup location action request is invalid."
 msgstr ""
 
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:90
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1350
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1394
 msgid "The pickup location could not be found."
 msgstr ""
 
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:91
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1352
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1396
 msgid "The pickup location identifier cannot be changed."
 msgstr ""
 
@@ -1449,7 +1450,7 @@ msgid "Choose an active replacement source for new shipments before changing thi
 msgstr ""
 
 #: src/Admin/Warehouse/Registry/WarehouseRegistryPageRenderer.php:94
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1363
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1407
 msgid "This pickup location is used by an order or shipment and cannot be deleted."
 msgstr ""
 
@@ -1657,7 +1658,7 @@ msgstr[1] ""
 
 #. translators: 1: shipment number, 2: total shipment count.
 #: src/Customer/Delivery/CustomerDeliveryRenderer.php:33
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressCheckoutRuntime.php:1273
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressCheckoutRuntime.php:1309
 #, php-format
 msgid "Shipment %1$d of %2$d"
 msgstr ""
@@ -1819,8 +1820,9 @@ msgstr ""
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:593
 #: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:787
 #: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:821
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:454
-#, php-format
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:476
+#: assets/src/merchant/runtime/order-pickup.js:50
+#, php-format,js-format
 msgid "%d day"
 msgid_plural "%d days"
 msgstr[0] ""
@@ -1829,7 +1831,8 @@ msgstr[1] ""
 #: src/Infrastructure/WooCommerce/Shipping/YandexShippingMethod.php:510
 #: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:790
 #: src/Infrastructure/WordPress/Composition/Checkout/WordPressSelectionMutation.php:824
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:449
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:471
+#: assets/src/merchant/runtime/order-pickup.js:51
 msgid "Delivery time to be confirmed"
 msgstr ""
 
@@ -2567,7 +2570,7 @@ msgid "Add a Maps browser key or select list-only presentation for every enabled
 msgstr ""
 
 #. translators: 1: first product names, 2: number of additional products.
-#: src/Infrastructure/WordPress/Composition/Checkout/WordPressCheckoutRuntime.php:1372
+#: src/Infrastructure/WordPress/Composition/Checkout/WordPressCheckoutRuntime.php:1408
 #, php-format
 msgid "%1$s and %2$d more"
 msgstr ""
@@ -2587,95 +2590,95 @@ msgid_plural "%d shipments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:429
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:431
 msgid "Warehouses synchronized."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:442
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:444
 msgid "Default warehouse updated."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:450
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:452
 msgid "Local warehouse deleted."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:478
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:480
 msgid "Warehouse settings saved."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:488
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:490
 msgid "Warehouse status loaded."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1198
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1242
 msgid "Courier pickup updated."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1252
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1296
 msgid "Document queued."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1253
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1297
 msgid "Document status updated."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1281
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1325
 msgid "No custom shipment places are saved."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1282
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1326
 msgid "Shipment places saved."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1337
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1381
 msgid "The shipment could not be created from the current order data."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1340
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1384
 msgid "Another shipment operation is already in progress. Refresh the order and try again."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1345
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1389
 msgid "The delivery result is uncertain and must be reviewed manually."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1354
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1398
 msgid "Choose another default warehouse before deleting this one."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1360
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1404
 msgid "Choose an active replacement before changing the default warehouse."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1366
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1410
 msgid "The document could not be prepared. Try again later."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1369
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1413
 msgid "The document could not be opened. Prepare it again and retry."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1372
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1416
 msgid "Shipment places could not be saved. Check the data and try again."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1375
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1419
 msgid "The warehouse request could not be completed. Check the data and try again."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1377
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1421
 msgid "Drop-off points could not be loaded. Try again later."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1379
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1423
 msgid "Courier pickup could not be updated. Refresh the order and try again."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1384
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1428
 msgid "The request is invalid. Refresh the order and try again."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1389
+#: src/Infrastructure/WordPress/Composition/Merchant/MerchantRegistrar.php:1433
 msgid "The delivery request could not be completed. Try again."
 msgstr ""
 
@@ -2693,319 +2696,319 @@ msgstr ""
 msgid "Yandex Delivery shipment %1$d of %2$d"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:163
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:180
 msgid "Shipments"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:253
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:271
 #: src/Privacy/PrivacyRegistrar.php:322
 #: assets/src/point-picker/projection/customer-point.js:164
 #: assets/src/point-picker/render/index.js:171
 msgid "Pickup point"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:255
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:273
 msgid "Method"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:258
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:276
 msgid "Destination"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:262
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:280
 msgid "Price and delivery time"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:285
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:303
 msgid "Open manual review"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:299
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:497
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:317
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:519
 msgid "Shipment paused"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:302
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:320
 msgid "Needs manual review"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:319
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:486
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:337
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:508
 msgid "Not created"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:330
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:348
 msgid "In progress"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:340
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:358
 msgid "Review the saved shipment state; do not create it again."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:343
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:361
 msgid "Fix the readiness items below before creating the shipment."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:346
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:364
 msgid "Create the next shipment."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:350
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:368
 msgid "Review the latest delivery status."
 msgstr ""
 
 #. translators: %d: shipment position.
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:369
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:387
 #, php-format
 msgid "Track shipment %d"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:381
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:399
 msgid "Tracking:"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:389
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:407
 msgid "Package data is incomplete."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:393
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:411
 msgid "The courier address or pickup point evidence is incomplete."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:397
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:415
 msgid "The frozen source warehouse is unavailable."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:401
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:419
 msgid "The order payment method is not ready for handoff."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:405
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:423
 msgid "Frozen delivery evidence is missing or invalid."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:410
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:428
 msgid "Before creating the shipment"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:417
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:439
 msgid "Fix this"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:503
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:525
 msgid "Waiting for the first status"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:518
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:540
 msgid "Frozen price and delivery time"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:525
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:547
 msgid "Delivery status:"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:529
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:551
 msgid "The shipment was created. Its status will update automatically."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:537
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:559
 msgid "The delivery result is uncertain. Do not repeat the action; review the shipment manually."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:544
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:566
 msgid "Yandex Delivery did not accept the cancellation. Review the status before another action."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:550
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:572
 msgid "Shipment actions"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:555
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:577
 msgid "Create shipment"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:577
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:599
 msgid "Cancel this shipment? This action cannot be undone."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:581
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:603
 msgid "Cancel shipment"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:586
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:608
 msgid "Status history"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:601
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:623
 msgid "Technical details"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:614
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:637
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:636
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:659
 msgid "The offer expired. Continuing requests a new offer using the saved shipment."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:618
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:640
 msgid "Review the new terms below. Continuing confirms this offer."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:623
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:645
 msgid "Insufficient funds. Top up your Yandex Delivery account. Continuing requests a new offer."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:627
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:649
 msgid "Insufficient funds. Top up your Yandex Delivery account. Continuing retries confirmation."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:632
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:654
 msgid "Yandex Delivery rejected the payment method. Check payment in your account before continuing."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:642
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:664
 msgid "Continuing checks whether Yandex Delivery already created the shipment."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:658
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:680
 msgid "New delivery cost"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:665
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:687
 msgid "New pickup window (UTC)"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:666
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:688
 msgid "New delivery window (UTC)"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:674
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:696
 msgid "Continue shipment"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:719
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:741
 msgid "Current delivery status:"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:730
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:752
 msgid "Final delivery status:"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:748
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:770
 msgid "Delivery status history"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:766
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:788
 msgid "Packaging"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:769
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:791
 msgid "Package details are unavailable. Refresh the order before editing shipment packages."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:785
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:807
 msgid "No shippable order items are available for package editing."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:801
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:823
 msgid "Saved package details could not be loaded. Refresh the order before editing shipment packages."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:808
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:830
 msgid "Check each parcel and assign every shippable order item before creating the shipment."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:813
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:835
 #: src/Infrastructure/WordPress/Composition/Merchant/Runtime/PackingControls.php:47
 msgid "Package"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:814
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:836
 msgid "Shipment package editor"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:827
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:849
 msgid "Save shipment packages"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:841
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:863
 msgid "Documents"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:846
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:868
 msgid "Shipment documents"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:848
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:870
 msgid "Prepare shipping labels or the handover act for this confirmed shipment."
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:892
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:914
 msgid "New package"
 msgstr ""
 
 #. translators: %d: package position in the shipment.
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:895
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:917
 #, php-format
 msgid "Package %d"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:901
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:923
 msgid "Package barcode"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:907
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:929
 msgid "Length (mm)"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:913
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:935
 msgid "Width (mm)"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:919
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:941
 msgid "Height (mm)"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:925
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:947
 msgid "Packed weight (g)"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:931
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:953
 msgid "Use item dimensions and weight"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:933
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:955
 msgid "Order items in this package"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:943
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:965
 msgid "Remove package"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:968
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:990
 msgid "Order item"
 msgstr ""
 
 #. translators: 1: order item name, 2: item quantity in the order.
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:973
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:995
 #, php-format
 msgid "%1$s — %2$d unit"
 msgid_plural "%1$s — %2$d units"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:980
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:1002
 #: src/Infrastructure/WordPress/Composition/Merchant/Runtime/PackingControls.php:48
 msgid "Quantity in package"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:987
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:1009
 msgid "Move"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:989
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:1011
 msgid "Remove order item"
 msgstr ""
 
-#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:1079
+#: src/Infrastructure/WordPress/Composition/Merchant/Runtime/MerchantOrderPanel.php:1101
 msgid "Copy tracking number"
 msgstr ""
 
@@ -3670,20 +3673,62 @@ msgid_plural "%1$d shipments; %2$d g; %3$s m³"
 msgstr[0] ""
 msgstr[1] ""
 
+#: assets/src/merchant/runtime/order-pickup.js:16
+msgid "Save pickup point"
+msgstr ""
+
+#: assets/src/merchant/runtime/order-pickup.js:53
+msgid "Payment at pickup"
+msgstr ""
+
+#: assets/src/merchant/runtime/order-pickup.js:54
+msgid "No payment at pickup"
+msgstr ""
+
+#: assets/src/merchant/runtime/order-pickup.js:56
+#, js-format
+msgid "Cannot save. Delivery payable at pickup would change to %s."
+msgstr ""
+
+#: assets/src/merchant/runtime/order-pickup.js:57
+msgid "The order total will not change."
+msgstr ""
+
+#: assets/src/merchant/runtime/order-pickup.js:59
+#, js-format
+msgid "Delivery in the order (before tax) %s"
+msgstr ""
+
+#: assets/src/merchant/runtime/order-pickup.js:60
+#, js-format
+msgid "Yandex Delivery estimate %s"
+msgstr ""
+
+#: assets/src/merchant/runtime/order-pickup.js:71
+#: assets/src/point-picker/browser-view.js:9
+msgid "Change pickup point"
+msgstr ""
+
+#: assets/src/merchant/runtime/order-pickup.js:72
+#: assets/src/point-picker/browser-view.js:8
+msgid "Choose pickup point"
+msgstr ""
+
+#: assets/src/merchant/runtime/order-pickup.js:73
+#: assets/src/point-picker/browser-view.js:17
+msgid "Updating delivery price and time…"
+msgstr ""
+
+#: assets/src/merchant/runtime/order-pickup.js:117
+msgid "Could not confirm the pickup point. Reload the order and check the delivery details."
+msgstr ""
+
 #: assets/src/merchant/runtime/tracking-copy.js:14
 msgid "Tracking number copied."
 msgstr ""
 
 #: assets/src/merchant/runtime/tracking-copy.js:22
 msgid "Copy the selected tracking number manually."
-msgstr ""
-
-#: assets/src/point-picker/browser-view.js:8
-msgid "Choose pickup point"
-msgstr ""
-
-#: assets/src/point-picker/browser-view.js:9
-msgid "Change pickup point"
 msgstr ""
 
 #: assets/src/point-picker/browser-view.js:10
@@ -3715,10 +3760,6 @@ msgstr ""
 #: assets/src/point-picker/browser-view.js:16
 #: assets/src/point-picker/map/yandex-maps.js:260
 msgid "Saving pickup point…"
-msgstr ""
-
-#: assets/src/point-picker/browser-view.js:17
-msgid "Updating delivery price and time…"
 msgstr ""
 
 #: assets/src/point-picker/browser-view.js:18
@@ -3806,30 +3847,30 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:312
+#: assets/src/point-picker/browser-view.js:313
 #: assets/src/point-picker/map/yandex-maps.js:351
 #: assets/src/point-picker/map/yandex-maps.js:414
 msgid "Loading map…"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:339
-#: assets/src/point-picker/browser-view.js:373
+#: assets/src/point-picker/browser-view.js:340
+#: assets/src/point-picker/browser-view.js:374
 #: assets/src/point-picker/map/yandex-maps.js:393
 msgid "Map unavailable. Use the pickup point list."
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:473
+#: assets/src/point-picker/browser-view.js:474
 msgid "Open pickup points to compare delivery prices on the map."
 msgstr ""
 
 #. translators: %s: selected pickup point name.
-#: assets/src/point-picker/browser-view.js:674
+#: assets/src/point-picker/browser-view.js:675
 #: assets/src/point-picker/projection/customer-point.js:171
 #, js-format
 msgid "Selected: %s"
 msgstr ""
 
-#: assets/src/point-picker/browser-view.js:677
+#: assets/src/point-picker/browser-view.js:678
 msgid "Pickup point selected."
 msgstr ""
 
@@ -3854,36 +3895,43 @@ msgid_plural "Pickup points map, %d locations"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/src/point-picker/merchant/dropoff-city-control.js:11
+#: assets/src/point-picker/merchant/dropoff-city-control.js:12
+msgid "Recipient city"
+msgstr ""
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:13
 msgid "Drop-off city"
 msgstr ""
 
-#: assets/src/point-picker/merchant/dropoff-city-control.js:20
-msgid "Find city"
+#: assets/src/point-picker/merchant/dropoff-city-control.js:15
+msgid "Choose a city to see pickup points."
 msgstr ""
 
-#: assets/src/point-picker/merchant/dropoff-city-control.js:24
-#: assets/src/point-picker/merchant/dropoff-city-control.js:57
+#: assets/src/point-picker/merchant/dropoff-city-control.js:16
 msgid "Enter and choose a city to load drop-off points."
 msgstr ""
 
-#: assets/src/point-picker/merchant/dropoff-city-control.js:65
+#: assets/src/point-picker/merchant/dropoff-city-control.js:26
+msgid "Find city"
+msgstr ""
+
+#: assets/src/point-picker/merchant/dropoff-city-control.js:71
 msgid "Enter a city name."
 msgstr ""
 
-#: assets/src/point-picker/merchant/dropoff-city-control.js:69
+#: assets/src/point-picker/merchant/dropoff-city-control.js:75
 msgid "Searching for cities…"
 msgstr ""
 
-#: assets/src/point-picker/merchant/dropoff-city-control.js:78
+#: assets/src/point-picker/merchant/dropoff-city-control.js:84
 msgid "Choose a city from the results."
 msgstr ""
 
-#: assets/src/point-picker/merchant/dropoff-city-control.js:79
+#: assets/src/point-picker/merchant/dropoff-city-control.js:85
 msgid "No cities found. Try a more specific name."
 msgstr ""
 
-#: assets/src/point-picker/merchant/dropoff-city-control.js:100
+#: assets/src/point-picker/merchant/dropoff-city-control.js:106
 msgid "Cities could not be loaded. Try again."
 msgstr ""
 

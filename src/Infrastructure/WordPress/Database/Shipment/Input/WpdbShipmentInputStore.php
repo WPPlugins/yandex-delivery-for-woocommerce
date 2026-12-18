@@ -138,7 +138,6 @@ final class WpdbShipmentInputStore
     /** Caller holds the shipment creation lock and the order-wide transaction. */
     public function replacePayment(ShipmentInputRecord $before, PreparedEvidence $after): void
     {
-        $wpdb = $this->wpdb;
         $oldPayload = $before->getEvidence()->payload();
         $newPayload = $after->payload();
         unset($oldPayload['payment_decision'], $oldPayload['payment_gateway_id']);
@@ -146,6 +145,26 @@ final class WpdbShipmentInputStore
         if ($oldPayload !== $newPayload || self::SCHEMA_VERSION !== $before->getSchemaVersion()) {
             throw new RuntimeException('persistence_conflict');
         }
+        $this->replace($before, $after);
+    }
+
+    /** The caller holds the creation lock and has revalidated every leg of the new pickup offer. */
+    public function replacePickup(ShipmentInputRecord $before, PreparedEvidence $after): void
+    {
+        if (
+            null === $after->getDestination()->getSelection()
+            || null === $before->getEvidence()->getDestination()->getSelection()
+            || $before->getEvidence()->packageIdentityKey() !== $after->packageIdentityKey()
+            || self::SCHEMA_VERSION !== $before->getSchemaVersion()
+        ) {
+            throw new RuntimeException('persistence_conflict');
+        }
+        $this->replace($before, $after);
+    }
+
+    private function replace(ShipmentInputRecord $before, PreparedEvidence $after): void
+    {
+        $wpdb = $this->wpdb;
         if (hash_equals($before->getPayloadSha256(), $after->sha256())) {
             return;
         }

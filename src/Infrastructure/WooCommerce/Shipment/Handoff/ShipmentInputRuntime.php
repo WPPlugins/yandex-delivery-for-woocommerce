@@ -36,6 +36,8 @@ use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Order\Package\Shippin
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\Shipment\Identity\WpdbOperatorRequestIdentityStore;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\Shipment\Input\ShipmentInputRecord;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\Shipment\Input\WpdbShipmentInputStore;
+use Yandex\Delivery\WooCommerce\Module\Checkout\CheckoutModule;
+use Yandex\Delivery\WooCommerce\Module\Checkout\PreparedOrderEvidence;
 use Yandex\Delivery\WooCommerce\Module\Checkout\PreparedEvidence;
 use Yandex\Delivery\WooCommerce\Module\Checkout\PreparedEvidenceException;
 use Yandex\Delivery\WooCommerce\Module\Checkout\PreparedAggregateEvidence;
@@ -237,6 +239,19 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
         if ([] === $items) {
             return false;
         }
+        return $this->withCreationLocks($order, $items, $lock, function () use (
+            $order,
+            $items,
+            $resolvePayment,
+            $shipments
+        ): bool {
+            return $this->synchronizePaymentOwned($order, $items, $resolvePayment, $shipments);
+        });
+    }
+
+    /** @param \WC_Order_Item_Shipping[] $items */
+    private function withCreationLocks(\WC_Order $order, array $items, ShipmentLock $lock, callable $work): bool
+    {
         usort($items, function ($left, $right): int {
             return $this->itemId($left) <=> $this->itemId($right);
         });
@@ -250,7 +265,7 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
                 $held[] = $key;
             }
 
-            return $this->synchronizePaymentOwned($order, $items, $resolvePayment, $shipments);
+            return $work();
         } finally {
             foreach (array_reverse($held) as $key) {
                 $lock->release($key);
@@ -340,7 +355,7 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
             $aggregate->getCanonicalOwner(),
             array_values($after),
         );
-        $this->paymentTransaction('START TRANSACTION');
+        $this->transaction('START TRANSACTION');
         try {
             $prepared = $this->prepareOrder($order);
             if (! $prepared->isComplete()) {
@@ -366,9 +381,9 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
                 }
             }
             $this->assertAggregateGroup($items, $after);
-            $this->paymentTransaction('COMMIT');
+            $this->transaction('COMMIT');
         } catch (\Throwable $exception) {
-            $this->paymentTransaction('ROLLBACK');
+            $this->transaction('ROLLBACK');
             throw $exception;
         } finally {
             // WC metadata may have been cached before commit (or rollback).
@@ -383,7 +398,119 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
         return true;
     }
 
-    private function paymentTransaction(string $command): void
+    /**
+     * Re-read the order under the same locks as offer creation. The callback
+     * resolves the fresh quote before any local transaction starts.
+     * @param callable(\WC_Order):PreparedOrderEvidence $confirmed
+     */
+    public function changePickup(\WC_Order $order, ShipmentLock $lock, callable $confirmed): void
+    {
+        /** @var \WC_Order_Item_Shipping[] $items */
+        $items = $this->yandexItems($order);
+        $this->withCreationLocks($order, $items, $lock, function () use ($order, $items, $confirmed): bool {
+            $fresh = call_user_func($this->orderLoader, $order->get_id());
+            if (
+                ! $fresh instanceof \WC_Order || [] === $items
+                || array_map([$this, 'itemId'], $items) !== array_map([$this, 'itemId'], $this->yandexItems($fresh))
+            ) {
+                throw new ShipmentInputException('claim_conflict');
+            }
+            $prepared = $confirmed($fresh);
+            $this->persistPickup($fresh, $prepared);
+
+            return true;
+        });
+    }
+
+    private function persistPickup(\WC_Order $order, PreparedOrderEvidence $prepared): void
+    {
+        $aggregate = $prepared->getAggregate();
+        /** @var \WC_Order_Item_Shipping[] $items */
+        $items = $this->yandexItems($order);
+        if (null === $aggregate || 'pickup' !== $aggregate->getMode() || count($items) !== $aggregate->getLegCount()) {
+            throw new ShipmentInputException('aggregate_mismatch');
+        }
+        $records = [];
+        foreach ($prepared->getRecords() as $record) {
+            $records[$record['identity']->getScope()->getPackageKey()] = $record;
+        }
+        /** @var \WC_Order_Item_Product[] $lines */
+        $lines = $order->get_items('line_item');
+        $this->transaction('START TRANSACTION');
+        try {
+            foreach ($items as $item) {
+                $package = 1 === count($items) ? array_key_first($records) : $this->linePackageKey($item);
+                if (! isset($records[$package])) {
+                    throw new ShipmentInputException('aggregate_mismatch');
+                }
+                $record = $records[$package];
+                unset($records[$package]);
+                $evidence = $record['evidence'];
+                $key = new ShipmentKey($this->stableSiteId(), (int) $order->get_id(), $this->itemId($item));
+                $old = $this->inputs->find($key);
+                $previous = null === $old ? null : $old->getEvidence();
+                if ('' !== $this->meta($item, InternalShippingItemMeta::PREPARED_EVIDENCE)) {
+                    $live = $this->readEvidence($item);
+                    if (null !== $previous && $previous->sha256() !== $live->sha256()) {
+                        throw new ShipmentInputException('persistence_conflict');
+                    }
+                    $previous = $live;
+                }
+                if (null !== $previous) {
+                    if ($previous->getPaymentDecision()->getValue() !== $evidence->getPaymentDecision()->getValue()) {
+                        throw new ShipmentInputException('payment_mismatch');
+                    }
+                    if ($previous->getSource() !== $evidence->getSource()) {
+                        throw new ShipmentInputException('package_drift');
+                    }
+                }
+                if (null !== $old) {
+                    $this->inputs->replacePickup($old, $evidence);
+                }
+                if (1 === count($items)) {
+                    foreach ($lines as $line) {
+                        $product = $line->get_product();
+                        if ('' === $this->linePackageKey($line) && $product && $product->needs_shipping()) {
+                            $line->update_meta_data(InternalShippingItemMeta::PACKAGE_KEY, (string) $package);
+                            $line->save_meta_data();
+                            $line->read_meta_data(true);
+                        }
+                    }
+                }
+                foreach (['_ydwc_pickup_selection_required', '_ydwc_pickup_estimate_available'] as $flag) {
+                    $item->delete_meta_data($flag);
+                }
+                if (! $aggregate->isCanonicalOwner($record['identity'])) {
+                    $item->delete_meta_data(InternalShippingItemMeta::AGGREGATE_EVIDENCE);
+                    $item->delete_meta_data(InternalShippingItemMeta::AGGREGATE_EVIDENCE_HASH);
+                }
+                CheckoutModule::writePreparedItem($item, $record, $aggregate);
+                $this->itemMapper->associate($item, $record['identity'], $evidence->getQuote()->getFingerprint());
+                $item->read_meta_data(true);
+                if (! hash_equals($evidence->sha256(), $this->readEvidence($item)->sha256())) {
+                    throw new ShipmentInputException('persistence_conflict');
+                }
+                $resolved = (new ResolvedPackageSnapshotCodec())->decode($evidence->payload()['resolved']);
+                $this->currentResolvedPackage($order, $resolved);
+            }
+            if (! $this->prepareOrder($order)->isComplete()) {
+                throw new ShipmentInputException('persistence_conflict');
+            }
+            $this->transaction('COMMIT');
+        } catch (\Throwable $failure) {
+            $this->transaction('ROLLBACK');
+            throw $failure;
+        } finally {
+            if (class_exists('WC_Cache_Helper')) {
+                \WC_Cache_Helper::invalidate_cache_group('order-items');
+            }
+            foreach (array_merge($items, $lines) as $item) {
+                $item->read_meta_data(true);
+            }
+        }
+    }
+
+    private function transaction(string $command): void
     {
         if (false === $this->inputs->connection()->query($command)) {
             throw new ShipmentInputException('persistence_conflict');
@@ -1012,7 +1139,7 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
         ResolvedPackageSnapshot $currentResolved,
         PaymentDecision $payment
     ): void {
-        $address = $this->currentAddress($order);
+        $address = self::currentAddress($order);
         try {
             $normalizedAddress = NormalizedAddress::fromWooDestination($address);
             $normalizedAddress->assertDomesticRu();
@@ -1088,7 +1215,7 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
      * @param object $order
      * @return array<string, string>
      */
-    private function currentAddress($order): array
+    public static function currentAddress($order): array
     {
         $fields = [ 'country', 'state', 'postcode', 'city', 'address', 'address_1', 'address_2' ];
         $address = [];

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.17 — Unreleased
+
+- Choose or change the recipient’s pickup point from the order before creating a shipment. Review the delivery price and time before saving. The WooCommerce order total stays unchanged.
+
 ## 1.0.16 — 2026-12-01
 
 - Choose manual or automatic shipment creation in Quick Setup or Automation. In manual mode, create the shipment from the WooCommerce order when the parcels are ready.

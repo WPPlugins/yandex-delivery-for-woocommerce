@@ -154,7 +154,7 @@ final class WordPressSelectionMutation implements CheckoutRuntimeContext
             if ('estimate' === $data['operation']) {
                 $selected = $store->get($group);
                 if (null === $selected || DeliveryMode::PICKUP !== $selected->getMode()) {
-                    [$prepared, $positions] = $this->prepareGroupSelection($runtime, $data['pickup_point_id'], $clock);
+                    [$prepared, $positions] = self::prepareGroupSelection($runtime, $data['pickup_point_id'], $clock);
                     (
                         new WooSessionGroupPreviewStore($session, $clock, new PreparedGroupSelectionCodec(), true)
                     )->save($prepared);
@@ -164,7 +164,7 @@ final class WordPressSelectionMutation implements CheckoutRuntimeContext
                     $quotePreview = $this->previewResponse($prepared);
                 }
             } elseif ('preview' === $data['operation']) {
-                [ $prepared ] = $this->prepareGroupSelection($runtime, $data['pickup_point_id'], $clock);
+                [ $prepared ] = self::prepareGroupSelection($runtime, $data['pickup_point_id'], $clock);
                 $previews->save($prepared);
                 $aggregate = $this->aggregateResponse($prepared);
                 $quotePreview = $this->previewResponse($prepared);
@@ -184,7 +184,7 @@ final class WordPressSelectionMutation implements CheckoutRuntimeContext
                     $prepared->assertPaymentContext($runtime->pickupPaymentContextFingerprint());
                     $positions = $this->positionsForPreparedSelection($runtime, $prepared);
                 } else {
-                    [ $prepared, $positions ] = $this->prepareGroupSelection(
+                    [ $prepared, $positions ] = self::prepareGroupSelection(
                         $runtime,
                         $data['pickup_point_id'],
                         $clock,
@@ -222,7 +222,7 @@ final class WordPressSelectionMutation implements CheckoutRuntimeContext
                                     $stale,
                                 );
                             }
-                            [ $prepared, $positions ] = $this->prepareGroupSelection(
+                            [ $prepared, $positions ] = self::prepareGroupSelection(
                                 $runtime,
                                 $candidatePoint->getId(),
                                 $clock,
@@ -514,7 +514,7 @@ final class WordPressSelectionMutation implements CheckoutRuntimeContext
                         if (null === $point) {
                             throw new InvalidArgumentException('The prepared pickup point is missing.');
                         }
-                        [$prepared] = $this->prepareGroupSelection($runtime, $point->getId(), new SystemClock());
+                        [$prepared] = self::prepareGroupSelection($runtime, $point->getId(), new SystemClock());
                     } else {
                         $prepared = $runtime->quoteCourierGroup($runtime->deliveryGroup());
                     }
@@ -712,7 +712,7 @@ final class WordPressSelectionMutation implements CheckoutRuntimeContext
     /**
      * @return array{PreparedGroupSelection, array<int|string, string>}
      */
-    private function prepareGroupSelection(
+    public static function prepareGroupSelection(
         WordPressCheckoutRuntime $runtime,
         string $pickupPointId,
         SystemClock $clock
@@ -738,7 +738,7 @@ final class WordPressSelectionMutation implements CheckoutRuntimeContext
                 $quote->getExpiresAt(),
             );
             $runtime->claimSelectionTarget($legIdentity);
-            $evidences[] = $this->preparedEvidence($runtime, $legIdentity, $legSelection);
+            $evidences[] = self::preparedEvidence($runtime, $legIdentity, $legSelection);
             $positions[ $runtime->claimedPackagePosition() ] = $legIdentity->getSelectedRateId();
         }
         if (count($evidences) !== $result->getAggregateQuote()->getLegCount()) {
@@ -834,7 +834,7 @@ final class WordPressSelectionMutation implements CheckoutRuntimeContext
         return sprintf('%d.%02d ₽', $major, $minor);
     }
 
-    private function preparedEvidence(
+    private static function preparedEvidence(
         WordPressCheckoutRuntime $runtime,
         PackageIdentity $identity,
         SelectionSnapshot $selection

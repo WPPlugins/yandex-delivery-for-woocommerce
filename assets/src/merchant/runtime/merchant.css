@@ -655,3 +655,36 @@
 .ydwc-packing-picker label { display: grid; gap: .25rem; margin-bottom: .75rem; }
 .ydwc-packing-picker .ydwc-packing-tools { margin-bottom: 0; }
 .ydwc-place [data-ydwc-recalculate] { margin-top: .6rem; }
+
+#ydwc-order-pickup {
+  margin-block: 12px;
+}
+#ydwc-order-pickup .button {
+  white-space: normal;
+  height: auto;
+}
+.ydwc-order-pickup__proposal {
+  padding: 8px 12px;
+  margin-top: 8px;
+  border-left: 3px solid #2271b1;
+  background: #f0f6fc;
+}
+.ydwc-order-pickup__proposal .button-link {
+  margin-inline-start: 8px;
+}
+.ydwc-point-picker--city-map[data-map-available='true'] .ydwc-point-picker__workspace {
+  grid-template-columns: minmax(280px, 38%) 1fr;
+  grid-template-rows: minmax(0, 1fr);
+}
+.ydwc-point-picker--city-map .ydwc-point-picker__list,
+.ydwc-point-picker--city-map .point-picker-projection {
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+}
+@media (max-width: 700px) {
+  .ydwc-point-picker--city-map[data-map-available='true'] .ydwc-point-picker__workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+}

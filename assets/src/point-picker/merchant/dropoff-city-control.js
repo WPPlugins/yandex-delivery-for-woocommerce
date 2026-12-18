@@ -1,16 +1,22 @@
 import { __ } from '../../i18n.js';
 
 /** City candidates and point requests have independent generations; stale replies never restore a previous city. */
-export const createDropoffCityControl = ({ findCities }) => ({
+export const createDropoffCityControl = ({ findCities, initialCity = '', pickup = false }) => ({
   host, searchPoints, setSearchState, clearAddressSearch,
 }) => {
   const doc = host.ownerDocument;
   const form = doc.createElement('form');
   form.className = 'ydwc-dropoff-city';
   const label = doc.createElement('label');
-  label.textContent = __('Drop-off city', 'yandex-delivery-for-woocommerce');
+  label.textContent = pickup
+    ? __('Recipient city', 'yandex-delivery-for-woocommerce')
+    : __('Drop-off city', 'yandex-delivery-for-woocommerce');
+  const prompt = pickup
+    ? __('Choose a city to see pickup points.', 'yandex-delivery-for-woocommerce')
+    : __('Enter and choose a city to load drop-off points.', 'yandex-delivery-for-woocommerce');
   const input = doc.createElement('input');
   input.type = 'search';
+  input.value = initialCity;
   input.maxLength = 191;
   input.autocomplete = 'off';
   label.append(input);
@@ -21,7 +27,7 @@ export const createDropoffCityControl = ({ findCities }) => ({
   const status = doc.createElement('p');
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
-  status.textContent = __('Enter and choose a city to load drop-off points.', 'yandex-delivery-for-woocommerce');
+  status.textContent = prompt;
   const variants = doc.createElement('div');
   variants.className = 'ydwc-dropoff-city__variants';
   form.append(label, find, status, variants);
@@ -54,7 +60,7 @@ export const createDropoffCityControl = ({ findCities }) => ({
   };
   input.addEventListener('input', () => {
     clear();
-    status.textContent = __('Enter and choose a city to load drop-off points.', 'yandex-delivery-for-woocommerce');
+    status.textContent = prompt;
   });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
