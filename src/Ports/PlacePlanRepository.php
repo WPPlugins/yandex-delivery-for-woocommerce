@@ -24,4 +24,6 @@ interface PlacePlanRepository
      * Saves a complete, already validated aggregate as the shipment override.
      */
     public function save(ShipmentKey $shipmentKey, PlacePlan $placePlan): void;
+
+    public function delete(ShipmentKey $shipmentKey): void;
 }

@@ -15,6 +15,13 @@ final class ShipmentInputException extends RuntimeException
         $this->errorCode = $errorCode;
         parent::__construct($errorCode, 0, $previous);
     }
+    public function logReason(): string
+    {
+        return in_array($this->errorCode, ShipmentInputRuntime::SAFE_ERROR_CODES, true)
+            ? $this->errorCode
+            : 'input_rejected';
+    }
+
     public function getErrorCode(): string
     {
         return $this->errorCode;

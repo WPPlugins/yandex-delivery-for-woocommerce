@@ -59,6 +59,21 @@ final class PlacePlan
         return $this->places;
     }
 
+    public function hasSameMeasurements(self $other): bool
+    {
+        if (count($this->places) !== count($other->places)) {
+            return false;
+        }
+        foreach ($this->places as $index => $place) {
+            $parcel = $other->places[$index]->getEffectiveParcel();
+            if ($place->getEffectiveParcel()->lineMeasurements() !== $parcel->lineMeasurements()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public function getTotalWeightGrams(): int
     {
         return $this->totalWeightGrams;

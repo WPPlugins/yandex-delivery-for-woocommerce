@@ -21,6 +21,7 @@ import {
   merchantShipmentUpdatedMessage,
 } from './messages.js';
 import { bindPlaceEditor, placePlanPayload } from './place-editor.js';
+import { __ } from '../../i18n.js';
 import { mountOrderPickup } from './order-pickup.js';
 import { bindTrackingCopy } from './tracking-copy.js';
 import '../../point-picker/browser-view.css';
@@ -275,6 +276,20 @@ const renderResult = (root, state, message) => {
 
 const focusResult = (root) => root.querySelector('[data-ydwc-merchant-result]')?.focus();
 
+const syncCreation = (root) => {
+  const button = root?.querySelector('[data-ydwc-shipment-action="create"]');
+  if (!button || root.getAttribute('aria-busy') === 'true' || root.dataset.ydwcRefreshRequired === '1') return;
+  const blocked = root.dataset.ydwcRequoteRequired === '1' || root.querySelector('[data-ydwc-unsaved="1"]')
+    || root.closest('[data-ydwc-quote-pending="1"]');
+  if (blocked && !button.disabled) {
+    button.dataset.ydwcPaused = '1';
+    button.disabled = true;
+  } else if (!blocked && button.dataset.ydwcPaused === '1') {
+    delete button.dataset.ydwcPaused;
+    button.disabled = false;
+  }
+};
+
 const setBusy = (root, busy) => {
   root.setAttribute('aria-busy', busy ? 'true' : 'false');
   root.querySelectorAll('button, input, select, textarea').forEach((control) => {
@@ -288,6 +303,13 @@ const setBusy = (root, busy) => {
       delete control.dataset.ydwcBusyDisabled;
     }
   });
+  if (!busy) {
+    syncCreation(root);
+    const requote = root.querySelector('[data-ydwc-requote]');
+    if (requote) {
+      requote.disabled = Boolean(root.closest('[data-ydwc-order-workspace]')?.querySelector('[data-ydwc-unsaved="1"]'));
+    }
+  }
 };
 
 const applyAvailability = (root, availability) => {
@@ -298,8 +320,19 @@ const applyAvailability = (root, availability) => {
   });
 };
 
+const packingValues = (container) => JSON.stringify(
+  [...container.querySelectorAll('[data-ydwc-place-field], [data-ydwc-allocation-field]')].map((field) => field.value),
+);
+
+const notifyPackingChanged = (container, dirty) => {
+  container.dataset.ydwcUnsaved = dirty ? '1' : '0';
+  container.dispatchEvent(new CustomEvent('ydwc:packing-changed', { bubbles: true }));
+  syncCreation(container.closest('[data-ydwc-merchant-panel]'));
+};
+
 const markShipmentRefreshRequired = (root) => {
   root.dataset.ydwcRefreshRequired = '1';
+  root.querySelector('[data-ydwc-requote]')?.remove();
   const state = root.querySelector('[data-ydwc-current-state]');
   const nextStep = root.querySelector('[data-ydwc-next-step]');
   if (state) state.textContent = merchantShipmentPendingRefreshState();
@@ -313,9 +346,31 @@ const markShipmentRefreshRequired = (root) => {
   });
 };
 
+const offerRecalculation = (root, required = true) => {
+  const pickup = root.closest('[data-ydwc-order-workspace]')?.querySelector('[data-ydwc-order-pickup][data-selected="1"]');
+  const message = root.querySelector('[data-ydwc-merchant-result] [data-ydwc-merchant-message]');
+  if (!pickup || !message) return;
+  root.dataset.ydwcRequoteRequired = required ? '1' : '0';
+  if (root.querySelector('[data-ydwc-requote]')) return;
+  const button = root.ownerDocument.createElement('button');
+  button.type = 'button';
+  button.className = 'button';
+  button.dataset.ydwcRequote = '1';
+  button.disabled = Boolean(pickup.closest('[data-ydwc-order-workspace]').querySelector('[data-ydwc-unsaved="1"]'));
+  button.textContent = __('Recalculate delivery', 'yandex-delivery-for-woocommerce');
+  button.addEventListener('click', () => pickup.dispatchEvent(new CustomEvent('ydwc:recalculate', { detail: button })));
+  // Other actions replace the status text. Keep the required next step available.
+  message.after(button);
+};
+
 const renderFailure = (root, error) => {
   const code = error instanceof MerchantRequestError ? error.code : 'merchant_request_failed';
   if (error instanceof MerchantRequestError) applyAvailability(root, error.availability);
+  if (code === 'package_drift') {
+    renderResult(root, 'recoverable', merchantFailureMessage(code));
+    offerRecalculation(root);
+    return;
+  }
   if (code === 'manual_action_required') {
     renderResult(root, 'manual-action', merchantFailureMessage(code));
     return;
@@ -452,10 +507,21 @@ const bindShipmentActions = (root, config, fetchImpl, confirmImpl) => {
 
 const bindOperations = (root, config, fetchImpl, confirmImpl, lifetimeSignal) => {
   root.querySelectorAll('[data-ydwc-merchant-operation]').forEach((container) => {
+    const operation = container.dataset.ydwcMerchantOperation;
+    let savedPacking;
+    if (operation === 'places') {
+      savedPacking = packingValues(container);
+      const onPackingEdit = () => {
+        const dirty = savedPacking !== packingValues(container);
+        if (dirty || container.dataset.ydwcUnsaved === '1') notifyPackingChanged(container, dirty);
+      };
+      ['input', 'change', 'click', 'drop', 'keydown'].forEach((type) => {
+        container.addEventListener(type, onPackingEdit, { signal: lifetimeSignal });
+      });
+    }
     const execute = async (event) => {
       event.preventDefault();
       if (lifetimeSignal.aborted || root.getAttribute('aria-busy') === 'true') return;
-      const operation = container.dataset.ydwcMerchantOperation;
       if (!['warehouse', 'courier', 'document', 'places'].includes(operation)) return;
       const submit = container.querySelector('[data-ydwc-submit], [type="submit"]');
       const confirmation = submit?.dataset.ydwcConfirm;
@@ -472,6 +538,7 @@ const bindOperations = (root, config, fetchImpl, confirmImpl, lifetimeSignal) =>
         renderFailure(root, error);
         return;
       }
+      if (operation === 'places') notifyPackingChanged(container, true);
       setBusy(root, true);
       renderResult(root, 'pending', merchantPendingMessage());
       let accepted = false;
@@ -489,6 +556,11 @@ const bindOperations = (root, config, fetchImpl, confirmImpl, lifetimeSignal) =>
           merchantOperationState(operation, response.status),
           merchantOperationMessage(operation, response.status, payload.operation),
         );
+        if (operation === 'places' && payload.operation === 'save') {
+          savedPacking = packingValues(container);
+          notifyPackingChanged(container, false);
+          offerRecalculation(root, response.requires_requote === true);
+        }
         if (operation === 'document' && response.status === 'completed') {
           renderDocumentActions(container, response, config);
         }
@@ -513,7 +585,10 @@ const bindOperations = (root, config, fetchImpl, confirmImpl, lifetimeSignal) =>
         }
         accepted = true;
       } catch (error) {
-        if (!lifetimeSignal.aborted && root.isConnected) renderFailure(root, error);
+        if (!lifetimeSignal.aborted && root.isConnected) {
+          if (operation === 'places') notifyPackingChanged(container, savedPacking !== packingValues(container));
+          renderFailure(root, error);
+        }
       } finally {
         setBusy(root, false);
         if (!lifetimeSignal.aborted && root.isConnected) {
@@ -665,7 +740,13 @@ export const mountMerchant = (rawConfig = window.YandexDeliveryMerchant, {
     bindOperations(root, config, fetchImpl, confirmImpl, documentLifetime.signal);
   });
   documentRef.querySelectorAll('[data-ydwc-order-pickup]').forEach((root) => {
+    const workspace = root.closest('[data-ydwc-order-workspace]');
     pickers.push(mountOrderPickup(root, {
+      setQuotePending: (pending) => {
+        if (!workspace) return;
+        workspace.dataset.ydwcQuotePending = pending ? '1' : '0';
+        workspace.querySelectorAll('[data-ydwc-merchant-panel]').forEach(syncCreation);
+      },
       findCities: async (location) => (await rest(config, config.dropoffRoutes.cities, { location }, fetchImpl)).variants,
       request: (data) => ajax(config, 'order_pickup', {
         order_id: root.dataset.ydwcOrderPickup, ...data,

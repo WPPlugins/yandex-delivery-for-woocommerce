@@ -40,6 +40,10 @@ final class MappedItem
     /** @var bool */
     private $physicalFallbackApplied;
 
+    /** @var array<string,string> Measurements present before an incomplete parcel was rejected. */
+    private $presentMeasurements;
+
+    /** @param array<string,string> $presentMeasurements */
     public function __construct(
         string $sku,
         string $name,
@@ -49,7 +53,8 @@ final class MappedItem
         MoneyRUB $taxTotal,
         bool $shippable,
         ?Parcel $parcel,
-        bool $physicalFallbackApplied = false
+        bool $physicalFallbackApplied = false,
+        array $presentMeasurements = []
     ) {
         if (0 >= $quantity || '' === trim($name)) {
             throw new InvalidArgumentException('Mapped item name and quantity are required.');
@@ -71,6 +76,7 @@ final class MappedItem
         $this->shippable       = $shippable;
         $this->parcel          = $parcel;
         $this->physicalFallbackApplied = $physicalFallbackApplied;
+        $this->presentMeasurements = $presentMeasurements;
     }
 
     public function getSku(): string
@@ -120,5 +126,11 @@ final class MappedItem
     public function isPhysicalFallbackApplied(): bool
     {
         return $this->physicalFallbackApplied;
+    }
+
+    /** @return array<string,string> Explicit normalized measurements available on an incomplete product. */
+    public function getPresentMeasurements(): array
+    {
+        return $this->presentMeasurements;
     }
 }

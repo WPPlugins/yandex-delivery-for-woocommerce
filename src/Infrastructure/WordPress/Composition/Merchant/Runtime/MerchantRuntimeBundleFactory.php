@@ -175,6 +175,8 @@ final class MerchantRuntimeBundleFactory
             $canceller,
             $cancellationStore,
             $shipments,
+            null,
+            $logger,
         );
         $documentStore          = new WpdbDocumentJobStore($wpdb, $tables->documentJobs(), self::siteIdentity($siteId));
         $documents              = new DocumentRuntime(

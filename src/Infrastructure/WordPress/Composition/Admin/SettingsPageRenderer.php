@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Composition\Admin;
 
 use InvalidArgumentException;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Composition\ContractActivationNotice;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\ContractActivation;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\HandoffSettings;
 use Yandex\Delivery\WooCommerce\Admin\Warehouse\CourierPickup\CourierPickupPageRenderer;
 use Yandex\Delivery\WooCommerce\Checkout\Policy\PaymentMethodMapping;
@@ -282,6 +284,9 @@ final class SettingsPageRenderer
         echo '<div class="wrap ydwc-admin" data-ydwc-admin-page>';
         $this->renderHeader($title, $description, $merchantGuideUrl);
         $this->renderNavigation($pageUrls, $activePage);
+        if (ContractActivation::requiredForCurrentAccount()) {
+            echo wp_kses_post(ContractActivationNotice::html());
+        }
     }
 
     private function renderHeader(string $title, string $description, ?string $merchantGuideUrl): void

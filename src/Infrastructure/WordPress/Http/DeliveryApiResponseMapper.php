@@ -228,6 +228,9 @@ final class DeliveryApiResponseMapper
         if (ConfirmationRejected::PAYMENT !== $code) {
             return null;
         }
+        if ('Оферта не акцептована' === ($payload['message'] ?? null)) {
+            return ConfirmationRejected::CONTRACT;
+        }
         return in_array(
             $payload['message'] ?? null,
             ['На корпоративном счёте недостаточно денег', 'Недостаточно средств на балансе', 'insufficient_balance'],

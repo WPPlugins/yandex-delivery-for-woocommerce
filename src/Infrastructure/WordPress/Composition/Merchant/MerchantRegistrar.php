@@ -24,6 +24,12 @@ use Yandex\Delivery\WooCommerce\Application\CourierPickup\Lifecycle\CourierPicku
 use Yandex\Delivery\WooCommerce\Application\CourierPickup\Batch\PickupBatchService;
 use Yandex\Delivery\WooCommerce\Application\CourierPickup\Batch\PickupBatchCreateFailed;
 use Yandex\Delivery\WooCommerce\Application\CourierPickup\Selection\PickupSelectionFailure;
+use Yandex\Delivery\WooCommerce\Application\Selection\SelectionException;
+use Yandex\Delivery\WooCommerce\Checkout\Package\Snapshot\ResolvedPackageSnapshotCodec;
+use Yandex\Delivery\WooCommerce\Domain\Dto\DeliveryDestination;
+use Yandex\Delivery\WooCommerce\Application\Shipment\Concurrency\ShipmentLock;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Concurrency\WpLock;
+use Yandex\Delivery\WooCommerce\Application\Shipment\Confirm\ConfirmationRejected;
 use Yandex\Delivery\WooCommerce\Application\Shipment\PlacePlan\MerchantPlacePlanRuntime;
 use Yandex\Delivery\WooCommerce\Application\Shipment\Runtime\ShipmentRuntimeConfiguration;
 use Yandex\Delivery\WooCommerce\Application\Warehouse\Manage\ManageWarehouse;
@@ -46,9 +52,11 @@ use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\ActionScheduler\Shipmen
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Composition\Merchant\Runtime\MerchantRuntimeBundle;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Composition\Merchant\Runtime\MerchantOrderPanel;
 use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Shipment\Handoff\ShipmentInputRuntime;
+use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Shipment\Handoff\ShipmentInputException;
 use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Email\ShipmentTrackingNotifications;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\Shipment\Execution\ShipmentExecutionRuntime;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\Shipment\Execution\ShipmentExecutionRuntimeResult;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Logging\ShipmentFailureLog;
 use Yandex\Delivery\WooCommerce\Ports\DeliveryApiErrorException;
 use Yandex\Delivery\WooCommerce\Ports\DeliveryApiHttpException;
 use Yandex\Delivery\WooCommerce\Ports\DeliveryApiTransportException;
@@ -73,6 +81,13 @@ final class MerchantRegistrar
     public const PLACES_NONCE_ACTION    = 'yandex_delivery_places';
 
     private const SCRIPT_HANDLE = 'yandex-delivery-merchant';
+
+    private const PICKUP_LOG_OPERATIONS = [
+        'search'      => 'order_pickup_search',
+        'preview'     => 'order_pickup_preview',
+        'recalculate' => 'order_pickup_recalculate',
+        'save'        => 'order_pickup_confirm',
+    ];
 
     /** @var ShipmentRuntimeConfiguration */ private $configuration;
     /** @var ShipmentInputRuntime */ private $shipmentInputs;
@@ -187,6 +202,15 @@ final class MerchantRegistrar
     private function enqueueAutomaticShipments(\WC_Order $order, string $status): void
     {
         $result = $this->shipmentInputs->prepareOrder($order);
+        foreach ($result->getRejections() as $rejection) {
+            $key = new ShipmentKey($this->pickupSiteId(), $order->get_id(), $rejection->getShippingItemId());
+            $this->report(
+                'merchant.automatic_create_rejected',
+                'automatic_create',
+                new ShipmentInputException($rejection->getErrorCode()),
+                $key,
+            );
+        }
         foreach ($result->getPrepared() as $reference) {
             $key = $reference->getShipmentKey();
             if ($this->shipments->find($key) instanceof Shipment) {
@@ -385,7 +409,13 @@ final class MerchantRegistrar
         }
 
         $code = $result->getErrorCode();
-        $reloadOn = ['offer_review', 'state_conflict', 'insufficient_balance', 'invalid_payment_method'];
+        $reloadOn = [
+            'offer_review',
+            'state_conflict',
+            ConfirmationRejected::BALANCE,
+            ConfirmationRejected::CONTRACT,
+            ConfirmationRejected::PAYMENT,
+        ];
         if (in_array($code, $reloadOn, true)) {
             $this->success(['reload' => true]);
             return;
@@ -763,24 +793,27 @@ final class MerchantRegistrar
     public function manageOrderPickup(): void
     {
         $request = $this->post();
-        if (! $this->authorized(self::ORDER_PICKUP, $request['nonce'] ?? null)) {
-            $this->failure('forbidden', 403);
-            return;
-        }
+        $operation = null;
+        $correlation = null;
         try {
+            if (! $this->authorized(self::ORDER_PICKUP, $request['nonce'] ?? null)) {
+                throw new ShipmentInputException('pickup_forbidden');
+            }
             $id = $this->requiredInteger($request, 'order_id');
+            $correlation = substr(hash('sha256', 'site:' . $this->pickupSiteId() . ':order:' . $id), 0, 32);
             if (! Runtime\OrderPickupEditor::canEdit($id)) {
-                $this->failure('forbidden', 403);
-                return;
+                throw new ShipmentInputException('pickup_forbidden');
             }
             $order = wc_get_order($id);
             if (! $order instanceof \WC_Order || 'shop_order' !== $order->get_type()) {
                 throw new InvalidArgumentException('Invalid order.');
             }
-            $editor = new Runtime\OrderPickupEditor($this->shipmentInputs);
+            $editor = new Runtime\OrderPickupEditor($this->shipmentInputs, $this->placePlans);
             $operation = $this->requiredString($request, 'operation');
             if ('search' === $operation) {
                 $result = $editor->search($order, $this->requiredInteger($request, 'geo_id'));
+            } elseif ('recalculate' === $operation) {
+                $result = $editor->preview($order);
             } elseif ('preview' === $operation) {
                 $result = $editor->preview($order, $this->requiredString($request, 'point_id'));
             } elseif ('save' === $operation) {
@@ -794,7 +827,17 @@ final class MerchantRegistrar
                 throw new InvalidArgumentException('Invalid pickup operation.');
             }
         } catch (Throwable $failure) {
-            $this->report('merchant.order_pickup_failed', 'order_pickup', $failure);
+            $this->report(
+                'merchant.order_pickup_failed',
+                self::PICKUP_LOG_OPERATIONS[$operation] ?? 'order_pickup',
+                $failure,
+                null,
+                $correlation,
+            );
+            if ($failure instanceof ShipmentInputException && 'pickup_forbidden' === $failure->getErrorCode()) {
+                $this->failure('forbidden', 403);
+                return;
+            }
             $this->failure('order_pickup_failed', 409);
             return;
         }
@@ -814,12 +857,8 @@ final class MerchantRegistrar
             if (! in_array($operation, ['save', 'load'], true)) {
                 throw new InvalidArgumentException('Places operation is invalid.');
             }
+            $quotedPlan = null;
             if ('save' === $operation) {
-                if ($this->shipments->find($key) instanceof Shipment) {
-                    $this->failure('action_unavailable', 409);
-                    return;
-                }
-                $this->shipmentInputs->prepareShipment($key->toKey());
                 $encodedPlaces = $request['places'] ?? null;
                 if (! is_string($encodedPlaces) || 262144 < strlen($encodedPlaces)) {
                     throw new InvalidArgumentException('Places payload is invalid.');
@@ -828,13 +867,42 @@ final class MerchantRegistrar
                 if (! is_array($places)) {
                     throw new InvalidArgumentException('Places payload is invalid.');
                 }
-                $plan = $this->placePlans->save($key, $places);
+                $lock = new ShipmentLock(new WpLock(), 300);
+                if (! $lock->acquire($key)) {
+                    $this->failure('claim_conflict', 409);
+                    return;
+                }
+                try {
+                    if ($this->shipments->find($key) instanceof Shipment) {
+                        throw new ShipmentInputException('action_unavailable');
+                    }
+                    $input = $this->shipmentInputs->prepareShipment($key->toKey());
+                    $payload = $input->getEvidence()->payload();
+                    if (DeliveryDestination::PICKUP === $payload['destination']['type']) {
+                        $quotedPlan = (new ResolvedPackageSnapshotCodec())
+                            ->decode($payload['resolved'])->getPlacePlan();
+                    }
+                    $plan = $this->placePlans->save($key, $places);
+                } finally {
+                    $lock->release($key);
+                }
             } else {
                 $plan = $this->placePlans->load($key);
             }
-            $this->success($this->placePlanResult($plan));
+            $result = $this->placePlanResult($plan);
+            if (null !== $quotedPlan && null !== $plan) {
+                $result['requires_requote'] = ! $quotedPlan->hasSameMeasurements($plan);
+            }
+            $this->success($result);
         } catch (Throwable $exception) {
-            $this->report('merchant.place_plan_failed', 'place_plan', $exception);
+            $this->report('merchant.place_plan_failed', 'place_plan', $exception, $key ?? null);
+            if (
+                $exception instanceof ShipmentInputException
+                && in_array($exception->getErrorCode(), ['package_drift', 'action_unavailable'], true)
+            ) {
+                $this->failure($exception->getErrorCode(), 409);
+                return;
+            }
             $this->failure('places_request_failed', 400);
         }
     }
@@ -1376,6 +1444,9 @@ final class MerchantRegistrar
             case 'action_unavailable':
                 // phpcs:ignore Generic.Files.LineLength.TooLong -- Translation strings remain contiguous for extraction.
                 return __('This action is not available for the current shipment state.', 'yandex-delivery-for-woocommerce');
+            case 'package_drift':
+                // phpcs:ignore Generic.Files.LineLength.TooLong -- Translation strings remain contiguous for extraction.
+                return __('The order items, dimensions or weight have changed. Check the package before creating the shipment.', 'yandex-delivery-for-woocommerce');
             case 'handoff_rejected':
                 // phpcs:ignore Generic.Files.LineLength.TooLong -- Translation strings remain contiguous for extraction.
                 return __('The shipment could not be created from the current order data.', 'yandex-delivery-for-woocommerce');
@@ -1467,20 +1538,40 @@ final class MerchantRegistrar
         return $version;
     }
 
-    private function report(string $code, string $operation, Throwable $failure): void
+    private function report(
+        string $code,
+        string $operation,
+        Throwable $failure,
+        ?ShipmentKey $key = null,
+        ?string $correlation = null
+    ): void {
+        $context = [
+            'failure_file' => basename($failure->getFile()),
+            'failure_line' => $failure->getLine(),
+        ];
+        if ('merchant.order_pickup_failed' === $code) {
+            if (! $failure instanceof ShipmentInputException) {
+                $context['reason_code'] = $this->pickupFailureReason($failure);
+            }
+            if (null !== $correlation) {
+                $context['correlation'] = $correlation;
+            }
+        }
+        ShipmentFailureLog::write($this->logger, $code, $operation, $failure, $key, $context);
+    }
+
+    private function pickupFailureReason(Throwable $failure): string
     {
-        if (null === $this->logger) {
-            return;
+        if ($failure instanceof SelectionException) {
+            return 'pickup_selection_failed';
         }
-        try {
-            $this->logger->error($code, [
-                'component'    => 'merchant',
-                'operation'    => $operation,
-                'failure_type' => get_class($failure),
-                'failure_file' => basename($failure->getFile()),
-                'failure_line' => $failure->getLine(),
-            ]);
-        } catch (Throwable $loggingFailure) {
+        if ($failure instanceof DeliveryApiErrorException) {
+            return 'provider_rejected';
         }
+        if ($failure instanceof DeliveryApiHttpException || $failure instanceof DeliveryApiTransportException) {
+            return 'provider_unavailable';
+        }
+
+        return $failure instanceof InvalidArgumentException ? 'invalid_request' : 'unexpected_failure';
     }
 }

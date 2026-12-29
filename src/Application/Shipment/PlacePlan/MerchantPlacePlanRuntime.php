@@ -55,7 +55,7 @@ final class MerchantPlacePlanRuntime
      */
     public function save(ShipmentKey $shipmentKey, array $places): PlacePlan
     {
-        $package = $this->shipmentInputs->loadMappedPackage($shipmentKey);
+        $package = $this->shipmentInputs->loadMappedPackage($shipmentKey, true);
         $manual  = $this->editor->save($shipmentKey, $package, $places);
 
         // Keep the editor and shipment resolver on the same accepted repository

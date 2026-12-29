@@ -86,7 +86,14 @@ final class WooItemMapper
 
         $shippable = $this->isShippable($product);
         $fallbackApplied = false;
-        $parcel    = $shippable ? $this->parcel($product, $quantity, $fallbackApplied, $legacyMeasurements) : null;
+        $presentMeasurements = [];
+        $parcel    = $shippable ? $this->parcel(
+            $product,
+            $quantity,
+            $fallbackApplied,
+            $legacyMeasurements,
+            $presentMeasurements,
+        ) : null;
 
         return new MappedItem(
             $this->productString($product, 'get_sku'),
@@ -98,6 +105,7 @@ final class WooItemMapper
             $shippable,
             $parcel,
             $fallbackApplied,
+            $presentMeasurements,
         );
     }
 
@@ -124,8 +132,14 @@ final class WooItemMapper
         return '' === $type ? 'simple' : $type;
     }
 
-    private function parcel(object $product, int $quantity, bool &$fallbackApplied, bool $legacy): ?Parcel
-    {
+    /** @param array<string,string> $presentMeasurements */
+    private function parcel(
+        object $product,
+        int $quantity,
+        bool &$fallbackApplied,
+        bool $legacy,
+        array &$presentMeasurements
+    ): ?Parcel {
         $dimensionFactor = $this->unitFactor(MetricAmount::DIMENSION_FACTORS, $this->dimensionUnit, 'dimension');
         $weightFactor = $this->unitFactor(MetricAmount::WEIGHT_FACTORS, $this->weightUnit, 'weight');
         $length = $this->measurement($this->productString($product, 'get_length'), $dimensionFactor);
@@ -143,11 +157,22 @@ final class WooItemMapper
             }
         }
 
+        $count = MetricAmount::parse((string) $quantity);
         if (null === $length || null === $width || null === $height || null === $weight) {
+            foreach (['length_mm' => $length, 'width_mm' => $width, 'height_mm' => $height] as $key => $value) {
+                if (null !== $value) {
+                    $presentMeasurements[$key] = $legacy ? (string) $value->nearest() : $value->decimal();
+                }
+            }
+            if (null !== $weight) {
+                $presentMeasurements['weight_grams'] = $legacy
+                    ? (string) MetricAmount::parse((string) $weight->nearest())->times($count)->ceiling()
+                    : $weight->times($count)->decimal();
+            }
+
             return null;
         }
 
-        $count = MetricAmount::parse((string) $quantity);
         if ($legacy) {
             $grams = MetricAmount::parse((string) $weight->nearest())->times($count)->ceiling();
 

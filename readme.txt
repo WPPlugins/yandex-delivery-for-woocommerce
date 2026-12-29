@@ -1,11 +1,11 @@
 === Yandex Delivery for WooCommerce ===
 Tags: yandex delivery, woocommerce, shipping, pickup points, courier delivery
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 7.3.0
 WC tested up to: 11.2.2
-Stable tag: 1.0.17
+Stable tag: 1.0.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,12 @@ This plugin is distributed under the GNU General Public License, version 2 or, a
 See LICENSE for the complete terms. Yandex Delivery and Yandex Maps services are subject to their separate terms.
 
 == Changelog ==
+
+= 1.0.18 =
+
+* Recalculate delivery to the selected pickup point after changing parcel dimensions, weight or contents. Review the price and delivery time before confirming. The order total stays unchanged.
+* Keep manual packing when discounts or taxes change. Use default dimensions only for missing measurements.
+* Check the WooCommerce logs for the reason a shipment could not be created. The order screen now explains how to activate your Yandex Delivery contract.
 
 = 1.0.17 =
 

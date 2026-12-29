@@ -24,6 +24,11 @@ final class ShipmentPlacePlanResolver
         $this->repository = $repository;
     }
 
+    public function clearManualPlan(ShipmentKey $shipmentKey): void
+    {
+        $this->repository->delete($shipmentKey);
+    }
+
     public function resolve(ShipmentKey $shipmentKey, MappedPackage $package, PlacePlan $automaticPlan): PlacePlan
     {
         return $this->repository->find($shipmentKey, $package) ?: $automaticPlan;

@@ -23,7 +23,9 @@ use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\Shipment\Confi
 };
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\Shipment\Confirmation\ShipmentConfirmationRecord;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\Shipment\Confirmation\WpdbShipmentConfirmationStore;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Settings\ContractActivation;
 use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Shipment\Handoff\ShipmentInputException;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Logging\ShipmentFailureLog;
 use Yandex\Delivery\WooCommerce\Ports\ErrorLogger;
 use Yandex\Delivery\WooCommerce\Ports\ShipmentRepository;
 
@@ -134,6 +136,7 @@ final class ShipmentExecutionRuntime
             );
             return $this->completeCreate($created);
         } catch (ShipmentInputException $exception) {
+            $this->report('shipment_execution.input_rejected', 'create', $exception, $key);
             return new ShipmentExecutionRuntimeResult(ShipmentExecutionRuntimeResult::REJECTED, 'input_rejected');
         } catch (Throwable $exception) {
             $this->report('shipment_execution.create_failed', 'create', $exception);
@@ -315,6 +318,7 @@ final class ShipmentExecutionRuntime
             $input = $this->inputs->load($record->getShipmentKey(), $record->getOperatorRequestId());
             $offer = $api->createOffer($input);
         } catch (ShipmentInputException $exception) {
+            $this->report('shipment_execution.input_rejected', 'refresh_offer', $exception, $key);
             return $this->failure('input_rejected');
         } catch (Throwable $exception) {
             $this->report('shipment_execution.refresh_offer_failed', 'refresh_offer', $exception);
@@ -435,6 +439,9 @@ final class ShipmentExecutionRuntime
             $reason = $exception->getMessage();
             if (in_array($reason, ConfirmationRejected::reasons(), true)) {
                 $this->confirmations->requireManualAction($sent, $reason, true);
+                if (ConfirmationRejected::CONTRACT === $reason) {
+                    ContractActivation::record($account, true);
+                }
                 return $this->failure($reason);
             }
             return $this->manualAfterSent($sent, 'MANUAL_ACTION_REQUIRED', 'provider_outcome_unknown');
@@ -456,6 +463,7 @@ final class ShipmentExecutionRuntime
                     'persistence_failure',
                 );
             }
+            ContractActivation::record($account, false);
             return $this->completedConfirmation($confirmed, $response);
         } catch (Throwable $exception) {
             $this->report('shipment_execution.confirmation_persist_failed', 'confirmation_persist', $exception);
@@ -599,21 +607,12 @@ final class ShipmentExecutionRuntime
         }
     }
 
-    private function report(string $code, string $operation, Throwable $failure): void
-    {
-        if (null === $this->logger) {
-            return;
-        }
-        try {
-            $this->logger->error(
-                $code,
-                [
-                    'component'    => 'shipment_execution',
-                    'operation'    => $operation,
-                    'failure_type' => get_class($failure),
-                ],
-            );
-        } catch (Throwable $loggingFailure) {
-        }
+    private function report(
+        string $code,
+        string $operation,
+        Throwable $failure,
+        ?ShipmentKey $key = null
+    ): void {
+        ShipmentFailureLog::write($this->logger, $code, $operation, $failure, $key);
     }
 }

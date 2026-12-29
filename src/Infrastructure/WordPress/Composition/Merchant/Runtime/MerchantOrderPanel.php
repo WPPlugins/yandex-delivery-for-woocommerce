@@ -24,6 +24,7 @@ use Yandex\Delivery\WooCommerce\Application\Shipment\Status\ShipmentStatusPollin
 use Yandex\Delivery\WooCommerce\Checkout\Package\Snapshot\ResolvedPackageSnapshotCodec;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ResolvedPackageSnapshot;
 use Yandex\Delivery\WooCommerce\Domain\Model\Shipment;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Composition\ContractActivationNotice;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Database\Shipment\Confirmation\ShipmentConfirmationRecord;
 use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\Shipment\Execution\ShipmentExecutionRuntime;
 use Yandex\Delivery\WooCommerce\Domain\Policy\StatusPolicy;
@@ -160,13 +161,18 @@ final class MerchantOrderPanel
         $html = '<div class="ydwc-order-workspace" data-ydwc-order-workspace>';
         $editable = OrderPickupEditor::canEdit($orderId)
             && OrderPickupEditor::eligible($order);
+        $started = 0;
         foreach ($rows as $row) {
-            if (null !== $row['shipment'] || null !== $row['status'] || null !== $row['cancellation']) {
+            if (null !== $row['shipment']) {
+                ++$started;
+            } elseif (null !== $row['status'] || null !== $row['cancellation']) {
                 $editable = false;
             }
         }
+        $canRequote = $editable && $started < $total && 'pickup' === $workspace->mode();
+        $editable = $editable && 0 === $started && 'completed' !== $order->get_status();
         $html .= $this->workspaceSummary($workspace, $rows, $primary, $orderId, $editable);
-        if ($editable) {
+        if ($editable || $canRequote) {
             $city = $order->get_shipping_city() ?: $order->get_billing_city();
             $settings = get_option(\Yandex\Delivery\WooCommerce\Admin\Settings\SettingsSchema::OPTION_NAME, []);
             $browserKey = (string) ($settings['global']['maps_browser_key'] ?? '');
@@ -174,6 +180,7 @@ final class MerchantOrderPanel
             $html .= '<div id="ydwc-order-pickup" data-ydwc-order-pickup="' . $orderId . '"'
                 . ' data-city="' . esc_attr($city) . '" data-maps-key="' . esc_attr($browserKey) . '"'
                 . ' data-pins="' . esc_url($pins) . '"'
+                . ' data-requote-only="' . ($editable ? '0' : '1') . '"'
                 . ' data-selected="' . ('pickup' === $workspace->mode() ? '1' : '0') . '"></div>';
         }
         $html .= '<div class="ydwc-order-workspace__shipments" aria-label="'
@@ -671,7 +678,10 @@ final class MerchantOrderPanel
     private function continuationButton(ShipmentConfirmationRecord $record, string $sectionId): string
     {
         $hintId = $this->escape($sectionId . '-continuation');
-        $html = '<p id="' . $hintId . '">' . $this->escape($this->continuationHint($record)) . '</p>';
+        $html = ShipmentConfirmationRecord::REJECTED === $record->getState()
+            && ConfirmationRejected::CONTRACT === $record->getEvidenceCode()
+            ? ContractActivationNotice::html($sectionId . '-continuation')
+            : '<p id="' . $hintId . '">' . $this->escape($this->continuationHint($record)) . '</p>';
         $offer = $record->getOffer();
         if (ShipmentConfirmationRecord::REVIEW === $record->getState() && null !== $offer) {
             $html .= '<dl>';

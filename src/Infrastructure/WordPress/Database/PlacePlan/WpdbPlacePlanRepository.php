@@ -84,6 +84,22 @@ final class WpdbPlacePlanRepository implements PlacePlanRepository
         $this->throwOnDatabaseError('save place plan');
     }
 
+    public function delete(ShipmentKey $shipmentKey): void
+    {
+        $wpdb = $this->wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Delete the confirmed override inside the quote transaction.
+        $affected = $wpdb->query($wpdb->prepare(
+            'DELETE FROM %i WHERE site_id = %s AND order_id = %d AND shipping_item_id = %d',
+            TableNames::validatedIdentifier($this->table),
+            $shipmentKey->getSiteId(),
+            $shipmentKey->getOrderId(),
+            $shipmentKey->getShippingItemId(),
+        ));
+        if (1 !== $affected) {
+            $this->throwDatabaseFailure('clear place plan');
+        }
+    }
+
     private function throwOnDatabaseError(string $operation): void
     {
         if ('' !== (string) $this->wpdb->last_error) {

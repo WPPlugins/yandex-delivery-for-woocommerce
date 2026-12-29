@@ -53,7 +53,8 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
         'shipping_item_not_found', 'evidence_missing', 'evidence_malformed', 'evidence_hash_invalid',
         'evidence_expired', 'identity_mismatch', 'package_drift', 'destination_drift',
         'selection_mismatch', 'payment_mismatch', 'source_mismatch', 'aggregate_mismatch',
-        'persistence_conflict',
+        'persistence_conflict', 'pickup_quote_stale', 'pickup_payment_changed', 'pickup_unavailable',
+        'pickup_forbidden', 'claim_conflict',
     ];
 
     /** @var WpdbShipmentInputStore */ private $inputs;
@@ -215,7 +216,14 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
         if (! $order instanceof \WC_Order) {
             throw new ShipmentInputException('shipping_item_not_found');
         }
-        foreach ($this->prepareOrder($order)->getPrepared() as $record) {
+        $prepared = $this->prepareOrder($order);
+        foreach ($prepared->getRejections() as $rejection) {
+            if ($rejection->getShippingItemId() === $key->getShippingItemId()) {
+                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Allowlisted internal code.
+                throw new ShipmentInputException($rejection->getErrorCode());
+            }
+        }
+        foreach ($prepared->getPrepared() as $record) {
             if (hash_equals($key->toKey(), $record->getShipmentKey()->toKey())) {
                 return $record;
             }
@@ -464,6 +472,40 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
                         throw new ShipmentInputException('package_drift');
                     }
                 }
+                if (! empty($record['started'])) {
+                    if (
+                        null === $old || ! hash_equals($old->getPayloadSha256(), $evidence->sha256())
+                        || $this->meta($item, InternalShippingItemMeta::PREPARED_EVIDENCE_HASH) !== $evidence->sha256()
+                    ) {
+                        throw new ShipmentInputException('persistence_conflict');
+                    }
+                    // Only the order-level binding changes. Never replace a started leg's input or quote.
+                    $item->update_meta_data(
+                        InternalShippingItemMeta::GROUP_FINGERPRINT,
+                        $aggregate->getGroupFingerprint(),
+                    );
+                    $item->update_meta_data(
+                        InternalShippingItemMeta::AGGREGATE_FINGERPRINT,
+                        $aggregate->getAggregateFingerprint(),
+                    );
+                    if ($aggregate->isCanonicalOwner($record['identity'])) {
+                        $item->update_meta_data(InternalShippingItemMeta::AGGREGATE_EVIDENCE, $aggregate->json());
+                        $item->update_meta_data(
+                            InternalShippingItemMeta::AGGREGATE_EVIDENCE_HASH,
+                            $aggregate->sha256(),
+                        );
+                    }
+                    $item->save_meta_data();
+                    $item->read_meta_data(true);
+                    continue;
+                }
+                if (! empty($record['reset_manual_plan'])) {
+                    if (null === $this->placePlans) {
+                        throw new ShipmentInputException('persistence_conflict');
+                    }
+                    // Reset only the incompatible plan covered by this confirmation, in the quote transaction.
+                    $this->placePlans->clearManualPlan($key);
+                }
                 if (null !== $old) {
                     $this->inputs->replacePickup($old, $evidence);
                 }
@@ -564,9 +606,11 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
      * particular, this uses the same selected-package closure check as shipment
      * creation: every expected line is consumed once and no extra explicitly
      * selected line is accepted.  Merchant composition must never remap an
-     * order or guess package membership on its own.
+     * order or guess package membership on its own. Only the pickup editor may
+     * save a plan against the displayed lines after a measurement change.
+     * Shipment creation still requires a matching quote.
      */
-    public function loadMappedPackage(ShipmentKey $shipmentKey): MappedPackage
+    public function loadMappedPackage(ShipmentKey $shipmentKey, bool $forPlaceEdit = false): MappedPackage
     {
         try {
             $record = $this->inputs->find($shipmentKey);
@@ -600,7 +644,40 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
             throw new ShipmentInputException('evidence_malformed', $exception);
         }
 
-        return $this->currentResolvedPackage($order, $resolved)->getPackage();
+        $editPickup = $forPlaceEdit && DeliveryDestination::PICKUP === $payload['destination']['type'];
+
+        return $this->currentResolvedPackage($order, $resolved, $editPickup)->getPackage();
+    }
+
+    /** Saved manual allocations reference line positions, so they cannot follow a reordered or replaced item. */
+    public function canReuseManualPlan(ShipmentKey $key, MappedPackage $current): bool
+    {
+        $record = $this->inputs->find($key);
+        if (null === $record) {
+            throw new ShipmentInputException('evidence_missing');
+        }
+        $payload = $record->getEvidence()->payload();
+        $original = (new ResolvedPackageSnapshotCodec())->decode($payload['resolved'])->getLines();
+
+        return $this->sameAllocationLines($original, $current->getItems());
+    }
+
+    /**
+     * @param MappedItem[] $original
+     * @param MappedItem[] $items
+     */
+    private function sameAllocationLines(array $original, array $items): bool
+    {
+        if (count($original) !== count($items)) {
+            return false;
+        }
+        foreach ($original as $index => $line) {
+            if (! $this->sameAllocationItem($line, $items[$index])) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /** @param object $item */
@@ -848,6 +925,12 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
             $placePlan = null === $this->placePlans
                 ? $automaticPlan
                 : $this->placePlans->resolve($key, $package, $automaticPlan);
+            if (
+                DeliveryDestination::PICKUP === $payload['destination']['type']
+                && ! $automaticPlan->hasSameMeasurements($placePlan)
+            ) {
+                throw new ShipmentInputException('package_drift');
+            }
             $data = $this->shipmentData($order, $payload, $currentResolved, $placePlan);
             return new CreateShipmentRequest(
                 $key,
@@ -948,8 +1031,11 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
     }
 
     /** @param object $order */
-    private function currentResolvedPackage($order, ResolvedPackageSnapshot $durableResolved): ResolvedPackageSnapshot
-    {
+    private function currentResolvedPackage(
+        $order,
+        ResolvedPackageSnapshot $durableResolved,
+        bool $forPickupEdit = false
+    ): ResolvedPackageSnapshot {
         try {
             /** @var \WC_Order $order */
             $available = [];
@@ -985,6 +1071,15 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
                     $legacyMeasurements,
                 )->getItems()[0];
             }
+            if ($forPickupEdit) {
+                // Allocation indices refer to the displayed lines. A new measurement needs a new quote,
+                // but must not prevent the merchant from saving the box that will be quoted.
+                if (! $this->sameAllocationLines($durableResolved->getLines(), $available)) {
+                    throw new ShipmentInputException('package_drift');
+                }
+
+                return $durableResolved;
+            }
             $selected = [];
             $used = [];
             foreach ($durableResolved->getLines() as $expected) {
@@ -1000,7 +1095,8 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
                     throw new \InvalidArgumentException('Selected package line is missing or drifted.');
                 }
                 $used[ $chosen ] = true;
-                $selected[] = $this->restoreFrozenFallback($expected, $available[ $chosen ]);
+                // Keep the quoted fallback flag if the same dimensions have since been filled in explicitly.
+                $selected[] = $expected->isPhysicalFallbackApplied() ? $expected : $available[$chosen];
             }
             foreach (array_keys($available) as $index) {
                 if (! isset($used[ $index ])) {
@@ -1037,56 +1133,33 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
         return method_exists($line, 'get_meta') ? trim((string) $line->get_meta('_ydwc_package_key', true)) : '';
     }
 
-    private function sameMappedLine(MappedItem $expected, MappedItem $actual): bool
+    private function sameAllocationItem(MappedItem $expected, MappedItem $actual): bool
     {
         return $expected->getSku() === $actual->getSku()
             && $expected->getName() === $actual->getName()
             && $expected->getProductType() === $actual->getProductType()
             && $expected->getQuantity() === $actual->getQuantity()
-            && $expected->getDiscountedTotal()->equals($actual->getDiscountedTotal())
-            && $expected->getTaxTotal()->equals($actual->getTaxTotal())
-            && $expected->isShippable() === $actual->isShippable()
-            && $expected->isPhysicalFallbackApplied() === $actual->isPhysicalFallbackApplied()
-            && $this->sameParcel($expected->getParcel(), $actual->getParcel());
+            && $expected->isShippable() === $actual->isShippable();
     }
 
     private function sameFrozenMappedLine(MappedItem $expected, MappedItem $actual): bool
     {
-        if ($this->sameMappedLine($expected, $actual)) {
-            return true;
+        if (
+            ! $this->sameAllocationItem($expected, $actual)
+            || ! $expected->getDiscountedTotal()->equals($actual->getDiscountedTotal())
+            || ! $expected->getTaxTotal()->equals($actual->getTaxTotal())
+        ) {
+            return false;
+        }
+        if ($expected->isPhysicalFallbackApplied() && ! $actual->isPhysicalFallbackApplied()) {
+            // A disabled fallback can leave the live parcel incomplete. Explicit values must match the quote.
+            return null !== $actual->getParcel()
+                ? $this->sameParcel($expected->getParcel(), $actual->getParcel())
+                : $this->samePresentMeasurements($expected->getParcel(), $actual->getPresentMeasurements());
         }
 
-        return $expected->isPhysicalFallbackApplied()
-            && $expected->isShippable()
-            && null !== $expected->getParcel()
-            && $actual->isShippable()
-            && ! $actual->isPhysicalFallbackApplied()
-            && null === $actual->getParcel()
-            && $expected->getSku() === $actual->getSku()
-            && $expected->getName() === $actual->getName()
-            && $expected->getProductType() === $actual->getProductType()
-            && $expected->getQuantity() === $actual->getQuantity()
-            && $expected->getDiscountedTotal()->equals($actual->getDiscountedTotal())
-            && $expected->getTaxTotal()->equals($actual->getTaxTotal());
-    }
-
-    private function restoreFrozenFallback(MappedItem $expected, MappedItem $actual): MappedItem
-    {
-        if (! $expected->isPhysicalFallbackApplied() || null !== $actual->getParcel()) {
-            return $actual;
-        }
-
-        return new MappedItem(
-            $actual->getSku(),
-            $actual->getName(),
-            $actual->getProductType(),
-            $actual->getQuantity(),
-            $actual->getDiscountedTotal(),
-            $actual->getTaxTotal(),
-            true,
-            $expected->getParcel(),
-            true,
-        );
+        return $expected->isPhysicalFallbackApplied() === $actual->isPhysicalFallbackApplied()
+            && $this->sameParcel($expected->getParcel(), $actual->getParcel());
     }
 
     private function sameParcel(?Parcel $expected, ?Parcel $actual): bool
@@ -1095,6 +1168,22 @@ final class ShipmentInputRuntime implements ShipmentCreateInputLoader
             return null === $expected && null === $actual;
         }
         return $expected->lineMeasurements() === $actual->lineMeasurements();
+    }
+
+    /** @param array<string,string> $actual */
+    private function samePresentMeasurements(?Parcel $expected, array $actual): bool
+    {
+        if (null === $expected) {
+            return false;
+        }
+        $quoted = $expected->lineMeasurements();
+        foreach ($actual as $key => $value) {
+            if (! isset($quoted[$key]) || (string) $quoted[$key] !== (string) $value) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /** @param object $order */

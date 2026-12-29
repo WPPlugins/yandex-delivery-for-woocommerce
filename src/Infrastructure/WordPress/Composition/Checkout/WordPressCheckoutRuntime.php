@@ -33,6 +33,8 @@ use Yandex\Delivery\WooCommerce\Checkout\DeliveryGroup\ExactDeliveryLegOffer;
 use Yandex\Delivery\WooCommerce\Checkout\Package\Identity\PackageIdentityFactory;
 use Yandex\Delivery\WooCommerce\Checkout\Package\Input\CheckoutPackageInput;
 use Yandex\Delivery\WooCommerce\Checkout\Package\Input\WooPackageInputFactory;
+use Yandex\Delivery\WooCommerce\Checkout\Package\Mapping\MappedPackage;
+use Yandex\Delivery\WooCommerce\Domain\Model\PlacePlan;
 use Yandex\Delivery\WooCommerce\Checkout\Package\Place\AutomaticPlacePlanFactory;
 use Yandex\Delivery\WooCommerce\Checkout\Package\Snapshot\ResolvedPackageSnapshotCodec;
 use Yandex\Delivery\WooCommerce\Checkout\Package\Snapshot\ResolvedPackageSnapshotFactory;
@@ -206,8 +208,11 @@ final class WordPressCheckoutRuntime implements
         $this->logger        = $logger ?? new WooCommerceErrorLogger();
     }
 
-    /** @param array<int,array<string,mixed>> $packages */
-    public static function forOrder(int $orderId, array $packages, string $gateway): self
+    /**
+     * @param array<int,array<string,mixed>> $packages
+     * @param callable(PackageScope,MappedPackage):?PlacePlan $orderPlan
+     */
+    public static function forOrder(int $orderId, array $packages, string $gateway, callable $orderPlan): self
     {
         $rates = [];
         foreach ($packages as $index => $package) {
@@ -234,6 +239,7 @@ final class WordPressCheckoutRuntime implements
                 ];
             },
         );
+        $runtime->orderPlan = $orderPlan;
         $runtime->orderCacheIdentity = 'merchant-order:' . $orderId;
 
         return $runtime;
@@ -241,6 +247,9 @@ final class WordPressCheckoutRuntime implements
 
     /** @var string|null */
     private $orderCacheIdentity;
+
+    /** @var (callable(PackageScope,MappedPackage):?PlacePlan)|null */
+    private $orderPlan;
 
     public function claim(PackageIdentity $identity): void
     {
@@ -2292,7 +2301,8 @@ final class WordPressCheckoutRuntime implements
         if (! $fallback instanceof Parcel) {
             throw new InvalidArgumentException('The shipping package contains no physical items.');
         }
-        $plan = (new AutomaticPlacePlanFactory($fallback))->create(
+        $manual = null === $this->orderPlan ? null : ($this->orderPlan)($scope, $mapped);
+        $plan = $manual ?? (new AutomaticPlacePlanFactory($fallback))->create(
             $mapped,
             $scope->getPackageKey(),
             $this->instanceSettings($scope)->shouldCombineOrderItems(),

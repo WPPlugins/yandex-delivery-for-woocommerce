@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Http\Shipment\Execution;
 
 use InvalidArgumentException;
+use Yandex\Delivery\WooCommerce\Application\Shipment\Confirm\ConfirmationRejected;
 use Yandex\Delivery\WooCommerce\Domain\Dto\ShipmentExecutionResult;
 
 /** The only value returned by the merchant execution seam. */
@@ -53,9 +54,7 @@ final class ShipmentExecutionRuntimeResult
                     'offer_review',
                     'offer_refresh_failed',
                     'offer_terms_unavailable',
-                    'offer_was_not_found',
-                    'insufficient_balance',
-                    'invalid_payment_method',
+                    ...ConfirmationRejected::reasons(),
                 ],
                 true,
             )

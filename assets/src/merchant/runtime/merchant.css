@@ -669,6 +669,9 @@
   border-left: 3px solid #2271b1;
   background: #f0f6fc;
 }
+#ydwc-order-pickup .button[hidden] {
+  display: none;
+}
 .ydwc-order-pickup__proposal .button-link {
   margin-inline-start: 8px;
 }

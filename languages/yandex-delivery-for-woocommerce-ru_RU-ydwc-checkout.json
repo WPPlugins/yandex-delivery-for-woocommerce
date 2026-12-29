@@ -133,6 +133,9 @@
             "Closed today": [
                 "Сегодня закрыто"
             ],
+            "Confirm delivery quote": [
+                "Подтвердить расчёт"
+            ],
             "Connection check failed. Existing credentials were kept.": [
                 "Не удалось проверить подключение. Сохранённые данные не изменены."
             ],
@@ -168,6 +171,12 @@
             ],
             "Could not continue the shipment. Refresh the order and try again.": [
                 "Не удалось продолжить отправку. Обновите карточку заказа и попробуйте снова."
+            ],
+            "Could not prepare the shipment. Check the delivery details and the WooCommerce log.": [
+                "Не удалось подготовить отправление. Проверьте данные доставки и журнал WooCommerce."
+            ],
+            "Could not recalculate delivery. Check the package and try selecting the pickup point again.": [
+                "Не удалось пересчитать доставку. Проверьте упаковку и попробуйте заново выбрать пункт выдачи."
             ],
             "Country code": [
                 "Код страны"
@@ -379,6 +388,9 @@
             "Optional": [
                 "Необязательно"
             ],
+            "Order items changed. Confirm to replace incompatible manual packages with automatic packing.": [
+                "Состав заказа изменился. При подтверждении модуль заново упакует товары, для которых прежняя ручная упаковка больше не подходит."
+            ],
             "Other operator": [
                 "Другой оператор"
             ],
@@ -471,6 +483,9 @@
             ],
             "Previous page": [
                 "Предыдущая страница"
+            ],
+            "Recalculate delivery": [
+                "Пересчитать доставку"
             ],
             "Recipient city": [
                 "Город получателя"
@@ -600,6 +615,9 @@
             ],
             "The order changed while this action was running. The previous saved result was kept. Refresh the order and try again.": [
                 "Заказ изменился во время выполнения действия. Предыдущий сохранённый результат не изменился. Обновите заказ и повторите попытку."
+            ],
+            "The order items, dimensions or weight have changed. Check the package before creating the shipment.": [
+                "Изменились состав заказа, габариты или вес. Проверьте упаковку перед созданием отправления."
             ],
             "The order total will not change.": [
                 "Сумма заказа не изменится."

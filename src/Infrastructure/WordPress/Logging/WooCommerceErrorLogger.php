@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Logging;
 
 use Throwable;
+use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Shipment\Handoff\ShipmentInputRuntime;
 use Yandex\Delivery\WooCommerce\Ports\ErrorLogger;
 
 /**
@@ -14,6 +15,16 @@ use Yandex\Delivery\WooCommerce\Ports\ErrorLogger;
 final class WooCommerceErrorLogger implements ErrorLogger
 {
     public const SOURCE = 'yandex-delivery';
+
+    private const FILE_LOG_OPERATIONS = [
+        'create_handoff', 'automatic_create', 'place_plan', 'create', 'refresh_offer', 'order_pickup',
+        'order_pickup_search', 'order_pickup_preview', 'order_pickup_recalculate', 'order_pickup_confirm',
+    ];
+
+    private const SAFE_REASON_CODES = [
+        'input_rejected', 'invalid_request', 'provider_rejected', 'provider_unavailable',
+        'pickup_selection_failed', 'unexpected_failure',
+    ];
 
     /** @var callable|null */
     private $loggerProvider;
@@ -34,15 +45,27 @@ final class WooCommerceErrorLogger implements ErrorLogger
             }
 
             $code = $this->code($code);
+            $safe = $this->safeContext($context);
+            $message = 'Yandex Delivery technical error: ' . $code;
+            // Older WooCommerce file handlers omit the structured context entirely.
+            if (
+                isset($safe['reason_code'])
+                && in_array($safe['operation'] ?? null, self::FILE_LOG_OPERATIONS, true)
+            ) {
+                $message .= ' operation=' . $safe['operation'] . ' reason_code=' . $safe['reason_code'];
+            }
+            if (isset($safe['correlation'])) {
+                $message .= ' correlation=' . $safe['correlation'];
+            }
             call_user_func(
                 [ $logger, 'error' ],
-                'Yandex Delivery technical error: ' . $code,
+                $message,
                 array_merge(
                     [
                         'source'     => self::SOURCE,
                         'error_code' => $code,
                     ],
-                    $this->safeContext($context),
+                    $safe,
                 ),
             );
         } catch (Throwable $failure) {
@@ -85,6 +108,14 @@ final class WooCommerceErrorLogger implements ErrorLogger
             if (is_string($value) && 1 === preg_match('/^[a-z0-9][a-z0-9._-]{0,63}$/D', $value)) {
                 $safe[ $key ] = $value;
             }
+        }
+
+        $reason = $context['reason_code'] ?? null;
+        if (
+            in_array($reason, self::SAFE_REASON_CODES, true)
+            || in_array($reason, ShipmentInputRuntime::SAFE_ERROR_CODES, true)
+        ) {
+            $safe['reason_code'] = $reason;
         }
 
         $failureType = $context['failure_type'] ?? null;

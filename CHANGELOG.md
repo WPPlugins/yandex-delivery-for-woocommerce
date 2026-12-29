@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.0.17 — Unreleased
+## 1.0.18 — 2026-12-29
+
+- Recalculate delivery to the selected pickup point after changing parcel dimensions, weight or contents. Review the price and delivery time before confirming. The order total stays unchanged.
+- Keep manual packing when discounts or taxes change. Use default dimensions only for missing measurements.
+- Check the WooCommerce logs for the reason a shipment could not be created. The order screen now explains how to activate your Yandex Delivery contract.
+
+## 1.0.17 — 2026-12-18
 
 - Choose or change the recipient’s pickup point from the order before creating a shipment. Review the delivery price and time before saving. The WooCommerce order total stays unchanged.
 

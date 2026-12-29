@@ -15,6 +15,9 @@ use Yandex\Delivery\WooCommerce\Admin\Shipment\Registry\ShipmentRegistryActionGa
 use Yandex\Delivery\WooCommerce\Application\Shipment\Status\ShipmentStatusPollingStore;
 use Yandex\Delivery\WooCommerce\Domain\Model\Shipment;
 use Yandex\Delivery\WooCommerce\Domain\ValueObject\ShipmentKey;
+use Yandex\Delivery\WooCommerce\Infrastructure\WooCommerce\Shipment\Handoff\ShipmentInputException;
+use Yandex\Delivery\WooCommerce\Infrastructure\WordPress\Logging\ShipmentFailureLog;
+use Yandex\Delivery\WooCommerce\Ports\ErrorLogger;
 use Yandex\Delivery\WooCommerce\Ports\ShipmentRepository;
 
 /**
@@ -54,6 +57,9 @@ final class ShipmentActionController implements ShipmentRegistryActionGateway
     /** @var ShipmentActionPolicy */
     private $policy;
 
+    /** @var ErrorLogger|null */
+    private $logger;
+
     public function __construct(
         AdminMutationGuard $guard,
         ShipmentStatusPollingStore $pollingStore,
@@ -62,7 +68,8 @@ final class ShipmentActionController implements ShipmentRegistryActionGateway
         CancelShipment $canceller,
         ShipmentCancellationStore $cancellationStore,
         ?ShipmentRepository $shipments = null,
-        ?ShipmentActionPolicy $policy = null
+        ?ShipmentActionPolicy $policy = null,
+        ?ErrorLogger $logger = null
     ) {
         $this->guard             = $guard;
         $this->pollingStore      = $pollingStore;
@@ -72,6 +79,7 @@ final class ShipmentActionController implements ShipmentRegistryActionGateway
         $this->cancellationStore = $cancellationStore;
         $this->shipments         = $shipments;
         $this->policy            = $policy ?? new ShipmentActionPolicy();
+        $this->logger            = $logger;
     }
 
     /** @param mixed $nonce */
@@ -100,6 +108,7 @@ final class ShipmentActionController implements ShipmentRegistryActionGateway
             $refreshed    = false;
             $availability = $this->availabilityFor($shipmentKey, $now, $refreshed);
         } catch (\Throwable $exception) {
+            $this->report('create_availability', $shipmentKey, $exception);
             return $this->failed(false);
         }
         if (! $availability->canCreate()) {
@@ -109,12 +118,16 @@ final class ShipmentActionController implements ShipmentRegistryActionGateway
         try {
             $this->creator->create($shipmentKey->toKey());
         } catch (\Throwable $exception) {
-            return new ShipmentActionResult(true, false, 'handoff_rejected', $availability);
+            $this->report('create_handoff', $shipmentKey, $exception);
+            $drift = $exception instanceof ShipmentInputException && 'package_drift' === $exception->getErrorCode();
+
+            return new ShipmentActionResult(true, false, $drift ? 'package_drift' : 'handoff_rejected', $availability);
         }
 
         try {
             return new ShipmentActionResult(true, true, null, $this->availabilityFor($shipmentKey, $now, $refreshed));
         } catch (\Throwable $exception) {
+            $this->report('create_refresh', $shipmentKey, $exception);
             return $this->failed(true);
         }
     }
@@ -324,5 +337,11 @@ final class ShipmentActionController implements ShipmentRegistryActionGateway
         ];
 
         return in_array($code, $safeCodes, true) ? $code : 'provider_failure';
+    }
+
+    private function report(string $operation, ShipmentKey $key, \Throwable $failure): void
+    {
+        $suffix = $failure instanceof ShipmentInputException ? '_rejected' : '_failed';
+        ShipmentFailureLog::write($this->logger, 'shipment_action.' . $operation . $suffix, $operation, $failure, $key);
     }
 }

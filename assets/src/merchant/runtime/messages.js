@@ -1,6 +1,8 @@
 import { __, _n, sprintf } from '../../i18n.js';
 
 const FAILURE_MESSAGES = Object.freeze({
+  package_drift: () => __('The order items, dimensions or weight have changed. Check the package before creating the shipment.', 'yandex-delivery-for-woocommerce'),
+  handoff_rejected: () => __('Could not prepare the shipment. Check the delivery details and the WooCommerce log.', 'yandex-delivery-for-woocommerce'),
   manual_action_required: () => __('The result could not be confirmed. The last saved delivery state was kept. Do not repeat creation; refresh the order and open manual review.', 'yandex-delivery-for-woocommerce'),
   document_failed: () => __('The document could not be prepared. The shipment state was kept. Try again later or contact support.', 'yandex-delivery-for-woocommerce'),
   claim_conflict: () => __('The order changed while this action was running. The previous saved result was kept. Refresh the order and try again.', 'yandex-delivery-for-woocommerce'),
